@@ -1,21 +1,29 @@
-MIT License
+Licenza Proprietaria — Tutti i diritti riservati / Proprietary License — All Rights Reserved
 
-Copyright (c) 2026 Gaetano De Vito
+Copyright (c) 2026 Gaetano De Vito. Tutti i diritti riservati / All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+ITALIANO
+--------
+Questo software e tutta la relativa documentazione, codice sorgente, interfaccia, algoritmi e file allegati (di seguito il «Software») sono di proprietà esclusiva di Gaetano De Vito (il «Titolare») e sono protetti dalle leggi sul diritto d'autore e dai trattati internazionali applicabili.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Salvo preventivo consenso scritto del Titolare, è severamente vietato a chiunque:
+1. copiare, riprodurre, duplicare, fare mirroring o scaricare in tutto o in parte il codice sorgente o le risorse grafiche e testuali del Software;
+2. modificare, adattare, tradurre, decompilare, disassemblare o creare opere derivate dal Software;
+3. distribuire, pubblicare, concedere in licenza o sublicenza, vendere, noleggiare, trasferire o mettere a disposizione di terzi il Software o sue parti, gratuitamente o a pagamento;
+4. rimuovere, alterare o occultare avvisi di copyright, link di attribuzione, informativa affiliazione o avvertenze legali e di sicurezza presenti nel Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Agli utenti finali è consentito esclusivamente l'uso diretto (personale, agricolo o professionale interno) dell'applicazione web pubblicata dal Titolare.
+IL SOFTWARE È FORNITO «COSÌ COM'È», SENZA GARANZIE DI ALCUN TIPO, ESPRESSE O IMPLICITE. IL TITOLARE NON È RESPONSABILE PER DANNI DIRETTI, INDIRETTI O PERDITE COLTURALI DERIVANTI DALL'USO O DALL'IMPOSSIBILITÀ D'USO DEL SOFTWARE.
+
+ENGLISH
+-------
+This Software and all accompanying documentation, source code, user interface, algorithms, and assets (the "Software") are the exclusive property of Gaetano De Vito (the "Owner") and are protected by copyright laws and international treaties.
+
+Without prior written permission from the Owner, you may not:
+1. copy, reproduce, duplicate, mirror, or scrape all or part of the Software's source code, styling, copy, or assets;
+2. modify, adapt, translate, reverse-engineer, decompile, disassemble, or create derivative works based on the Software;
+3. distribute, publish, sublicense, sell, rent, lease, transfer, or make the Software or any portion of it available to third parties, whether free of charge or for compensation;
+4. remove, alter, or obscure any copyright notices, attribution links, affiliate disclosures, or legal and safety disclaimers contained in the Software.
+
+End users are permitted solely the direct internal (personal, agricultural, or professional) use of the web application published by the Owner.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT SHALL THE OWNER BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES OR CROP LOSSES ARISING OUT OF THE USE OF OR INABILITY TO USE THE SOFTWARE.
