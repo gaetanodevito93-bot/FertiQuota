@@ -102,11 +102,15 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
   check('pagina caricata senza errori JS', jsErrors.length === 0, jsErrors.join(' | '));
   const init = await page.evaluate(() => ({
     sali: catalogo.length, defaults: SALI_DEFAULT.length, piante: PIANTE_BUILTIN.length,
-    tabs: document.querySelectorAll('.tab').length,
+    homeActive: document.getElementById('tab-home')?.classList.contains('active'),
+    hasHero: !!document.getElementById('home-hero-calc'),
+    bentoCount: document.querySelectorAll('#home-bento-grid .bento-card').length,
+    oldTabs: document.querySelectorAll('.tabs .tab').length,
   }));
   check(`catalogo inizializzato (${init.sali} sali = ${init.defaults} default)`, init.sali === init.defaults && init.defaults === 23);
   check(`ricette builtin presenti (${init.piante})`, init.piante === 11);
-  check('7 tab renderizzate (Guide, Acqua, Ricette, Calcola, Catalogo, Attrezzatura, Dati)', init.tabs === 7);
+  check('avvio istantaneo su Home Bento (Hero Calcolatore + 6 card Bento, zero .tabs orizzontali)',
+    init.homeActive && init.hasHero && init.bentoCount === 6 && init.oldTabs === 0);
 
   // ────────────────────────────────────────────────
   console.log('\n═══ S2. Golden: bilancio ionico per sale macro ═══');
@@ -423,14 +427,16 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
   jsErrors.length = 0;
   const lang = await page.evaluate(() => {
     setLang('en');
-    const en = document.getElementById('tabbtn-acqua').textContent;
+    const en = document.querySelector('#bento-acqua .bento-title').textContent;
+    const enHero = document.querySelector('#home-hero-calc .bento-hero-title').textContent;
     selPianta('pomodoro', 'builtin'); selFase(0); caricaRicettaCorrente(); calcola();
     const outEn = document.getElementById('calc-out').innerText;
     setLang('it');
-    const it = document.getElementById('tabbtn-acqua').textContent;
-    return { en, it, outOk: outEn.length > 500 && !/NaN/.test(outEn) };
+    const it = document.querySelector('#bento-acqua .bento-title').textContent;
+    return { en, enHero, it, outOk: outEn.length > 500 && !/NaN/.test(outEn) };
   });
-  check(`tab tradotte (EN: "${lang.en.trim()}", IT: "${lang.it.trim()}")`, /Water/i.test(lang.en) && /Acqua/i.test(lang.it));
+  check(`UI tradotta (EN: "${lang.en.trim()}" / "${lang.enHero.trim()}", IT: "${lang.it.trim()}")`,
+    /Water/i.test(lang.en) && /Calculator/i.test(lang.enHero) && /Acqua/i.test(lang.it));
   check('calcolo completo in inglese senza errori', lang.outOk && jsErrors.length === 0, jsErrors.join(' | '));
 
   // ────────────────────────────────────────────────
@@ -686,12 +692,12 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
   check('manifest.webmanifest è JSON valido', manifest !== null);
   if (manifest) {
     check('manifest: name + short_name', !!manifest.name && !!manifest.short_name);
-    check('manifest + HTML: brand FertiQuota coerente (PWA name, short_name, title, apple-title, splash)',
+    check('manifest + HTML: brand FertiQuota coerente (PWA name, short_name, title, apple-title, Home H1)',
       manifest.name.includes('FertiQuota') &&
       manifest.short_name === 'FertiQuota' &&
       /<title>FertiQuota\b/.test(htmlSrc) &&
       /apple-mobile-web-app-title"\s+content="FertiQuota"/.test(htmlSrc) &&
-      /class="splash-title">FertiQuota</.test(htmlSrc));
+      /<h1>FertiQuota\b/.test(htmlSrc));
     check('manifest: display "standalone"', manifest.display === 'standalone');
     check('manifest: start_url e scope relativi (portabile su sottocartella)',
       typeof manifest.start_url === 'string' && typeof manifest.scope === 'string' && !manifest.start_url.startsWith('/'));
@@ -710,17 +716,16 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
   const iconFiles = ['icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
   check('icone PNG presenti su disco (192/512/maskable/apple)', iconFiles.every(f => fs.existsSync(path.join(APPDIR, f))));
 
-  // Splash: si mantiene lo splash animato dell'app. Il primo splash (di sistema,
-  // inevitabile) si fonde con esso usando lo stesso verde scuro come sfondo del
-  // manifest, così la sequenza è verde→verde e non "bianco poi verde".
-  check('manifest: background_color = verde scuro dello splash (#1a3a2a, no bianco)',
+  // Avvio istantaneo: niente overlay #splash bloccante in DOM (il manifest conserva
+  // il background verde scuro per lo splash nativo OS della PWA installata).
+  check('manifest: background_color = verde scuro brand (#1a3a2a, no bianco)',
     !!manifest && /^#1a3a2a$/i.test(manifest.background_color));
   const ctxWeb = await browser.newContext();
   const pgWeb = await ctxWeb.newPage();
   await pgWeb.goto(APP);
-  const splashShown = await pgWeb.evaluate(() => !!document.getElementById('splash'));
+  const homeReadyAtStart = await pgWeb.evaluate(() => !document.getElementById('splash') && !!document.getElementById('tab-home')?.classList.contains('active'));
   await ctxWeb.close();
-  check('splash animato dell\'app presente all\'avvio', splashShown);
+  check('avvio istantaneo su Home senza overlay splash bloccante', homeReadyAtStart);
 
   // ────────────────────────────────────────────────
   console.log('\n═══ S18. Perfezionamento Motore Chimico (Davies, pH Rebound, H₃PO₄ P, ACP) ═══');
@@ -1777,85 +1782,44 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
     s32.pzSyncCat === 2.5 && s32.ricettaTargetHaCosto && s32.pzTargetPreservato === 9.9);
 
   // ────────────────────────────────────────────────
-  console.log('\n═══ S33. Ciclo di vita Splash Screen (completamento animazioni, fade-out, reduced-motion, i18n) ═══');
-  const splashProbeInit = () => {
-    window.__splashDone = new Promise((resolve) => {
-      document.addEventListener('DOMContentLoaded', () => {
-        const s = document.getElementById('splash');
-        if (!s) { resolve({ presentAtStart: false }); return; }
-        const anims0 = s.getAnimations ? s.getAnimations({ subtree: true }) : [];
-        const starts = anims0.map(a => a.startTime).filter(v => typeof v === 'number' && isFinite(v));
-        const t0 = starts.length ? Math.min(...starts) : performance.now();
-        const st = {
-          presentAtStart: true,
-          tagText: s.querySelector('.splash-tag')?.textContent || '',
-          initialAnims: anims0.length,
-          visibleAt1100ms: false,
-          animsFinishedAtHide: false,
-          hideElapsedMs: 0,
-          removeElapsedMs: 0,
-          fadeDurationMs: 0,
-          removedFromDom: false
-        };
-        setTimeout(() => {
-          const el = document.getElementById('splash');
-          st.visibleAt1100ms = !!el && !el.classList.contains('splash-hide');
-        }, 1100);
-        const clsObs = new MutationObserver(() => {
-          if (s.classList.contains('splash-hide') && !st.hideElapsedMs) {
-            st.hideElapsedMs = performance.now() - t0;
-            const cur = (s.getAnimations ? s.getAnimations({ subtree: true }) : [])
-              .filter(a => typeof a.animationName === 'string');
-            st.animsFinishedAtHide = cur.length === 7 && cur.every(a => a.playState === 'finished');
-            clsObs.disconnect();
-          }
-        });
-        clsObs.observe(s, { attributes: true, attributeFilter: ['class'] });
-        const parent = s.parentNode;
-        const domObs = new MutationObserver(() => {
-          if (!document.getElementById('splash')) {
-            st.removeElapsedMs = performance.now() - t0;
-            st.fadeDurationMs = st.removeElapsedMs - st.hideElapsedMs;
-            st.removedFromDom = true;
-            domObs.disconnect();
-            resolve(st);
-          }
-        });
-        domObs.observe(parent, { childList: true });
-        setTimeout(() => { domObs.disconnect(); clsObs.disconnect(); resolve(st); }, 4500);
-      });
-    });
-  };
+  console.log('\n═══ S33. Avvio istantaneo App Veloce & reduced-motion ═══');
   const [spFull, spReduce] = await Promise.all([
     (async () => {
       const ctx = await browser.newContext({ reducedMotion: 'no-preference' });
-      await ctx.addInitScript(splashProbeInit);
       const pg = await ctx.newPage();
+      const tStart = Date.now();
       await pg.goto(APP);
-      const res = await pg.evaluate(() => window.__splashDone);
+      const res = await pg.evaluate(() => ({
+        noSplash: !document.getElementById('splash'),
+        homeActive: !!document.getElementById('tab-home')?.classList.contains('active'),
+        heroVisible: (document.getElementById('home-hero-calc')?.getBoundingClientRect().height || 0) > 40,
+        wizardHidden: !!document.getElementById('wizard-bar')?.hidden,
+      }));
+      res.elapsedMs = Date.now() - tStart;
       await ctx.close();
       return res;
     })(),
     (async () => {
       const ctx = await browser.newContext({ reducedMotion: 'reduce' });
       await ctx.addInitScript(() => { try { localStorage.setItem('fc_lang', 'en'); } catch (e) {} });
-      await ctx.addInitScript(splashProbeInit);
       const pg = await ctx.newPage();
       await pg.goto(APP);
-      const res = await pg.evaluate(() => window.__splashDone);
+      const res = await pg.evaluate(() => {
+        const panelStyle = getComputedStyle(document.getElementById('tab-home'));
+        return {
+          noSplash: !document.getElementById('splash'),
+          heroTitle: document.querySelector('#home-hero-calc .bento-hero-title')?.textContent || '',
+          animName: panelStyle.animationName,
+        };
+      });
       await ctx.close();
       return res;
     })()
   ]);
-  check(`splash: tutte le 7 animazioni CSS attive all'avvio (${spFull.initialAnims}) e ancora visibile a 1,1 s (no taglio a 400 ms)`,
-    spFull.presentAtStart && spFull.initialAnims === 7 && spFull.visibleAt1100ms);
-  check(`splash: .splash-hide applicato solo a fine animazioni (finished=${spFull.animsFinishedAtHide}, t=${Math.round(spFull.hideElapsedMs)} ms ≥ 1750 ms)`,
-    spFull.animsFinishedAtHide && spFull.hideElapsedMs >= 1750);
-  check(`splash: transizione opacity .45s completata prima della rimozione dal DOM (fade=${Math.round(spFull.fadeDurationMs)} ms ≥ 420 ms, rimosso=${spFull.removedFromDom})`,
-    spFull.removedFromDom && spFull.fadeDurationMs >= 420);
-  check(`splash: prefers-reduced-motion disattiva animazioni (${spReduce.initialAnims}), traduce tag EN ("${spReduce.tagText}") e chiude rapidamente (${Math.round(spReduce.hideElapsedMs)} ms)`,
-    spReduce.presentAtStart && spReduce.initialAnims === 0 && spReduce.tagText === 'Fertigation Calculator' &&
-    spReduce.hideElapsedMs >= 450 && spReduce.hideElapsedMs < 1500 && spReduce.removedFromDom && spReduce.fadeDurationMs >= 420);
+  check('avvio istantaneo senza splash: Home Bento subito visibile e interattiva',
+    spFull.noSplash && spFull.homeActive && spFull.heroVisible && spFull.wizardHidden);
+  check(`prefers-reduced-motion azzera animazioni ("${spReduce.animName}") e traduce Home EN ("${spReduce.heroTitle}")`,
+    spReduce.noSplash && spReduce.animName === 'none' && /Calculator/i.test(spReduce.heroTitle));
 
   // ────────────────────────────────────────────────
   console.log('\n═══ S34. Scorrimenti armonizzati e prevenzione salti in cima alla pagina ═══');
@@ -2665,11 +2629,11 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
   await resetMotore();
   const s38 = await page.evaluate(() => {
     const out = {};
-    // 1. Ordine esatto delle 7 tab: Guide prima di Acqua, Attrezzatura accanto a Catalogo
-    const tabIds = [...document.querySelectorAll('.tabs .tab')].map(el => el.dataset.tab);
-    out.tabOrder = tabIds;
-    out.guideIsFirst = tabIds[0] === 'guide' && tabIds[1] === 'acqua';
-    out.gearNextToCat = tabIds[4] === 'catalogo' && tabIds[5] === 'attrezzatura';
+    // 1. Ordine e presenza delle 7 destinazioni sulla Home Bento (Hero Calcolatore + 6 card Bento)
+    const bentoIds = [...document.querySelectorAll('#home-bento-grid .bento-card')].map(el => el.dataset.bento);
+    out.tabOrder = bentoIds;
+    out.guideIsFirst = !!document.getElementById('home-hero-calc') && bentoIds[0] === 'acqua' && bentoIds[1] === 'ricette';
+    out.gearNextToCat = bentoIds.includes('catalogo') && bentoIds.includes('attrezzatura') && bentoIds.length === 6;
 
     // 2. Stato iniziale delle 5 guide SEO, zero heading dentro <summary>, toggle espandi/comprimi e i18n EN
     showTab('guide');
@@ -2756,13 +2720,13 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
       adHiddenDefault: !!(adWrap && adWrap.hidden && !document.querySelector('script[src*="googlesyndication"]')),
     };
 
-    // 7. Navigazione da tastiera su tablist (.tabs) non modifica scrollY
-    showTab('guide');
+    // 7. Navigazione da tastiera su #wizard-bar cambia passo senza modificare scrollY
+    startWizard('acqua');
     window.scrollTo(0, 0);
-    const firstTab = document.getElementById('tabbtn-guide');
-    firstTab.focus();
-    firstTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    out.kbdNavAcqua = document.getElementById('tab-acqua').classList.contains('active') && window.scrollY === 0;
+    const firstStepBtn = document.getElementById('wstep-acqua');
+    firstStepBtn.focus();
+    firstStepBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    out.kbdNavAcqua = document.getElementById('tab-ricette').classList.contains('active') && window.scrollY === 0;
 
     // 8. Verifica rigorosa affiliazione: ogni link «Vedi su Amazon» e di acquisto contiene tag=aitane93-21
     showTab('attrezzatura');
@@ -2798,8 +2762,8 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
     return out;
   });
 
-  check('S38.1: 7 tab nell\'ordine atteso (Guide prima di Acqua, Attrezzatura accanto a Catalogo)',
-    s38.guideIsFirst && s38.gearNextToCat && s38.tabOrder.length === 7, JSON.stringify(s38.tabOrder));
+  check('S38.1: Home Bento nell\'ordine atteso (Hero Calcolatore + Acqua, Ricette, Catalogo, Guide, Attrezzature, Dati)',
+    s38.guideIsFirst && s38.gearNextToCat && s38.tabOrder.length === 6, JSON.stringify(s38.tabOrder));
   check('S38.2: 5 guide SEO valide (<details>, zero heading in <summary>, toggle tutte, IT/EN)',
     s38.guides.count === 5 && s38.guides.noHeadingInSummary && s38.guides.firstOpenInit &&
     s38.guides.allOpenAfter && s38.guides.ariaAfterOpen === 'true' && s38.guides.enTitlesOk && s38.guides.allClosedAfter,
@@ -2813,7 +2777,7 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
     s38.calc.hasStrip && s38.calc.outsidePrintRoot && s38.calc.printClean, JSON.stringify(s38.calc));
   check('S38.6: footer con disclosure e slot AdSense nascosto/bloccato finché non configurato',
     s38.footer.hasFooter && s38.footer.adHiddenDefault, JSON.stringify(s38.footer));
-  check('S38.7: navigazione tastiera ArrowRight su tablist cambia tab senza scorrimenti indesiderati',
+  check('S38.7: navigazione tastiera ArrowRight su #wizard-bar avanza passo senza scorrimenti indesiderati',
     s38.kbdNavAcqua);
   check('S38.8: ogni link «Vedi su Amazon» e di acquisto contiene rigorosamente tag=aitane93-21 e ASIN YINMIK verificato',
     s38.affiliateValidation &&
@@ -3464,13 +3428,13 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
   await page.setViewportSize({ width: 375, height: 812 });
   const mobileOverflow41 = await page.evaluate(() => {
     const overflows = [];
-    for (const tid of ['guide', 'acqua', 'ricette', 'calcola', 'catalogo', 'attrezzatura', 'dati']) {
+    for (const tid of ['home', 'guide', 'acqua', 'ricette', 'calcola', 'catalogo', 'attrezzatura', 'dati']) {
       showTab(tid);
       if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) {
         overflows.push({ tid, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth });
       }
     }
-    showTab('guide');
+    showTab('home');
     return overflows;
   });
   await page.setViewportSize({ width: 1280, height: 860 });
@@ -3606,6 +3570,89 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
     Object.values(s42.a11y).every(Boolean), JSON.stringify(s42.a11y));
   check('S42.5: parità GDPR reject/accept, zero <button> senza type, Termini no-P.IVA/no-vendite e lastUpdated 26/11/2026',
     Object.values(s42.legal).every(Boolean), JSON.stringify(s42.legal));
+
+  // ────────────────────────────────────────────────
+  console.log('\n═══ S43. Architettura App Veloce: Home Bento Rapido, Wizard 4 Pagine, Smart-Skip Acqua & History Back ═══');
+  await resetMotore();
+  const s43 = await page.evaluate(() => {
+    const out = {};
+    goHome();
+    const onlyOneActive = () => {
+      const actives = [...document.querySelectorAll('.panel.active')];
+      const inerts = [...document.querySelectorAll('.panel')].filter(p => !p.inert);
+      return actives.length === 1 && inerts.length === 1 && actives[0] === inerts[0] ? actives[0].id : null;
+    };
+    out.startPanel = onlyOneActive();
+    out.wizardHiddenOnHome = !!document.getElementById('wizard-bar')?.hidden;
+
+    // 1. Avvia Wizard -> Passo 1 Acqua (card 1-tap visibile, ioni chiusi di default)
+    startWizard('acqua');
+    out.wiz1Panel = onlyOneActive();
+    out.wiz1BarVisible = !document.getElementById('wizard-bar')?.hidden;
+    out.wiz1FastCard = !document.getElementById('wiz-acqua-fastcard')?.hidden;
+    out.wiz1IonsClosed = !document.getElementById('acqua-ioni-details')?.open;
+
+    // 2. Conferma acqua 1-tap -> Passo 2 Ricetta
+    document.getElementById('btn-wiz-confirm-acqua').click();
+    out.wiz2Panel = onlyOneActive();
+    selPianta('pomodoro', 'builtin');
+    selFase(2);
+    avanzaDaRicettaWizard();
+
+    // 3. Passo 3 Impianto: visibile #calc-page-impianto, nascosta #calc-page-risultato
+    out.wiz3Panel = onlyOneActive();
+    const pImp = document.getElementById('calc-page-impianto');
+    const pRes = document.getElementById('calc-page-risultato');
+    out.wiz3Subpages = !pImp.classList.contains('subpage-hidden') && !pImp.inert &&
+      pRes.classList.contains('subpage-hidden') && !!pRes.inert;
+
+    // Cambio volume al Passo 3 NON sposta al Passo 4 finché non si preme Calcola
+    const volA = document.getElementById('volA');
+    volA.value = '120';
+    volA.dispatchEvent(new Event('change'));
+    out.staysOnImpOnEdit = !pImp.classList.contains('subpage-hidden') && pRes.classList.contains('subpage-hidden');
+    volA.value = '100';
+
+    // 4. Click Calcola -> Passo 4 Risultato A/B/C
+    document.getElementById('btn-wiz-calcola').click();
+    out.wiz4Panel = onlyOneActive();
+    out.wiz4Subpages = pImp.classList.contains('subpage-hidden') && !!pImp.inert &&
+      !pRes.classList.contains('subpage-hidden') && !pRes.inert &&
+      !!document.querySelector('#risultato-stampa .serb-card');
+
+    // 5. Indietro sequenziale: 4 -> 3 -> 2 -> 1 -> Home
+    navGoBack(); const b3 = currentWizardStep();
+    navGoBack(); const b2 = currentWizardStep();
+    navGoBack(); const b1 = currentWizardStep();
+    navGoBack(); const b0 = onlyOneActive();
+    out.backChain = [b3, b2, b1, b0];
+
+    // 6. Scorciatoia "Ripeti ultima miscela" dalla Home -> 1 tap porta al Passo 4
+    out.repeatVisible = !document.getElementById('home-last-calc')?.hidden;
+    document.getElementById('btn-repeat-last').click();
+    out.repeatWentToRes = onlyOneActive() === 'tab-calcola' && !pRes.classList.contains('subpage-hidden') && !!document.querySelector('#risultato-stampa .serb-card');
+
+    // 7. Pagine singole: Acqua standalone apre i 12 ioni; Catalogo ha <- Home
+    openStandalone('acqua');
+    out.standaloneAcqua = onlyOneActive() === 'tab-acqua' && !!document.getElementById('wizard-bar')?.hidden && !!document.getElementById('acqua-ioni-details')?.open;
+    openStandalone('catalogo');
+    out.standaloneCat = onlyOneActive() === 'tab-catalogo' && !document.getElementById('btn-nav-back')?.hidden;
+
+    eseguiReset();
+    goHome();
+    out.resetHidesRepeat = !!document.getElementById('home-last-calc')?.hidden;
+    return out;
+  });
+  check('S43.1: una sola pagina visibile alla volta e tutte le altre inert',
+    s43.startPanel === 'tab-home' && s43.wizardHiddenOnHome &&
+    s43.wiz1Panel === 'tab-acqua' && s43.wiz1BarVisible && s43.wiz1FastCard && s43.wiz1IonsClosed &&
+    s43.wiz2Panel === 'tab-ricette' && s43.wiz3Panel === 'tab-calcola' && s43.wiz3Subpages &&
+    s43.staysOnImpOnEdit && s43.wiz4Panel === 'tab-calcola' && s43.wiz4Subpages,
+    JSON.stringify(s43));
+  check('S43.2: navigazione Indietro passo-passo (4→3→2→1→Home), Ripeti ultima (1 tap), pagine singole e reset',
+    JSON.stringify(s43.backChain) === '["impianto","ricetta","acqua","tab-home"]' &&
+    s43.repeatVisible && s43.repeatWentToRes && s43.standaloneAcqua && s43.standaloneCat && s43.resetHidesRepeat,
+    JSON.stringify(s43));
 
   console.log(`\n════════════════════════════════════════`);
   console.log(`RISULTATO FINALE: ${pass} passati, ${fail} falliti`);

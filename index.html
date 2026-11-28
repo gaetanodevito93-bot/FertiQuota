@@ -153,28 +153,102 @@ background-attachment:fixed;
 ::-webkit-scrollbar-thumb{background:var(--bo);border-radius:4px}
 ::-webkit-scrollbar-thumb:hover{background:var(--ts)}
 header{
-position:relative;overflow:hidden;width:100%;
-display:flex;align-items:center;gap:14px;padding:18px 22px;color:var(--cr);
+position:sticky;top:0;z-index:40;overflow:hidden;width:100%;
+display:flex;align-items:center;gap:10px;padding:12px 16px;color:var(--cr);
 background:linear-gradient(120deg,var(--vs) 0%,var(--vm) 75%,#247052 100%);
-box-shadow:0 8px 28px rgba(15,53,40,.28);
+box-shadow:0 6px 22px rgba(15,53,40,.24);
 }
 header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--ar) 50%,transparent);opacity:.85}
 header::before{content:"";position:absolute;top:-60%;right:-5%;width:280px;height:280px;background:radial-gradient(circle,rgba(243,163,94,.18),transparent 65%);pointer-events:none}
-header h1{font-family:var(--mono);font-size:1rem;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.hdr-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1;cursor:pointer;background:none;border:none;color:inherit;text-align:left;padding:2px 0;font:inherit}
+.hdr-brand:focus-visible{outline:2px solid var(--as);outline-offset:3px;border-radius:6px}
+header h1{font-family:var(--mono);font-size:.96rem;font-weight:700;letter-spacing:-.01em;line-height:1.15;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 header h1::before{content:"› ";color:var(--as);font-weight:700}
-header span{font-family:var(--mono);font-size:.66rem;opacity:.82;font-weight:400;text-transform:none}
-.hbadge{margin-left:auto;flex-shrink:0;font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--as);background:rgba(255,255,255,.1);border:1px solid rgba(243,163,94,.5);padding:5px 11px;border-radius:8px;backdrop-filter:blur(6px)}
-.tabs{display:flex;gap:6px;width:100%;padding:8px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:sticky;top:0;z-index:30;backdrop-filter:blur(10px);background:rgba(15,53,40,.04);border-bottom:1px solid var(--bo)}
-.tabs::-webkit-scrollbar{display:none}
-.tab{position:relative;flex:none;white-space:nowrap;cursor:pointer;font-family:var(--mono);font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ts);background:rgba(255,255,255,.55);padding:9px 14px;border:1px solid var(--bo);border-radius:var(--r);transition:var(--transition)}
-.tab:hover{color:var(--vm);background:rgba(63,146,104,.1);border-color:var(--vc)}
-.tab:focus-visible{outline:2px solid var(--ar);outline-offset:2px}
-.tab.active,.tab[aria-selected="true"]{color:var(--as);border-color:var(--vs);background:linear-gradient(135deg,var(--vm) 0%,var(--vs) 100%);box-shadow:0 4px 14px rgba(15,53,40,.25)}
-.tab[aria-selected="true"]::after{content:"";position:absolute;inset:auto 8px 0;border-block-end:3px solid var(--ar);border-radius:2px 2px 0 0}
-.panel{display:none;width:100%;max-width:900px;margin:0 auto;padding:14px 12px 40px}
-.panel.active{display:block;animation:panelFadeIn .28s cubic-bezier(.22,1,.36,1) both}
+header span{font-family:var(--mono);font-size:.64rem;opacity:.82;font-weight:400;text-transform:none}
+.nav-back-btn,.nav-home-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;font-family:var(--mono);font-size:.72rem;font-weight:700;cursor:pointer;transition:var(--transition);white-space:nowrap}
+.nav-back-btn:hover,.nav-home-btn:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.55)}
+.nav-back-btn:focus-visible,.nav-home-btn:focus-visible{outline:2px solid var(--as);outline-offset:2px}
+.nav-home-btn{padding:7px 10px}
+.nav-back-btn[hidden],.nav-home-btn[hidden]{display:none!important}
+.hbadge{flex-shrink:0;font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--as);background:rgba(255,255,255,.1);border:1px solid rgba(243,163,94,.5);padding:5px 10px;border-radius:8px;backdrop-filter:blur(6px)}
+.wizard-bar{position:sticky;top:56px;z-index:30;display:flex;justify-content:center;gap:6px;width:100%;padding:8px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;backdrop-filter:blur(10px);background:rgba(247,244,236,.92);border-bottom:1px solid var(--bo);box-shadow:0 3px 12px rgba(15,53,40,.06)}
+.wizard-bar[hidden]{display:none!important}
+.wizard-bar::-webkit-scrollbar{display:none}
+.wstep-btn{position:relative;flex:1;max-width:190px;min-width:74px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--mono);font-size:.69rem;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--ts);background:rgba(255,255,255,.78);padding:8px 10px;border:1px solid var(--bo);border-radius:8px;transition:var(--transition)}
+.wstep-btn:hover{color:var(--vm);background:#fff;border-color:var(--vc)}
+.wstep-btn:focus-visible{outline:2px solid var(--ar);outline-offset:2px}
+.wstep-num{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:.62rem;font-weight:700;background:var(--cs);color:var(--ts);flex-shrink:0}
+.wstep-btn.done{color:var(--vc-dk);border-color:rgba(39,112,74,.45);background:#f1f9f4}
+.wstep-btn.done .wstep-num{background:var(--vc-dk);color:#fff}
+.wstep-btn.active,.wstep-btn[aria-current="step"]{color:#fff;border-color:var(--vs);background:linear-gradient(135deg,var(--vm) 0%,var(--vs) 100%);box-shadow:0 4px 14px rgba(15,53,40,.22)}
+.wstep-btn.active .wstep-num,.wstep-btn[aria-current="step"] .wstep-num{background:var(--ar);color:#fff}
+#main-content{view-transition-name:fq-page}
+.panel{display:none;width:100%;max-width:720px;margin:0 auto;padding:16px 12px 44px}
+.panel.active{display:block}
+#tab-calcola[data-subpage="risultato"],#tab-attrezzatura.panel{max-width:940px}
 .panel.fasi-focus{padding-bottom:75vh}
-@keyframes panelFadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fqEnterForward{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fqEnterBackward{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fqSlideToLeft{to{transform:translateX(-24%);opacity:0}}
+@keyframes fqSlideFromRight{from{transform:translateX(100%);opacity:.4}}
+@keyframes fqSlideToRight{to{transform:translateX(24%);opacity:0}}
+@keyframes fqSlideFromLeft{from{transform:translateX(-100%);opacity:.4}}
+main[data-nav-dir="forward"] .panel.active,main[data-nav-dir="forward"] .calc-subpage:not(.subpage-hidden){animation:fqEnterForward .24s cubic-bezier(.22,1,.36,1) both}
+main[data-nav-dir="backward"] .panel.active,main[data-nav-dir="backward"] .calc-subpage:not(.subpage-hidden){animation:fqEnterBackward .24s cubic-bezier(.22,1,.36,1) both}
+::view-transition-group(fq-page){animation-duration:240ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+html:active-view-transition-type(forward)::view-transition-old(fq-page){animation-name:fqSlideToLeft}
+html:active-view-transition-type(forward)::view-transition-new(fq-page){animation-name:fqSlideFromRight}
+html:active-view-transition-type(backward)::view-transition-old(fq-page){animation-name:fqSlideToRight}
+html:active-view-transition-type(backward)::view-transition-new(fq-page){animation-name:fqSlideFromLeft}
+.calc-subpage.subpage-hidden{display:none!important}
+.bento-hero{width:100%;text-align:left;cursor:pointer;border:none;border-radius:14px;padding:18px 20px;margin-bottom:12px;color:#fff;background:radial-gradient(420px 200px at 95% 15%,rgba(243,163,94,.26),transparent 65%),linear-gradient(130deg,var(--vs) 0%,var(--vm) 62%,#246e4f 100%);box-shadow:0 12px 30px rgba(15,53,40,.22);display:flex;align-items:center;justify-content:space-between;gap:14px;transition:var(--transition)}
+.bento-hero:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(15,53,40,.30)}
+.bento-hero:focus-visible{outline:3px solid var(--ar);outline-offset:2px}
+.bento-hero-kicker{font-family:var(--mono);font-size:.64rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--as);margin-bottom:4px}
+.bento-hero-title{font-family:var(--sans);font-size:clamp(1.15rem,1rem + .8vw,1.45rem);font-weight:700;line-height:1.2;margin-bottom:5px}
+.bento-hero-sub{font-size:.82rem;color:rgba(247,244,236,.88);line-height:1.45;margin-bottom:10px}
+.bento-hero-chips{display:flex;flex-wrap:wrap;gap:6px}
+.bento-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-family:var(--mono);font-size:.67rem;font-weight:600;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff}
+.bento-hero-cta{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:11px 16px;border-radius:10px;background:linear-gradient(135deg,var(--ar) 0%,var(--ar-dk) 100%);color:#fff;font-family:var(--mono);font-size:.78rem;font-weight:700;box-shadow:0 6px 18px rgba(173,70,15,.36);white-space:nowrap}
+.bento-repeat-wrap{display:flex;align-items:stretch;gap:6px;margin-bottom:14px}
+.bento-repeat-wrap[hidden]{display:none!important}
+.bento-repeat{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:10px;border:1.5px solid var(--vc-dk);background:#edf7f1;color:var(--vs);text-align:left;cursor:pointer;transition:var(--transition)}
+.bento-repeat:hover{background:#e1f3e8;transform:translateY(-1px);box-shadow:0 6px 16px rgba(39,112,74,.14)}
+.bento-repeat:focus-visible,.bento-repeat-x:focus-visible{outline:2px solid var(--ar-dk);outline-offset:2px}
+.bento-repeat-lbl{font-size:.8rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bento-repeat-meta{font-family:var(--mono);font-size:.7rem;font-weight:700;color:var(--vc-dk);flex-shrink:0}
+.bento-repeat-x{flex-shrink:0;padding:0 12px;border-radius:10px;border:1.5px solid var(--bo);background:var(--bl);color:var(--ts);font-weight:700;cursor:pointer;transition:var(--transition)}
+.bento-repeat-x:hover{border-color:var(--ro);color:var(--ro)}
+.bento-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:600px){.bento-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+.bento-card{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:14px;min-height:112px;text-align:left;cursor:pointer;background:var(--bl);border:1.5px solid var(--bo);border-radius:12px;box-shadow:var(--sh);color:var(--tx);transition:var(--transition);min-width:0}
+.bento-card:hover{border-color:var(--vc);transform:translateY(-2px);box-shadow:var(--sh-hover)}
+.bento-card:focus-visible{outline:2px solid var(--ar);outline-offset:2px}
+.bento-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.bento-ico{font-size:1.35rem;line-height:1}
+.bento-badge{font-family:var(--mono);font-size:.63rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--cs);color:var(--vm);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bento-badge.warn{background:#fde8e8;color:var(--ro)}
+.bento-title{font-family:var(--sans);font-size:.92rem;font-weight:700;color:var(--vs);line-height:1.25}
+.bento-desc{font-size:.72rem;color:var(--ts);line-height:1.4}
+.bento-card-gear{background:linear-gradient(160deg,#fffaf0 0%,#fff 100%);border-color:#e5b769}
+.bento-card-gear:hover{border-color:var(--ar)}
+.bento-card-gear .bento-badge{background:#fef0d4;color:#734200}
+.wiz-fastcard{background:linear-gradient(135deg,#edf7f1 0%,#fff 100%);border:2px solid var(--vc-dk);border-radius:12px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--sh)}
+.wiz-fastcard[hidden],.wiz-foot[hidden],.wiz-head[hidden]{display:none!important}
+.wiz-fastcard-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.wiz-fastcard-title{font-size:.88rem;font-weight:700;color:var(--vs)}
+.wiz-fastcard-meta{font-family:var(--mono);font-size:.75rem;color:var(--vm);font-weight:600}
+.ioni-details{margin-top:12px;border:1px solid var(--bo);border-radius:var(--r);background:#faf8f2;padding:8px 12px}
+.ioni-details>summary{cursor:pointer;font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--vm);text-transform:uppercase;letter-spacing:.04em;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:4px 0}
+.ioni-details>summary::-webkit-details-marker{display:none}
+.ioni-details>summary::after{content:"▾";font-size:.9rem;color:var(--ar-dk);transition:transform .18s ease}
+.ioni-details[open]>summary::after{transform:rotate(180deg)}
+.ioni-details[open]>summary{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--bo)}
+.wiz-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--bo)}
+.wiz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;border-radius:10px;background:var(--cs);border:1px solid var(--bo)}
+.calc-res-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;background:var(--bl);border:1px solid var(--bo);border-radius:var(--r);box-shadow:var(--sh)}
+.calc-res-summary{font-family:var(--mono);font-size:.73rem;color:var(--vs);font-weight:600;min-width:0}
+.calc-res-actions{display:flex;gap:6px;flex-wrap:wrap}
 #card-fasi-wrap, #ricetta-out-wrap{animation:subViewFadeIn .3s cubic-bezier(.22,1,.36,1) both}
 @keyframes subViewFadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .card{width:100%;margin-bottom:16px;overflow:hidden;background:var(--bl);border:1px solid var(--bo);border-radius:var(--r);box-shadow:var(--sh);transition:var(--transition)}
@@ -360,17 +434,20 @@ input:focus,select:focus,textarea:focus{outline:2px solid transparent;border-col
 body{padding-bottom:env(safe-area-inset-bottom)}
 }
 @media print{
-.no-print,header,.tabs,#fc-footer,#adsense-bottom-wrap,#gdpr-banner,dialog.gdpr-dialog,.modal-bg,#splash,#ie-toast-wrap{display:none!important}
+.no-print,header,#wizard-bar,.nav-back-btn,.nav-home-btn,#calc-res-bar,#wiz-acqua-fastcard,#wiz-acqua-foot,#solo-acqua-foot,#wiz-ricetta-head,#wiz-impianto-foot,#fc-footer,#adsense-bottom-wrap,#gdpr-banner,dialog.gdpr-dialog,.modal-bg,#ie-toast-wrap{display:none!important}
 body{background:#fff!important}
 .card{break-inside:avoid;box-shadow:none!important;border-color:#ccc}
 }
 @media(hover:none){body{background-attachment:scroll}}
 @media(max-width:600px){
-header{padding:14px 16px}
-header h1{font-size:.9rem}
-.tabs{gap:4px}
-.tab{padding:8px 11px;font-size:.66rem}
+header{padding:10px 12px;gap:8px}
+header h1{font-size:.88rem}
+header h1 span{display:none}
+.wizard-bar{top:52px;gap:4px;padding:6px 8px}
+.wstep-btn{padding:7px 6px;font-size:.63rem;min-width:68px}
 .panel{padding:12px 10px 40px}
+.bento-hero{flex-direction:column;align-items:stretch;padding:15px}
+.bento-hero-cta{justify-content:center}
 .cb{padding:14px}
 .btn{padding:12px 16px;font-size:.78rem}
 .pianta-grid{gap:8px;padding:10px}
@@ -381,8 +458,8 @@ header h1{font-size:.9rem}
 .row2,.row3{gap:8px}
 }
 @media(hover:none)and(pointer:coarse){
-.btn{min-height:44px;min-width:44px}
-.tab{min-height:44px}
+.btn,.nav-back-btn,.nav-home-btn,.bento-card{min-height:44px;min-width:44px}
+.wstep-btn{min-height:44px}
 .pianta-btn,.fase-btn{min-height:48px}
 .cat-row{min-height:48px}
 input[type="number"],input[type="text"],select,textarea{min-height:44px}
@@ -520,10 +597,8 @@ input[type="number"],input[type="text"],select,textarea{min-height:44px}
 .gbanner-sub{font-size:.83rem;color:rgba(247,244,236,.82);max-inline-size:52ch;line-height:1.55;text-wrap:pretty}
 .gbanner-btns{display:flex;flex-wrap:wrap;gap:10px}
 body:has(#tab-guide.active) #fc-footer{max-width:1080px}
-.tabs #tabbtn-attrezzatura{background:linear-gradient(135deg,#ffad33 0%,#f08804 100%);color:#1a1205;font-weight:700;border:1px solid #c46d00;box-shadow:0 3px 10px rgba(196,109,0,.22)}
-.tabs #tabbtn-attrezzatura:hover{background:linear-gradient(135deg,#ffb84d 0%,#e67e00 100%);transform:translateY(-1px);box-shadow:0 6px 16px rgba(196,109,0,.32)}
-.tabs #tabbtn-attrezzatura.active,.tabs #tabbtn-attrezzatura[aria-selected="true"]{background:linear-gradient(135deg,#f8a326 0%,#df7600 100%);color:#1a1205;border-color:#9e5300;box-shadow:0 4px 14px rgba(196,109,0,.40)}
-.tabs #tabbtn-attrezzatura[aria-selected="true"]::after{border-block-end:3px solid #1a1205}
+body:has(#tab-calcola[data-subpage="risultato"].active) #fc-footer,body:has(#tab-attrezzatura.active) #fc-footer{max-width:940px}
+body:has(#tab-home.active) #fc-footer,body:has(#tab-acqua.active) #fc-footer,body:has(#tab-ricette.active) #fc-footer,body:has(#tab-catalogo.active) #fc-footer,body:has(#tab-dati.active) #fc-footer,body:has(#tab-calcola[data-subpage="impianto"].active) #fc-footer{max-width:720px}
 .gear-toolbar{display:flex;flex-direction:column;gap:10px;background:var(--cs);border:1px solid var(--bo);border-radius:var(--r);padding:12px;margin-bottom:14px}
 .gear-pills{display:flex;gap:6px;flex-wrap:wrap}
 .gear-pill{padding:6px 12px;font-size:.72rem;font-weight:600;border-radius:16px;border:1px solid var(--bo);background:#fff;color:var(--tx);cursor:pointer;transition:var(--transition)}
@@ -646,99 +721,81 @@ body:has(#gdpr-banner:not([hidden])) #pwa-install{visibility:hidden!important;po
 .lang-btn{background:transparent;border:none;color:rgba(255,255,255,.55);font-family:var(--mono);font-size:.6rem;font-weight:700;letter-spacing:.07em;padding:5px 10px;cursor:pointer;transition:var(--transition);text-transform:uppercase}
 .lang-btn.active{background:rgba(255,255,255,.18);color:#fff}
 .lang-btn:hover:not(.active){background:rgba(255,255,255,.1);color:rgba(255,255,255,.85)}
-#splash{position:fixed;inset:0;z-index:9999;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 38%,#2d5a3d 0%,#1a3a2a 65%,#122a1e 100%);opacity:1;transition:opacity .45s ease}
-#splash.splash-hide{opacity:0;pointer-events:none}
-#splash svg{width:132px;height:132px;animation:splash-pop .5s cubic-bezier(.2,.8,.3,1.2) both}
-#splash .splash-liquid{transform:scaleY(0);transform-box:fill-box;transform-origin:bottom;animation:splash-fill .9s ease-out forwards}
-#splash .splash-liquid-b{animation-delay:.55s}
-#splash .splash-liquid-a{animation-delay:.4s}
-#splash .splash-drop{animation:splash-drop 1.1s cubic-bezier(.45,0,.7,1) .15s both}
-#splash .splash-title{color:#fff;font-family:var(--sans);font-size:1.7rem;font-weight:700;letter-spacing:.02em;animation:splash-up .5s ease-out .55s both}
-#splash .splash-tag{color:rgba(255,255,255,.65);font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;margin-top:-12px;animation:splash-up .5s ease-out .75s both}
-#splash .splash-bar{width:150px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px}
-#splash .splash-bar i{display:block;height:100%;border-radius:2px;background:var(--as);animation:splash-load 1.6s cubic-bezier(.3,.1,.3,1) .15s both}
-@keyframes splash-pop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
-@keyframes splash-fill{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@keyframes splash-drop{0%{transform:translateY(-26px);opacity:0}25%{opacity:1}70%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:1}}
-@keyframes splash-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes splash-load{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){
-#splash,#splash *{animation:none!important}
-#splash .splash-liquid{transform:scaleY(1)}
-#splash .splash-bar{display:none}
-.panel.active,.modal,.modal-bg,.modal-bg.closing .modal,#card-fasi-wrap,#ricetta-out-wrap,.card,.btn,.tab,.gstep-card,.tool-card,.pianta-btn,.fase-btn,.ie-toast{animation:none!important;transition:none!important}
+.panel.active,.calc-subpage:not(.subpage-hidden),.modal,.modal-bg,.modal-bg.closing .modal,#card-fasi-wrap,#ricetta-out-wrap,.card,.btn,.wstep-btn,.bento-card,.bento-hero,.bento-repeat,.gstep-card,.tool-card,.pianta-btn,.fase-btn,.ie-toast{animation:none!important;transition:none!important}
+::view-transition-group(fq-page),::view-transition-old(fq-page),::view-transition-new(fq-page){animation:none!important}
 }
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true">
-<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo FertiQuota" data-i18n-aria="aria.logo">
-<defs>
-<clipPath id="splash-clip-a"><rect x="16" y="42" width="38" height="58" rx="9"/></clipPath>
-<clipPath id="splash-clip-b"><rect x="66" y="42" width="38" height="58" rx="9"/></clipPath>
-</defs>
-<path d="M27 42V28a8 8 0 0 1 16 0v14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-<path d="M77 42V28a8 8 0 0 1 16 0v14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-<rect x="16" y="42" width="38" height="58" rx="9" fill="rgba(255,255,255,.07)"/>
-<rect x="66" y="42" width="38" height="58" rx="9" fill="rgba(255,255,255,.07)"/>
-<g clip-path="url(#splash-clip-a)"><rect class="splash-liquid splash-liquid-a" x="16" y="42" width="38" height="58" fill="#4a8c5e"/></g>
-<g clip-path="url(#splash-clip-b)"><rect class="splash-liquid splash-liquid-b" x="66" y="42" width="38" height="58" fill="#2471a3"/></g>
-<rect x="16" y="42" width="38" height="58" rx="9" stroke="#fff" stroke-width="4"/>
-<rect x="66" y="42" width="38" height="58" rx="9" stroke="#fff" stroke-width="4"/>
-<circle class="splash-drop" cx="60" cy="16" r="8" fill="#d4660a"/>
-</svg>
-<div class="splash-title">FertiQuota</div>
-<div class="splash-tag">Calcolatore Fertirrigazione</div>
-<div class="splash-bar"><i></i></div>
-</div>
-<script>
-(function(){
-var s=document.getElementById('splash');if(!s)return;
-try{if(localStorage.getItem('fc_lang')==='en'){var tg=s.querySelector('.splash-tag');if(tg)tg.textContent='Fertigation Calculator';}}catch(e){}
-var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var hidden=false,removed=false;
-function removeSplash(){if(removed)return;removed=true;if(s.parentNode)s.parentNode.removeChild(s);}
-function hideSplash(){
-if(hidden)return;hidden=true;
-s.classList.add('splash-hide');
-s.addEventListener('transitionend',function onEnd(e){
-if(e.target===s&&(!e.propertyName||e.propertyName==='opacity')){s.removeEventListener('transitionend',onEnd);removeSplash();}
-});
-setTimeout(removeSplash,520);
-}
-if(reduce){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(hideSplash,600);},{once:true});else setTimeout(hideSplash,600);return;}
-setTimeout(hideSplash,2600);
-function waitAnims(){
-var anims=s.getAnimations?s.getAnimations({subtree:true}):[];
-if(anims&&anims.length&&typeof Promise!=='undefined'){
-Promise.all(anims.map(function(a){return a.finished&&a.finished.then?a.finished.catch(function(){}):Promise.resolve();}))
-.then(function(){setTimeout(hideSplash,200);});
-}else{
-setTimeout(hideSplash,1950);
-}
-}
-if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{waitAnims();}
-})();
-</script><header>
-<svg width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="2" y="9" width="9" height="14" rx="2" fill="#4a8c5e" stroke="#fff" stroke-width="1"/><rect x="15" y="9" width="9" height="14" rx="2" fill="#2471a3" stroke="#fff" stroke-width="1.2"/><path d="M4.5 9V6a2 2 0 0 1 4 0v3M17.5 9V6a2 2 0 0 1 4 0v3" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><circle cx="13" cy="4" r="2.5" fill="#d4660a"/></svg>
-<div><h1>FertiQuota <span data-i18n="header.subtitle">— Calcolatore soluzioni madri per fertirrigazione </span></h1></div>
+<header>
+<button type="button" id="btn-nav-back" class="nav-back-btn" hidden onclick="navGoBack(event)" aria-label="Torna indietro" data-i18n="nav.backHome">← Home</button>
+<button type="button" id="btn-nav-home" class="nav-home-btn" hidden onclick="goHome(event)" aria-label="Torna alla Home" data-i18n-aria="tab.home">🏠</button>
+<button type="button" class="hdr-brand" onclick="if(currentTab!=='home')goHome(event)" aria-label="FertiQuota Home">
+<svg width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden="true" style="flex-shrink:0"><rect x="2" y="9" width="9" height="14" rx="2" fill="#4a8c5e" stroke="#fff" stroke-width="1"/><rect x="15" y="9" width="9" height="14" rx="2" fill="#2471a3" stroke="#fff" stroke-width="1.2"/><path d="M4.5 9V6a2 2 0 0 1 4 0v3M17.5 9V6a2 2 0 0 1 4 0v3" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><circle cx="13" cy="4" r="2.5" fill="#d4660a"/></svg>
+<div style="min-width:0"><h1>FertiQuota <span data-i18n="header.subtitle">— Calcolatore soluzioni madri per fertirrigazione </span></h1></div>
+</button>
 <div class="lang-selector" id="lang-selector">
 <button type="button" class="lang-btn active" data-lang="it" aria-label="Italiano" aria-pressed="true" onclick="setLang('it')">IT</button>
 <button type="button" class="lang-btn" data-lang="en" aria-label="English" aria-pressed="false" onclick="setLang('en')">EN</button>
 </div>
 <div class="hbadge">v1.0</div>
 </header>
-<div class="tabs" role="tablist" aria-label="Menu principale" data-i18n-aria="aria.mainMenu">
-<button type="button" class="tab active" role="tab" id="tabbtn-guide" data-tab="guide" aria-selected="true" tabindex="0" onclick="showTab('guide')" data-i18n="tab.guide">📖 Guide</button>
-<button type="button" class="tab" role="tab" id="tabbtn-acqua" data-tab="acqua" aria-selected="false" tabindex="-1" onclick="showTab('acqua')" data-i18n="tab.acqua">💧 Acqua</button>
-<button type="button" class="tab" role="tab" id="tabbtn-ricette" data-tab="ricette" aria-selected="false" tabindex="-1" onclick="showTab('ricette')" data-i18n="tab.ricette">🌿 Ricette</button>
-<button type="button" class="tab" role="tab" id="tabbtn-calcola" data-tab="calcola" aria-selected="false" tabindex="-1" onclick="showTab('calcola')" data-i18n="tab.calcola">⚗️ Calcola</button>
-<button type="button" class="tab" role="tab" id="tabbtn-catalogo" data-tab="catalogo" aria-selected="false" tabindex="-1" onclick="showTab('catalogo')" data-i18n="tab.catalogo">📦 Catalogo</button>
-<button type="button" class="tab" role="tab" id="tabbtn-attrezzatura" data-tab="attrezzatura" aria-selected="false" tabindex="-1" onclick="showTab('attrezzatura')" data-i18n="tab.attrezzatura">🛒 Attrezzatura</button>
-<button type="button" class="tab" role="tab" id="tabbtn-dati" data-tab="dati" aria-selected="false" tabindex="-1" onclick="showTab('dati')" data-i18n="tab.dati">💾 Dati</button>
+<nav id="wizard-bar" class="wizard-bar no-print" aria-label="Passi del calcolatore" data-i18n-aria="aria.wizardSteps" hidden>
+<button type="button" class="wstep-btn" id="wstep-acqua" data-wstep="acqua" onclick="jumpWizardStep('acqua',event)"><span class="wstep-num">1</span><span data-i18n="wiz.s1">Acqua</span></button>
+<button type="button" class="wstep-btn" id="wstep-ricetta" data-wstep="ricetta" onclick="jumpWizardStep('ricetta',event)"><span class="wstep-num">2</span><span data-i18n="wiz.s2">Ricetta</span></button>
+<button type="button" class="wstep-btn" id="wstep-impianto" data-wstep="impianto" onclick="jumpWizardStep('impianto',event)"><span class="wstep-num">3</span><span data-i18n="wiz.s3">Impianto</span></button>
+<button type="button" class="wstep-btn" id="wstep-risultato" data-wstep="risultato" onclick="jumpWizardStep('risultato',event)"><span class="wstep-num">4</span><span data-i18n="wiz.s4">Dosaggi</span></button>
+</nav>
+<main id="main-content" data-nav-dir="none">
+<div class="panel active" id="tab-home" role="region" aria-label="Pagina iniziale" tabindex="-1">
+<button type="button" id="home-hero-calc" class="bento-hero" onclick="startWizard('acqua',event)">
+<div style="min-width:0">
+<div class="bento-hero-kicker" data-i18n="home.kicker">Flusso Guidato · Una pagina alla volta</div>
+<div class="bento-hero-title" data-i18n="home.calcTitle">⚗️ Calcolatore Soluzioni Madri</div>
+<div class="bento-hero-sub" data-i18n="home.calcSub">Acqua → Ricetta &amp; Fase → Impianto → Dosaggi A/B/C senza precipitati.</div>
+<div class="bento-hero-chips">
+<span class="bento-chip" id="home-chip-acqua">💧 EC 0.52 · pH 7.2</span>
+<span class="bento-chip" id="home-chip-scorta">📦 23/23</span>
 </div>
-<main id="main-content">
-<div class="panel active" id="tab-guide" role="tabpanel" aria-labelledby="tabbtn-guide">
+</div>
+<span class="bento-hero-cta" data-i18n="home.startCalc">Inizia →</span>
+</button>
+<div class="bento-repeat-wrap" id="home-last-calc" hidden>
+<button type="button" class="bento-repeat" id="btn-repeat-last" onclick="repeatLastCalc(event)">
+<span class="bento-repeat-lbl" id="home-last-lbl">⚡ Ripeti ultima miscela</span>
+<span class="bento-repeat-meta" id="home-last-meta">1 tap →</span>
+</button>
+<button type="button" class="bento-repeat-x" onclick="clearLastCalc()" aria-label="Chiudi" data-i18n-aria="btn.chiudi">✕</button>
+</div>
+<div class="bento-grid" id="home-bento-grid">
+<button type="button" class="bento-card" id="bento-acqua" data-bento="acqua" onclick="openStandalone('acqua',event)">
+<div class="bento-card-top"><span class="bento-ico" aria-hidden="true">💧</span><span class="bento-badge" id="bento-meta-acqua">EC 0.52</span></div>
+<div><div class="bento-title" data-i18n="bento.acqua.title">Acqua</div><div class="bento-desc" data-i18n="bento.acqua.desc">Analisi, preset e profili salvati</div></div>
+</button>
+<button type="button" class="bento-card" id="bento-ricette" data-bento="ricette" onclick="openStandalone('ricette',event)">
+<div class="bento-card-top"><span class="bento-ico" aria-hidden="true">🌿</span><span class="bento-badge" id="bento-meta-ricette">11 colture</span></div>
+<div><div class="bento-title" data-i18n="bento.ricette.title">Ricette</div><div class="bento-desc" data-i18n="bento.ricette.desc">Colture Coco Coir &amp; Target mg/L</div></div>
+</button>
+<button type="button" class="bento-card" id="bento-catalogo" data-bento="catalogo" onclick="openStandalone('catalogo',event)">
+<div class="bento-card-top"><span class="bento-ico" aria-hidden="true">📦</span><span class="bento-badge" id="bento-meta-catalogo">23/23</span></div>
+<div><div class="bento-title" data-i18n="bento.catalogo.title">Catalogo</div><div class="bento-desc" data-i18n="bento.catalogo.desc">Sali, prezzi e scorta reale</div></div>
+</button>
+<button type="button" class="bento-card" id="bento-guide" data-bento="guide" onclick="openStandalone('guide',event)">
+<div class="bento-card-top"><span class="bento-ico" aria-hidden="true">📖</span><span class="bento-badge" data-i18n="bento.guide.meta">5 guide</span></div>
+<div><div class="bento-title" data-i18n="bento.guide.title">Guide</div><div class="bento-desc" data-i18n="bento.guide.desc">Serbatoi A/B/C, pH e substrato</div></div>
+</button>
+<button type="button" class="bento-card bento-card-gear" id="bento-attrezzatura" data-bento="attrezzatura" onclick="openStandalone('attrezzatura',event)">
+<div class="bento-card-top"><span class="bento-ico" aria-hidden="true">🛒</span><span class="bento-badge" data-i18n="bento.attr.meta">19 strumenti</span></div>
+<div><div class="bento-title" data-i18n="bento.attr.title">Attrezzature</div><div class="bento-desc" data-i18n="bento.attr.desc">pHmetri, bilance 0,01 g e taniche</div></div>
+</button>
+<button type="button" class="bento-card" id="bento-dati" data-bento="dati" onclick="openStandalone('dati',event)">
+<div class="bento-card-top"><span class="bento-ico" aria-hidden="true">💾</span><span class="bento-badge" data-i18n="bento.dati.meta">Backup</span></div>
+<div><div class="bento-title" data-i18n="bento.dati.title">Dati</div><div class="bento-desc" data-i18n="bento.dati.desc">Export, import JSON e reset</div></div>
+</button>
+</div>
+</div>
+<div class="panel" id="tab-guide" role="region" aria-label="Guide" tabindex="-1" inert>
 <section class="ghero" aria-labelledby="guide-hero-title">
 <div class="ghero-grid">
 <div>
@@ -1019,15 +1076,24 @@ if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{w
 </div>
 </aside>
 </div>
-<div class="panel" id="tab-acqua" role="tabpanel" aria-labelledby="tabbtn-acqua">
+<div class="panel" id="tab-acqua" role="region" aria-label="Acqua" tabindex="-1" inert>
 <h2 class="visually-hidden" data-i18n="acqua.title">💧 Acqua di Partenza</h2>
+<div class="wiz-fastcard" id="wiz-acqua-fastcard" hidden>
+<div class="wiz-fastcard-top">
+<div>
+<div class="wiz-fastcard-title" data-i18n="wiz.acqua.stepTitle">Passo 1 di 4 — Conferma l'acqua di partenza</div>
+<div class="wiz-fastcard-meta" id="wiz-acqua-summary">EC 0.52 mS/cm · pH 7.2 · HCO₃⁻ 160 mg/L · 20 °C</div>
+</div>
+<button type="button" id="btn-wiz-confirm-acqua" class="btn btn-pr btn-sm" style="width:auto" onclick="goWizardStep('ricetta','forward',event)" data-i18n="wiz.acqua.confirmBtn">✓ Conferma e vai a Ricetta →</button>
+</div>
+</div>
 <div class="card">
 <div class="ch"><span data-i18n="acqua.title">💧 Acqua di Partenza</span> <span style="font-size:.65rem;font-weight:400;opacity:.75" data-i18n="acqua.subtitle">(acquedotto / pozzo / osmosi)</span></div>
 <div class="cb">
 <div class="alert al-blu" style="margin-bottom:12px">
 <span>ℹ️</span><span data-i18n="acqua.info">Inserisci l'analisi della tua acqua. FertiQuota sottrarrà automaticamente i minerali già presenti e segnala rischi di precipitazione anche nel concentrato.</span>
 </div>
-<div class="row3" style="margin-bottom:8px">
+<div class="row3" style="margin-bottom:10px">
 <div class="tg-box">
 <label class="tg-lbl" for="aq-ec"><span data-i18n="acqua.ec">EC acqua</span> <span class="tg-unit">mS/cm</span></label>
 <input type="number" id="aq-ec" value="0.52" min="0" step="0.01">
@@ -1041,6 +1107,16 @@ if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{w
 <input type="number" id="aq-temp" value="20" min="1" max="45" step="0.5">
 </div>
 </div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<button type="button" class="btn btn-se btn-sm" onclick="presetAcqua('ottima')" data-i18n="preset.ottima">💧 Ottima (EC 0.1)</button>
+<button type="button" class="btn btn-se btn-sm" onclick="presetAcqua('media')" data-i18n="preset.media">🚰 Acquedotto medio</button>
+<button type="button" class="btn btn-se btn-sm" onclick="presetAcqua('dura')" data-i18n="preset.dura">🪨 Acqua dura</button>
+<button type="button" class="btn btn-se btn-sm" onclick="presetAcqua('osmosi')" data-i18n="preset.osmosi">🔬 Osmosi inversa</button>
+<button type="button" class="btn btn-se btn-sm" onclick="presetAcqua('piovana')" data-i18n="preset.piovana">🌧️ Piovana</button>
+<button type="button" class="btn btn-se btn-sm" onclick="presetAcqua('personalizzata')" data-i18n="preset.personalizzata">⚙️ Personalizzata</button>
+</div>
+<details id="acqua-ioni-details" class="ioni-details" open>
+<summary data-i18n="acqua.ionsToggle">✏️ Modifica ioni presenti (mg/L: Ca, Mg, K, Na, SO₄, Cl, HCO₃, NO₃, Fe)</summary>
 <div style="font-size:.65rem;font-weight:700;color:var(--ts);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px" data-i18n="acqua.ions">Ioni presenti (mg/L)</div>
 <div class="row3">
 <div class="tg-box"><label class="tg-lbl" for="aq-ca"><span>Ca²⁺<span class="tg-name" data-i18n="ion.ca">Calcio</span></span><span class="tg-unit">mg/L</span></label><input type="number" id="aq-ca" value="60" min="0" step="1"></div>
@@ -1053,14 +1129,7 @@ if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{w
 <div class="tg-box"><label class="tg-lbl" for="aq-no3"><span>NO₃⁻<span class="tg-name" data-i18n="ion.no3">Nitrati</span></span><span class="tg-unit">mg/L</span></label><input type="number" id="aq-no3" value="10" min="0" step="1"></div>
 <div class="tg-box"><label class="tg-lbl" for="aq-fe"><span>Fe<span class="tg-name" data-i18n="ion.fe">Ferro</span></span><span class="tg-unit">mg/L</span></label><input type="number" id="aq-fe" value="0.1" min="0" step="0.01"></div>
 </div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-<button type="button" class="btn btn-se btn-sm" onclick="presetAcqua('ottima')" data-i18n="preset.ottima">💧 Ottima (EC 0.1)</button>
-<button type="button" class="btn btn-se btn-sm" onclick="presetAcqua('media')" data-i18n="preset.media">🚰 Acquedotto medio</button>
-<button type="button" class="btn btn-se btn-sm" onclick="presetAcqua('dura')" data-i18n="preset.dura">🪨 Acqua dura</button>
-<button type="button" class="btn btn-se btn-sm" onclick="presetAcqua('osmosi')" data-i18n="preset.osmosi">🔬 Osmosi inversa</button>
-<button type="button" class="btn btn-se btn-sm" onclick="presetAcqua('piovana')" data-i18n="preset.piovana">🌧️ Piovana</button>
-<button type="button" class="btn btn-se btn-sm" onclick="presetAcqua('personalizzata')" data-i18n="preset.personalizzata">⚙️ Personalizzata</button>
-</div>
+</details>
 <div class="sep"></div>
 <div style="font-size:.65rem;font-weight:700;color:var(--ts);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px" data-i18n="acqua.profili">💾 I tuoi profili salvati</div>
 <div id="acqua-profili-list" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div>
@@ -1071,8 +1140,19 @@ if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{w
 </div>
 </div>
 </div>
+<div class="wiz-foot" id="wiz-acqua-foot" hidden>
+<button type="button" class="btn btn-se" onclick="goHome(event)" data-i18n="nav.backHome">← Home</button>
+<button type="button" class="btn btn-pr" style="flex:1" onclick="goWizardStep('ricetta','forward',event)" data-i18n="wiz.nextRicetta">Avanti: Scegli Ricetta →</button>
 </div>
-<div class="panel" id="tab-ricette" role="tabpanel" aria-labelledby="tabbtn-ricette">
+<div class="wiz-foot" id="solo-acqua-foot">
+<button type="button" class="btn btn-pr" onclick="startWizard('ricetta',event)" data-i18n="wiz.soloAcquaGoCalc">⚗️ Usa questa acqua nel Calcolatore →</button>
+</div>
+</div>
+<div class="panel" id="tab-ricette" role="region" aria-label="Ricette" tabindex="-1" inert>
+<div class="wiz-head" id="wiz-ricetta-head" hidden>
+<span style="font-size:.82rem;font-weight:700;color:var(--vs)" data-i18n="wiz.ricetta.stepTitle">Passo 2 di 4 — Scegli Coltura e Fase</span>
+<button type="button" class="btn btn-se btn-sm" onclick="avanzaSaliManuali(event)" data-i18n="wiz.ricetta.manualBtn">🧂 Inserisci sali a mano →</button>
+</div>
 <div class="sec-h">
 <h2 data-i18n="ricette.title">🌿 Le tue Ricette</h2>
 <button type="button" class="btn btn-se btn-sm" onclick="openNuovaRicetta()" aria-label="Crea una nuova ricetta" data-i18n-aria="aria.newRecipe" data-i18n="ricette.nuova">+ Nuova Ricetta</button>
@@ -1106,23 +1186,48 @@ if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{w
 <div id="ricetta-gear-bar" class="ricetta-gear-bar no-print" hidden></div>
 </div>
 </div>
-<div class="panel" id="tab-calcola" role="tabpanel" aria-labelledby="tabbtn-calcola">
+<div class="panel" id="tab-calcola" role="region" aria-label="Calcolatore" data-subpage="impianto" tabindex="-1" inert>
 <h2 class="visually-hidden" data-i18n="tab.calcola">⚗️ Calcola</h2>
+<div id="ricalcola-bar" style="display:none;margin-bottom:12px">
+<div style="background:#fff0f0;border:2px solid var(--ro);border-radius:var(--r);padding:12px 14px">
+<div style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap">
+<span style="font-size:1.1rem">⚠️</span>
+<div style="flex:1;min-width:200px">
+<div style="font-size:.82rem;font-weight:700;color:var(--ro);margin-bottom:4px">
+<span id="ricalcola-count">0</span><span data-i18n="calcola.mancanti"> ingrediente/i non disponibile/i in scorta</span>
+</div>
+<div style="font-size:.76rem;color:var(--ts);line-height:1.5;margin-bottom:10px" data-i18n="calcola.mancantiDesc">
+Gli ingredienti evidenziati in rosso non sono presenti nel tuo magazzino. Puoi ricalcolare la ricetta usando solo gli ingredienti disponibili: il sistema tenterà di sostituirli con alternative presenti in catalogo oppure segnalerà cosa manca.
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" class="btn btn-pr btn-sm" style="width:auto;background:var(--ro)" onclick="ricalcolaConDisponibili()" data-i18n="calcola.ricalcolaBtn">
+🔄 Ricalcola con gli ingredienti disponibili
+</button>
+<button type="button" class="btn btn-se btn-sm" onclick="openStandalone('catalogo',event)" style="font-size:.72rem" data-i18n="calcola.vaiCatalogo">
+📦 Vai al Catalogo → aggiorna scorta
+</button>
+</div>
+<div id="ricalcola-buy-strip" class="miss-buy-strip no-print"></div>
+</div>
+</div>
+</div>
+</div>
+<div id="calc-page-impianto" class="calc-subpage">
 <div class="card" style="margin-bottom:8px">
 <div class="ch" data-i18n="calcola.params">⚙️ Parametri Impianto</div>
 <div class="cb" style="padding:10px 12px">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:8px">
 <div class="field" style="margin-bottom:0"><label for="volA" data-i18n="calcola.serbA">Serbatoio A (L)</label>
-<div class="urow"><input type="number" id="volA" value="100" min="1" oninput="if(document.getElementById('risultato-stampa')&&+this.value>=1)calcola({noScroll:true})" onchange="if(document.getElementById('risultato-stampa'))calcola({noScroll:true})"><span class="utag">L</span></div>
+<div class="urow"><input type="number" id="volA" value="100" min="1" oninput="if(document.getElementById('risultato-stampa')&&+this.value>=1)calcola({noScroll:true,preserveSubpage:true})" onchange="if(document.getElementById('risultato-stampa'))calcola({noScroll:true,preserveSubpage:true})"><span class="utag">L</span></div>
 </div>
 <div class="field" style="margin-bottom:0"><label for="volB" data-i18n="calcola.serbB">Serbatoio B (L)</label>
-<div class="urow"><input type="number" id="volB" value="100" min="1" oninput="if(document.getElementById('risultato-stampa')&&+this.value>=1)calcola({noScroll:true})" onchange="if(document.getElementById('risultato-stampa'))calcola({noScroll:true})"><span class="utag">L</span></div>
+<div class="urow"><input type="number" id="volB" value="100" min="1" oninput="if(document.getElementById('risultato-stampa')&&+this.value>=1)calcola({noScroll:true,preserveSubpage:true})" onchange="if(document.getElementById('risultato-stampa'))calcola({noScroll:true,preserveSubpage:true})"><span class="utag">L</span></div>
 </div>
 <div class="field" style="margin-bottom:0"><label for="diluizione"><span data-i18n="calcola.diluzione">Fattore diluizione 1 : X</span> <span class="tw"><span class="ii" tabindex="0" role="button" aria-label="Info">i</span><span class="tip" data-i18n="calcola.dil.tip">1 L concentrato produce X L soluzione finale. ⚠️ Più X è grande, più la soluzione madre è concentrata e maggiore il rischio precipitazioni. Es: 1:200 = madre 200× concentrata (rischio alto). 1:50 = madre 50× concentrata (più sicuro). Il motore suggerirà il fattore ottimale in base alle dosi inserite.</span></span></label>
-<div class="urow"><span class="utag">1 :</span><input type="number" id="diluizione" value="100" min="1" oninput="aggiornaDiluizioneWarning();if(document.getElementById('risultato-stampa')&&+this.value>=1)calcola({noScroll:true})" onchange="aggiornaDiluizioneWarning();if(document.getElementById('risultato-stampa'))calcola({noScroll:true})"></div>
+<div class="urow"><span class="utag">1 :</span><input type="number" id="diluizione" value="100" min="1" oninput="aggiornaDiluizioneWarning();if(document.getElementById('risultato-stampa')&&+this.value>=1)calcola({noScroll:true,preserveSubpage:true})" onchange="aggiornaDiluizioneWarning();if(document.getElementById('risultato-stampa'))calcola({noScroll:true,preserveSubpage:true})"></div>
 </div>
 <div class="field" style="margin-bottom:0"><label for="ph-finale"><span data-i18n="calcola.phFinale">pH soluzione finale</span> <span class="tw"><span class="ii" tabindex="0" role="button" aria-label="Info">i</span><span class="tip" data-i18n="calcola.ph.tip">pH a cui la soluzione finale viene mantenuta in coltura (correzione con acido/base). Determina il rischio di precipitazione del fosfato di calcio: a pH ≤ 6 il fosfato resta in soluzione, sopra 6.3 tende a precipitare. Il motore usa questo valore per la verifica anti-precipitazione e può suggerirti il pH ottimale.</span></span></label>
-<div class="urow"><span class="utag">pH</span><input type="number" id="ph-finale" value="5.8" min="4.5" max="7.5" step="0.1" oninput="if(document.getElementById('risultato-stampa')&&+this.value>=3&&+this.value<=9)calcola({noScroll:true})" onchange="if(document.getElementById('calc-out').innerHTML.trim())calcola({noScroll:true})"></div>
+<div class="urow"><span class="utag">pH</span><input type="number" id="ph-finale" value="5.8" min="4.5" max="7.5" step="0.1" oninput="if(document.getElementById('risultato-stampa')&&+this.value>=3&&+this.value<=9)calcola({noScroll:true,preserveSubpage:true})" onchange="if(document.getElementById('calc-out').innerHTML.trim())calcola({noScroll:true,preserveSubpage:true})"></div>
 </div>
 </div>
 <div id="diluizione-warning" class="alert al-err" style="display:none;margin-bottom:8px">
@@ -1130,7 +1235,7 @@ if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{w
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;align-items:center">
 <div class="field" style="margin-bottom:0"><label for="acido-tipo"><span data-i18n="calcola.acido">Acido per i bicarbonati</span> <span class="tw"><span class="ii" tabindex="0" role="button" aria-label="Info">i</span><span class="tip" data-i18n="calcola.acido.tip">Acido usato per neutralizzare i bicarbonati dell'acqua (HCO₃⁻ &gt; 50 mg/L). Il motore conta l'azoto (HNO₃) o il fosforo (H₃PO₄) che l'acido apporta e riduce di conseguenza i sali. Con «Automatico» sceglie da solo l'acido che riproduce meglio la ricetta; puoi sempre forzarne uno.</span></span></label>
-<select id="acido-tipo" onchange="salvaAcidoTipo();if(document.getElementById('calc-out').innerHTML.trim())calcola({noScroll:true})" style="padding:6px 8px;font-size:.78rem">
+<select id="acido-tipo" onchange="salvaAcidoTipo();if(document.getElementById('calc-out').innerHTML.trim())calcola({noScroll:true,preserveSubpage:true})" style="padding:6px 8px;font-size:.78rem">
 <option value="auto" data-i18n="calcola.acido.auto">Automatico — il più adatto alla ricetta</option>
 <option value="mix" data-i18n="calcola.acido.mix">Mix automatico: H₃PO₄ + HNO₃ — copre P poi completa con N</option>
 <option value="HNO3" data-i18n="calcola.acido.hno3">HNO₃ 38% — apporta N</option>
@@ -1169,35 +1274,25 @@ if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{w
 </div>
 </div>
 </div>
-<div id="ricalcola-bar" style="display:none;margin-bottom:12px">
-<div style="background:#fff0f0;border:2px solid var(--ro);border-radius:var(--r);padding:12px 14px">
-<div style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap">
-<span style="font-size:1.1rem">⚠️</span>
-<div style="flex:1;min-width:200px">
-<div style="font-size:.82rem;font-weight:700;color:var(--ro);margin-bottom:4px">
-<span id="ricalcola-count">0</span><span data-i18n="calcola.mancanti"> ingrediente/i non disponibile/i in scorta</span>
-</div>
-<div style="font-size:.76rem;color:var(--ts);line-height:1.5;margin-bottom:10px" data-i18n="calcola.mancantiDesc">
-Gli ingredienti evidenziati in rosso non sono presenti nel tuo magazzino. Puoi ricalcolare la ricetta usando solo gli ingredienti disponibili: il sistema tenterà di sostituirli con alternative presenti in catalogo oppure segnalerà cosa manca.
-</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<button type="button" class="btn btn-pr btn-sm" style="width:auto;background:var(--ro)" onclick="ricalcolaConDisponibili()" data-i18n="calcola.ricalcolaBtn">
-🔄 Ricalcola con gli ingredienti disponibili
-</button>
-<button type="button" class="btn btn-se btn-sm" onclick="showTab('catalogo')" style="font-size:.72rem" data-i18n="calcola.vaiCatalogo">
-📦 Vai al Catalogo → aggiorna scorta
-</button>
-</div>
-<div id="ricalcola-buy-strip" class="miss-buy-strip no-print"></div>
+<div class="wiz-foot" id="wiz-impianto-foot">
+<button type="button" class="btn btn-se" onclick="goWizardStep('ricetta','backward',event)" data-i18n="wiz.imp.backRicetta">← Ricetta</button>
+<button type="button" id="btn-wiz-calcola" class="btn btn-pr" style="flex:1" onclick="calcola()" data-i18n="wiz.imp.calcBtn">⚗️ Calcola Soluzioni Madri A/B/C →</button>
 </div>
 </div>
+<div id="calc-page-risultato" class="calc-subpage subpage-hidden" inert>
+<div id="calc-res-bar" class="calc-res-bar no-print">
+<div class="calc-res-summary" id="calc-res-summary">—</div>
+<div class="calc-res-actions">
+<button type="button" class="btn btn-se btn-sm" onclick="openImpiantoSubpage(event)" data-i18n="wiz.res.editParams">⚙️ Parametri / Sali</button>
+<button type="button" class="btn btn-se btn-sm" onclick="goHome(event)" data-i18n="tab.home">🏠 Home</button>
 </div>
 </div>
 <div id="calc-out">
 <div class="ph"><p data-i18n-html="calcola.placeholder">Inserisci i parametri e premi <strong>Calcola Dosaggi</strong> oppure carica una ricetta dalla scheda Ricette.</p></div>
 </div>
 </div>
-<div class="panel" id="tab-catalogo" role="tabpanel" aria-labelledby="tabbtn-catalogo">
+</div>
+<div class="panel" id="tab-catalogo" role="region" aria-label="Catalogo" tabindex="-1" inert>
 <div class="sec-h">
 <h2 data-i18n="catalogo.title">📦 Catalogo Ingredienti</h2>
 <div style="display:flex;gap:6px">
@@ -1210,10 +1305,10 @@ Gli ingredienti evidenziati in rosso non sono presenti nel tuo magazzino. Puoi r
 </div>
 <div id="catalogo-list"></div>
 </div>
-<div class="panel" id="tab-attrezzatura" role="tabpanel" aria-labelledby="tabbtn-attrezzatura">
+<div class="panel" id="tab-attrezzatura" role="region" aria-label="Attrezzatura" tabindex="-1" inert>
 <div class="sec-h">
 <h2 data-i18n="attr.title">🛒 Attrezzatura &amp; Strumenti Consigliati</h2>
-<button type="button" class="btn btn-se btn-sm" onclick="showTab('guide')" data-i18n="attr.toGuide">📖 Guida alla scelta</button>
+<button type="button" class="btn btn-se btn-sm" onclick="openStandalone('guide',event)" data-i18n="attr.toGuide">📖 Guida alla scelta</button>
 </div>
 <div class="alert al-inf" style="margin-bottom:12px">
 <span>🛒</span>
@@ -1232,7 +1327,7 @@ Gli ingredienti evidenziati in rosso non sono presenti nel tuo magazzino. Puoi r
 <div id="gear-count" class="gear-count"></div>
 <div id="attrezzatura-grid" class="gear-grid"></div>
 </div>
-<div class="panel" id="tab-dati" role="tabpanel" aria-labelledby="tabbtn-dati">
+<div class="panel" id="tab-dati" role="region" aria-label="Dati" tabindex="-1" inert>
 <div class="sec-h"><h2 data-i18n="dati.title">💾 Gestione Dati</h2></div>
 <div class="card">
 <div class="ch" style="background:var(--vc-dk)" data-i18n="dati.esporta">⬇ Esporta</div>
@@ -1310,13 +1405,14 @@ style="display:inline-flex;align-items:center;gap:8px;background:#0070ba;color:#
 <span data-i18n="footer.affiliate">In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei.</span>
 </div>
 <div class="fc-footer-links">
-<button type="button" class="fc-footer-link" onclick="showTab('guide')" data-i18n="tab.guide">📖 Guide</button>
-<button type="button" class="fc-footer-link" onclick="showTab('acqua')" data-i18n="tab.acqua">💧 Acqua</button>
-<button type="button" class="fc-footer-link" onclick="showTab('ricette')" data-i18n="tab.ricette">🌿 Ricette</button>
-<button type="button" class="fc-footer-link" onclick="showTab('calcola')" data-i18n="tab.calcola">⚗️ Calcola</button>
-<button type="button" class="fc-footer-link" onclick="showTab('catalogo')" data-i18n="tab.catalogo">📦 Catalogo</button>
-<button type="button" class="fc-footer-link" onclick="showTab('attrezzatura')" data-i18n="tab.attrezzatura">🛒 Attrezzatura</button>
-<button type="button" class="fc-footer-link" onclick="showTab('dati')" data-i18n="tab.dati">💾 Dati</button>
+<button type="button" class="fc-footer-link" onclick="goHome(event)" data-i18n="tab.home">🏠 Home</button>
+<button type="button" class="fc-footer-link" onclick="startWizard('acqua',event)" data-i18n="tab.calcola">⚗️ Calcola</button>
+<button type="button" class="fc-footer-link" onclick="openStandalone('acqua',event)" data-i18n="tab.acqua">💧 Acqua</button>
+<button type="button" class="fc-footer-link" onclick="openStandalone('ricette',event)" data-i18n="tab.ricette">🌿 Ricette</button>
+<button type="button" class="fc-footer-link" onclick="openStandalone('catalogo',event)" data-i18n="tab.catalogo">📦 Catalogo</button>
+<button type="button" class="fc-footer-link" onclick="openStandalone('guide',event)" data-i18n="tab.guide">📖 Guide</button>
+<button type="button" class="fc-footer-link" onclick="openStandalone('attrezzatura',event)" data-i18n="tab.attrezzatura">🛒 Attrezzatura</button>
+<button type="button" class="fc-footer-link" onclick="openStandalone('dati',event)" data-i18n="tab.dati">💾 Dati</button>
 </div>
 <div class="fc-legal-bar">
 <div class="fc-legal-actions">
@@ -1523,6 +1619,43 @@ Esporta un backup dalla sezione <strong>💾 Dati → Scarica JSON</strong> prim
 const TRANSLATIONS = {
 it: {
 'header.subtitle': '— Calcolatore soluzioni madri per fertirrigazione ',
+'tab.home': '🏠 Home',
+'nav.backHome': '← Home',
+'aria.wizardSteps': 'Passi del calcolatore',
+'wiz.s1': 'Acqua',
+'wiz.s2': 'Ricetta',
+'wiz.s3': 'Impianto',
+'wiz.s4': 'Dosaggi',
+'home.kicker': 'Flusso Guidato · Una pagina alla volta',
+'home.calcTitle': '⚗️ Calcolatore Soluzioni Madri',
+'home.calcSub': 'Acqua → Ricetta & Fase → Impianto → Dosaggi A/B/C senza precipitati.',
+'home.startCalc': 'Inizia →',
+'home.repeatPrefix': '⚡ Ripeti:',
+'bento.acqua.title': 'Acqua',
+'bento.acqua.desc': 'Analisi, preset e profili salvati',
+'bento.ricette.title': 'Ricette',
+'bento.ricette.desc': 'Colture Coco Coir & Target mg/L',
+'bento.catalogo.title': 'Catalogo',
+'bento.catalogo.desc': 'Sali, prezzi e scorta reale',
+'bento.guide.meta': '5 guide',
+'bento.guide.title': 'Guide',
+'bento.guide.desc': 'Serbatoi A/B/C, pH e substrato',
+'bento.attr.meta': '19 strumenti',
+'bento.attr.title': 'Attrezzature',
+'bento.attr.desc': 'pHmetri, bilance 0,01 g e taniche',
+'bento.dati.meta': 'Backup',
+'bento.dati.title': 'Dati',
+'bento.dati.desc': 'Export, import JSON e reset',
+'wiz.acqua.stepTitle': 'Passo 1 di 4 — Conferma l\'acqua di partenza',
+'wiz.acqua.confirmBtn': '✓ Conferma e vai a Ricetta →',
+'acqua.ionsToggle': '✏️ Modifica ioni presenti (mg/L: Ca, Mg, K, Na, SO₄, Cl, HCO₃, NO₃, Fe)',
+'wiz.nextRicetta': 'Avanti: Scegli Ricetta →',
+'wiz.soloAcquaGoCalc': '⚗️ Usa questa acqua nel Calcolatore →',
+'wiz.ricetta.stepTitle': 'Passo 2 di 4 — Scegli Coltura e Fase',
+'wiz.ricetta.manualBtn': '🧂 Inserisci sali a mano →',
+'wiz.imp.backRicetta': '← Ricetta',
+'wiz.imp.calcBtn': '⚗️ Calcola Soluzioni Madri A/B/C →',
+'wiz.res.editParams': '⚙️ Parametri / Sali',
 'tab.guide': '📖 Guide',
 'tab.acqua': '💧 Acqua',
 'tab.ricette': '🌿 Ricette',
@@ -1821,6 +1954,43 @@ it: {
 },
 en: {
 'header.subtitle': '— Mother solution calculator for fertigation ',
+'tab.home': '🏠 Home',
+'nav.backHome': '← Home',
+'aria.wizardSteps': 'Calculator steps',
+'wiz.s1': 'Water',
+'wiz.s2': 'Recipe',
+'wiz.s3': 'System',
+'wiz.s4': 'Doses',
+'home.kicker': 'Guided Flow · One page at a time',
+'home.calcTitle': '⚗️ Stock Solution Calculator',
+'home.calcSub': 'Water → Recipe & Stage → System → Precipitate-free A/B/C Doses.',
+'home.startCalc': 'Start →',
+'home.repeatPrefix': '⚡ Repeat:',
+'bento.acqua.title': 'Water',
+'bento.acqua.desc': 'Analysis, presets & saved profiles',
+'bento.ricette.title': 'Recipes',
+'bento.ricette.desc': 'Coco Coir crops & mg/L Targets',
+'bento.catalogo.title': 'Catalog',
+'bento.catalogo.desc': 'Salts, prices & real stock',
+'bento.guide.meta': '5 guides',
+'bento.guide.title': 'Guides',
+'bento.guide.desc': 'A/B/C tanks, pH & coco substrate',
+'bento.attr.meta': '19 tools',
+'bento.attr.title': 'Equipment',
+'bento.attr.desc': 'pH meters, 0.01 g scales & tanks',
+'bento.dati.meta': 'Backup',
+'bento.dati.title': 'Data',
+'bento.dati.desc': 'JSON export, import & reset',
+'wiz.acqua.stepTitle': 'Step 1 of 4 — Confirm source water',
+'wiz.acqua.confirmBtn': '✓ Confirm and go to Recipe →',
+'acqua.ionsToggle': '✏️ Edit dissolved ions (mg/L: Ca, Mg, K, Na, SO₄, Cl, HCO₃, NO₃, Fe)',
+'wiz.nextRicetta': 'Next: Choose Recipe →',
+'wiz.soloAcquaGoCalc': '⚗️ Use this water in Calculator →',
+'wiz.ricetta.stepTitle': 'Step 2 of 4 — Choose Crop and Stage',
+'wiz.ricetta.manualBtn': '🧂 Enter salts manually →',
+'wiz.imp.backRicetta': '← Recipe',
+'wiz.imp.calcBtn': '⚗️ Calculate A/B/C Mother Solutions →',
+'wiz.res.editParams': '⚙️ Params / Salts',
 'tab.guide': '📖 Guides',
 'tab.acqua': '💧 Water',
 'tab.ricette': '🌿 Recipes',
@@ -2182,6 +2352,8 @@ if(typeof renderGuidesLang==='function') renderGuidesLang();
 if(typeof renderAttrezzatura==='function') renderAttrezzatura();
 if(typeof updateRicalcolaBar==='function') updateRicalcolaBar();
 if(typeof updateGdprUi==='function') updateGdprUi();
+if(typeof updateHomeTelemetry==='function') updateHomeTelemetry();
+if(typeof updateWizardChrome==='function') updateWizardChrome();
 }
 const MM={Ca:40.078,Mg:24.305,K:39.098,N:14.007,Na:22.990,Cl:35.453,S:32.06,P:30.974,Si:28.085,
 Fe:55.845,Mn:54.938,Zn:65.38,B:10.811,Cu:63.546,Mo:95.95};
@@ -3382,8 +3554,11 @@ const docH = Math.max(document.documentElement.scrollHeight||0, document.body ? 
 return Math.max(0, docH - (window.innerHeight || document.documentElement.clientHeight || 0));
 }
 function fcStickyOffset(extra=12){
-const tabs = document.querySelector('.tabs');
-return (tabs ? tabs.getBoundingClientRect().height : 48) + extra;
+const hdr = document.querySelector('header');
+const wiz = document.getElementById('wizard-bar');
+const h = hdr ? hdr.getBoundingClientRect().height : 56;
+const w = (wiz && !wiz.hidden) ? wiz.getBoundingClientRect().height : 0;
+return h + w + extra;
 }
 function fcTabsAnchor(){
 const hdr = document.querySelector('header');
@@ -3463,43 +3638,348 @@ if(Math.abs((window.scrollY || 0) - clamped) > 1) window.scrollTo(0, clamped);
 }
 return res;
 }
+let currentTab = 'home';
+let wizardMode = false;
+let calcolaSubpage = 'impianto';
+let _navDepth = 0;
+const WIZ_STEPS = ['acqua', 'ricetta', 'impianto', 'risultato'];
+const LAST_CALC_KEY = 'fc_last_calc';
+function currentWizardStep(){
+if(!wizardMode) return null;
+if(currentTab === 'acqua') return 'acqua';
+if(currentTab === 'ricette') return 'ricetta';
+if(currentTab === 'calcola') return calcolaSubpage === 'risultato' ? 'risultato' : 'impianto';
+return null;
+}
+function routeHashFor(tabId, subpage, isWiz){
+if(tabId === 'home') return '#home';
+if(isWiz){
+if(tabId === 'acqua') return '#calcola/acqua';
+if(tabId === 'ricette') return '#calcola/ricetta';
+if(tabId === 'calcola') return subpage === 'risultato' ? '#calcola/risultato' : '#calcola/impianto';
+}
+return '#' + tabId;
+}
+function runUserTransition(dir, ev, fn){
+const main = document.getElementById('main-content');
+if(main) main.dataset.navDir = dir || 'none';
+const isTrusted = !!(ev && ev.isTrusted);
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(isTrusted && !reduce && typeof document.startViewTransition === 'function'){
+document.startViewTransition({ update: fn, types: [dir === 'backward' ? 'backward' : 'forward'] });
+} else {
+fn();
+}
+}
+function setCalcolaSubpage(sub){
+calcolaSubpage = (sub === 'risultato') ? 'risultato' : 'impianto';
+const pCalc = document.getElementById('tab-calcola');
+const pImp = document.getElementById('calc-page-impianto');
+const pRes = document.getElementById('calc-page-risultato');
+if(pCalc) pCalc.dataset.subpage = calcolaSubpage;
+if(pImp){
+const hideImp = calcolaSubpage !== 'impianto';
+pImp.classList.toggle('subpage-hidden', hideImp);
+pImp.toggleAttribute('inert', hideImp);
+}
+if(pRes){
+const hideRes = calcolaSubpage !== 'risultato';
+pRes.classList.toggle('subpage-hidden', hideRes);
+pRes.toggleAttribute('inert', hideRes);
+}
+updateWizardChrome();
+}
+function updateWizardChrome(){
+const wizBar = document.getElementById('wizard-bar');
+const backBtn = document.getElementById('btn-nav-back');
+const homeBtn = document.getElementById('btn-nav-home');
+const fastAcqua = document.getElementById('wiz-acqua-fastcard');
+const footAcqua = document.getElementById('wiz-acqua-foot');
+const soloAcquaFoot = document.getElementById('solo-acqua-foot');
+const ricHead = document.getElementById('wiz-ricetta-head');
+const wStep = currentWizardStep();
+const showWiz = !!(wizardMode && wStep);
+if(wizBar){
+wizBar.hidden = !showWiz;
+const idxCur = WIZ_STEPS.indexOf(wStep);
+WIZ_STEPS.forEach((s, i)=>{
+const btn = document.getElementById('wstep-' + s);
+if(!btn) return;
+const isCur = s === wStep;
+const isDone = showWiz && i < idxCur;
+btn.classList.toggle('active', isCur);
+btn.classList.toggle('done', isDone);
+if(isCur) btn.setAttribute('aria-current', 'step');
+else btn.removeAttribute('aria-current');
+btn.tabIndex = isCur ? 0 : (showWiz ? 0 : -1);
+});
+}
+if(backBtn){
+if(currentTab === 'home'){
+backBtn.hidden = true;
+} else {
+backBtn.hidden = false;
+let backLbl = t('nav.backHome');
+if(showWiz){
+if(wStep === 'ricetta') backLbl = '← ' + t('wiz.s1');
+else if(wStep === 'impianto') backLbl = '← ' + t('wiz.s2');
+else if(wStep === 'risultato') backLbl = '← ' + t('wiz.s3');
+}
+backBtn.textContent = backLbl;
+backBtn.setAttribute('aria-label', backLbl.replace(/^←\s*/, TT('Torna a ','Back to ')));
+}
+}
+if(homeBtn){
+homeBtn.hidden = !(showWiz && wStep !== 'acqua');
+}
+if(fastAcqua) fastAcqua.hidden = !(wizardMode && currentTab === 'acqua');
+if(footAcqua) footAcqua.hidden = !(wizardMode && currentTab === 'acqua');
+if(soloAcquaFoot) soloAcquaFoot.hidden = !(!wizardMode && currentTab === 'acqua');
+if(ricHead) ricHead.hidden = !(wizardMode && currentTab === 'ricette');
+if(typeof updateWizAcquaSummary === 'function') updateWizAcquaSummary();
+}
+function updateWizAcquaSummary(){
+const el = document.getElementById('wiz-acqua-summary');
+if(!el || typeof collectAcqua !== 'function') return;
+const aq = collectAcqua();
+el.textContent = `EC ${aq.ec} mS/cm · pH ${aq.ph} · HCO₃⁻ ${aq.hco3} mg/L · ${aq.temp} °C`;
+}
+function updateHomeTelemetry(){
+if(typeof collectAcqua === 'function'){
+const aq = collectAcqua();
+const chipAq = document.getElementById('home-chip-acqua');
+if(chipAq) chipAq.textContent = `💧 EC ${aq.ec} · pH ${aq.ph}`;
+const bAq = document.getElementById('bento-meta-acqua');
+if(bAq) bAq.textContent = `EC ${aq.ec} · HCO₃⁻ ${aq.hco3}`;
+updateWizAcquaSummary();
+}
+if(typeof catalogo !== 'undefined' && typeof scorta !== 'undefined'){
+const nIn = scorta.size, nTot = catalogo.length;
+const chipSc = document.getElementById('home-chip-scorta');
+if(chipSc) chipSc.textContent = `📦 ${nIn}/${nTot} ${TT('in scorta','in stock')}`;
+const bCat = document.getElementById('bento-meta-catalogo');
+if(bCat){
+bCat.textContent = `${nIn}/${nTot}`;
+bCat.classList.toggle('warn', nIn < nTot);
+}
+}
+if(typeof PIANTE_BUILTIN !== 'undefined' && typeof ricetteCustom !== 'undefined'){
+const bRic = document.getElementById('bento-meta-ricette');
+if(bRic){
+const nC = ricetteCustom.length;
+bRic.textContent = nC > 0 ? `${PIANTE_BUILTIN.length} + ${nC}` : `${PIANTE_BUILTIN.length} ${TT('colture','crops')}`;
+}
+}
+const wrapLast = document.getElementById('home-last-calc');
+if(wrapLast){
+const last = typeof loadLastCalc === 'function' ? loadLastCalc() : null;
+if(last && last.nome){
+wrapLast.hidden = false;
+const lblEl = document.getElementById('home-last-lbl');
+const metaEl = document.getElementById('home-last-meta');
+if(lblEl) lblEl.textContent = `${t('home.repeatPrefix')} ${last.nome}`;
+if(metaEl) metaEl.textContent = last.ec ? `EC ${last.ec} · 1 tap →` : '1 tap →';
+} else {
+wrapLast.hidden = true;
+}
+}
+}
+function saveLastCalc(ecVal){
+try{
+const hasRows = Array.isArray(calcRighe) && calcRighe.length > 0;
+if(!hasRows && !statoCalc.target) return;
+const nome = (ricettaCaricata && ricettaCaricata.nome) || (typeof calcRighe !== 'undefined' && calcRighe.length ? TT('Miscela manuale','Manual blend') : '');
+if(!nome) return;
+const payload = {
+nome: sanitizeName(nome),
+modo: statoCalc.target ? 'target' : 'grammi',
+targets: statoCalc.target ? { ...(statoCalc.target.targets || {}) } : null,
+righe: (calcRighe || []).filter(r=>r && (r.id==='__custom' || isSafeId(r.id))).map(r=>({
+id: r.id || '__custom',
+nome: sanitizeName(r.nome || ''),
+nomeCustom: sanitizeName(r.nomeCustom || ''),
+dose: +r.dose || 0,
+prezzo: +r.prezzo || 0
+})),
+ec: Number.isFinite(ecVal) ? ecVal.toFixed(2) : '',
+ts: Date.now()
+};
+localStorage.setItem(LAST_CALC_KEY, JSON.stringify(payload));
+}catch(e){}
+}
+function loadLastCalc(){
+const raw = typeof safeParse === 'function' ? safeParse(LAST_CALC_KEY, null) : null;
+if(!raw || typeof raw !== 'object' || typeof raw.nome !== 'string') return null;
+return raw;
+}
+function clearLastCalc(){
+try{ localStorage.removeItem(LAST_CALC_KEY); }catch(e){}
+updateHomeTelemetry();
+}
+function repeatLastCalc(ev){
+const last = loadLastCalc();
+if(!last){ startWizard('acqua', ev); return; }
+ricettaCaricata = { nome: sanitizeName(last.nome), modo: last.modo === 'target' ? 'target' : 'grammi' };
+const lblRic = document.getElementById('lbl-ricetta-caricata');
+const lblMod = document.getElementById('lbl-modo-caricato');
+if(lblRic) lblRic.textContent = ricettaCaricata.nome;
+if(last.modo === 'target' && last.targets){
+if(lblMod){ lblMod.style.display='inline'; lblMod.innerHTML=`<span class="bcat" style="background:var(--vi);color:#fff">Target mg/L</span>`; }
+calcRighe = [];
+resetStatoCalc({ targets: { ...last.targets }, pianta: last.nome, fase: '' });
+renderCalcTabella();
+setSaliPrepCollapsed(true);
+} else {
+if(lblMod){ lblMod.style.display='inline'; lblMod.innerHTML=`<span class="bcat" style="background:var(--vm);color:#fff">${t('js.ricettaFissaG')}</span>`; }
+calcRighe = (Array.isArray(last.righe) ? last.righe : []).map(r=>{
+const inf = r.id && r.id !== '__custom' ? getSale(r.id) : null;
+return { id: inf ? inf.id : '__custom', nome: inf ? salNome(inf) : sanitizeName(r.nomeCustom||r.nome), nomeCustom: sanitizeName(r.nomeCustom||''), dose: +r.dose||0, prezzo: inf ? inf.prezzo : (+r.prezzo||0), fixed: !!inf };
+});
+resetStatoCalc(null);
+renderCalcTabella();
+setSaliPrepCollapsed(getMancanti().length === 0);
+}
+wizardMode = true;
+runUserTransition('forward', ev, ()=>{
+showTab('calcola', { subpage: 'risultato', resetTop: true, pushHistory: true, dir: 'forward' });
+calcola({ noScroll: true });
+});
+}
+function startWizard(step, ev){
+const targetStep = WIZ_STEPS.includes(step) ? step : 'acqua';
+wizardMode = true;
+runUserTransition('forward', ev, ()=>{
+if(targetStep === 'acqua') showTab('acqua', { resetTop: true, pushHistory: true, dir: 'forward' });
+else if(targetStep === 'ricetta') showTab('ricette', { resetTop: true, pushHistory: true, dir: 'forward' });
+else if(targetStep === 'impianto') showTab('calcola', { subpage: 'impianto', resetTop: true, pushHistory: true, dir: 'forward' });
+else if(targetStep === 'risultato') showTab('calcola', { subpage: 'risultato', resetTop: true, pushHistory: true, dir: 'forward' });
+});
+}
+function openStandalone(id, ev, opts){
+opts = opts || {};
+wizardMode = false;
+runUserTransition(opts.dir || 'forward', ev, ()=>{
+showTab(id, { ...opts, resetTop: true, pushHistory: opts.pushHistory !== false, dir: opts.dir || 'forward' });
+});
+}
+function goHome(ev){
+wizardMode = false;
+runUserTransition('backward', ev, ()=>{
+showTab('home', { resetTop: true, pushHistory: true, dir: 'backward' });
+});
+}
+function goWizardStep(step, dir, ev){
+if(!WIZ_STEPS.includes(step)) return;
+wizardMode = true;
+const d = dir || 'forward';
+runUserTransition(d, ev, ()=>{
+if(step === 'acqua') showTab('acqua', { resetTop: true, pushHistory: true, dir: d });
+else if(step === 'ricetta') showTab('ricette', { resetTop: true, pushHistory: true, dir: d });
+else if(step === 'impianto') showTab('calcola', { subpage: 'impianto', resetTop: true, pushHistory: true, dir: d });
+else if(step === 'risultato'){
+showTab('calcola', { subpage: 'risultato', resetTop: true, pushHistory: true, dir: d });
+if(!document.getElementById('risultato-stampa') && (calcRighe.length || statoCalc.target)) calcola({ noScroll: true });
+}
+});
+}
+function jumpWizardStep(step, ev){
+const curIdx = WIZ_STEPS.indexOf(currentWizardStep());
+const nextIdx = WIZ_STEPS.indexOf(step);
+if(nextIdx < 0 || nextIdx === curIdx) return;
+if(step === 'risultato' && !document.getElementById('risultato-stampa')){
+if(calcRighe.length || statoCalc.target){
+calcola({ noScroll: true });
+return;
+}
+if(piantaSel && faseSel){
+avanzaDaRicettaWizard(ev);
+return;
+}
+showToast(TT('Scegli prima una ricetta o aggiungi dei sali','Choose a recipe or add salts first'), false);
+return;
+}
+goWizardStep(step, nextIdx < curIdx ? 'backward' : 'forward', ev);
+}
+function openImpiantoSubpage(ev){
+wizardMode = true;
+goWizardStep('impianto', 'backward', ev);
+}
+function navGoBack(ev){
+if(currentTab === 'home') return;
+if(wizardMode){
+const step = currentWizardStep();
+if(step === 'risultato'){ goWizardStep('impianto', 'backward', ev); return; }
+if(step === 'impianto'){ goWizardStep('ricetta', 'backward', ev); return; }
+if(step === 'ricetta'){ goWizardStep('acqua', 'backward', ev); return; }
+goHome(ev);
+return;
+}
+goHome(ev);
+}
+function avanzaSaliManuali(ev){
+wizardMode = true;
+ricettaCaricata = null;
+resetStatoCalc(null);
+const lblRic = document.getElementById('lbl-ricetta-caricata');
+if(lblRic) lblRic.textContent = t('calcola.nessuna');
+const lblMod = document.getElementById('lbl-modo-caricato');
+if(lblMod){ lblMod.style.display = 'none'; lblMod.replaceChildren(); }
+renderCalcTabella();
+setSaliPrepCollapsed(false);
+goWizardStep('impianto', 'forward', ev);
+}
 function showTab(id, opts){
 opts = opts || {};
 const prevPanel = document.querySelector('.panel.active');
 const prevId = prevPanel ? prevPanel.id.replace(/^tab-/, '') : null;
 fcCancelScroll();
 if(prevId && prevId !== id) _tabScrollY[prevId] = window.scrollY || window.pageYOffset || 0;
-document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-document.querySelectorAll('.tab').forEach(t=>{ t.classList.remove('active'); t.setAttribute('aria-selected','false'); t.setAttribute('tabindex','-1'); });
-const nextPanel = document.getElementById('tab-'+id);
-if(nextPanel) nextPanel.classList.add('active');
-const tab=document.querySelector('.tab[data-tab="'+id+'"]') || document.getElementById('tabbtn-'+id);
-if(tab){
-tab.classList.add('active'); tab.setAttribute('aria-selected','true'); tab.setAttribute('tabindex','0');
-const tabBar = document.querySelector('.tabs');
-if(tabBar){
-const barRect = tabBar.getBoundingClientRect();
-const tabRect = tab.getBoundingClientRect();
-if(tabRect.left < barRect.left + 8) tabBar.scrollLeft -= (barRect.left + 12 - tabRect.left);
-else if(tabRect.right > barRect.right - 8) tabBar.scrollLeft += (tabRect.right - (barRect.right - 12));
+currentTab = id;
+document.querySelectorAll('.panel').forEach(p=>{
+const isOn = p.id === 'tab-' + id;
+p.classList.toggle('active', isOn);
+p.toggleAttribute('inert', !isOn);
+});
+if(id === 'calcola'){
+if(opts.subpage){
+setCalcolaSubpage(opts.subpage);
+} else if(!opts.preserveSubpage){
+setCalcolaSubpage(document.getElementById('risultato-stampa') ? 'risultato' : 'impianto');
 }
 }
-if(id==='ricette' && piantaSel && faseSel) fcPreserveScroll(()=>renderRicettaOut(piantaSel, faseSel, tipoRicettaSel));
-if(id==='attrezzatura'){
+if(id === 'acqua'){
+const ionDet = document.getElementById('acqua-ioni-details');
+if(ionDet && !opts.keepIonsOpen){
+ionDet.open = !wizardMode;
+}
+}
+if(id === 'home') updateHomeTelemetry();
+if(id === 'ricette' && piantaSel && faseSel) fcPreserveScroll(()=>renderRicettaOut(piantaSel, faseSel, tipoRicettaSel));
+if(id === 'attrezzatura'){
 if(opts.category && typeof setAttrezzaturaCat==='function') setAttrezzaturaCat(opts.category);
 else if(typeof renderAttrezzatura==='function') renderAttrezzatura();
 }
-if(id==='dati'||id==='catalogo') setTimeout(aggiornaStat,0);
+if(id === 'dati' || id === 'catalogo') setTimeout(aggiornaStat, 0);
+updateWizardChrome();
+const mainEl = document.getElementById('main-content');
+if(mainEl && opts.dir) mainEl.dataset.navDir = opts.dir;
 if(!opts.noHash && id){
 try{
-const targetHash = '#' + id;
-if(location.hash !== targetHash && !/^#guida-[1-5]$/.test(location.hash)) history.replaceState(null, '', targetHash);
+const targetHash = routeHashFor(id, calcolaSubpage, wizardMode);
+if(location.hash !== targetHash && !/^#guida-[1-5]$/.test(location.hash)){
+if(opts.pushHistory){
+_navDepth++;
+history.pushState({ route: targetHash, depth: _navDepth }, '', targetHash);
+} else {
+history.replaceState({ route: targetHash, depth: _navDepth }, '', targetHash);
+}
+}
 }catch(e){}
 }
 const anchor = fcTabsAnchor();
 const curY = window.scrollY || window.pageYOffset || 0;
 if(opts.noScroll){
-// Preserva la posizione di scorrimento corrente (navigazione da tastiera su tablist)
+// Preserva la posizione di scorrimento corrente (navigazione da tastiera)
 } else if(opts.resetTop){
 const nextY = curY > anchor ? anchor : curY;
 window.scrollTo(0, Math.min(nextY, fcMaxScroll()));
@@ -3512,45 +3992,79 @@ window.scrollTo(0, Math.min(anchor, fcMaxScroll()));
 }
 }
 }
-function applyHashRoute(){
+function applyHashRoute(opts){
+opts = opts || {};
 const raw = (location.hash || '').replace(/^#/, '').toLowerCase();
-if(!raw) return;
+const dir = opts.fromPopstate ? 'backward' : 'none';
+if(!raw || raw === 'home'){
+if(currentTab !== 'home' || wizardMode){
+wizardMode = false;
+showTab('home', { noHash: true, resetTop: true, dir });
+}
+return;
+}
 const gMatch = raw.match(/^guida-([1-5])$/);
 if(gMatch){
-showTab('guide', {noHash:true});
+wizardMode = false;
+showTab('guide', { noHash: true, dir });
 setTimeout(()=>openGuideIndex(parseInt(gMatch[1],10)-1), 60);
 return;
 }
+if(raw === 'calcola/acqua'){
+wizardMode = true;
+showTab('acqua', { noHash: true, resetTop: true, dir });
+return;
+}
+if(raw === 'calcola/ricetta'){
+wizardMode = true;
+showTab('ricette', { noHash: true, resetTop: true, dir });
+return;
+}
+if(raw === 'calcola/impianto'){
+wizardMode = true;
+showTab('calcola', { subpage: 'impianto', noHash: true, resetTop: true, dir });
+return;
+}
+if(raw === 'calcola/risultato'){
+wizardMode = true;
+showTab('calcola', { subpage: 'risultato', noHash: true, resetTop: true, dir });
+return;
+}
 if(['guide','acqua','ricette','calcola','catalogo','attrezzatura','dati'].includes(raw)){
-showTab(raw, {noHash:true});
+wizardMode = (raw === 'calcola');
+showTab(raw, { noHash: true, dir });
 }
 }
-window.addEventListener('hashchange', applyHashRoute);
+window.addEventListener('hashchange', ()=>applyHashRoute({ fromPopstate: false }));
+window.addEventListener('popstate', ()=>applyHashRoute({ fromPopstate: true }));
 (function(){
-const tabList = document.querySelector('.tabs[role="tablist"]');
-if(!tabList) return;
-tabList.addEventListener('keydown', e => {
-const tabs = [...tabList.querySelectorAll('.tab[role="tab"]')];
-const idx = tabs.indexOf(document.activeElement);
+const wizBar = document.getElementById('wizard-bar');
+if(!wizBar) return;
+wizBar.addEventListener('keydown', e => {
+const btns = [...wizBar.querySelectorAll('.wstep-btn')];
+const idx = btns.indexOf(document.activeElement);
 if(idx < 0) return;
 let next = -1;
-if(e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
-else if(e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+if(e.key === 'ArrowRight') next = (idx + 1) % btns.length;
+else if(e.key === 'ArrowLeft') next = (idx - 1 + btns.length) % btns.length;
 else if(e.key === 'Home') next = 0;
-else if(e.key === 'End') next = tabs.length - 1;
+else if(e.key === 'End') next = btns.length - 1;
 if(next < 0) return;
 e.preventDefault();
-const targetTab = tabs[next];
-const targetId = targetTab.dataset.tab;
-if(targetId) showTab(targetId, { noScroll: true });
-targetTab.focus({ preventScroll: true });
+const targetBtn = btns[next];
+const step = targetBtn.dataset.wstep;
+if(step === 'acqua') showTab('acqua', { noScroll: true });
+else if(step === 'ricetta') showTab('ricette', { noScroll: true });
+else if(step === 'impianto') showTab('calcola', { subpage: 'impianto', noScroll: true });
+else if(step === 'risultato') jumpWizardStep('risultato');
+targetBtn.focus({ preventScroll: true });
 });
 })();
 function saveCatalogo(){ try{ localStorage.setItem('fc_catalogo', JSON.stringify(catalogo)); }catch(e){ console.warn('Salvataggio catalogo fallito:', e.message); showToast(TT('Errore salvataggio: spazio esaurito','Save error: storage full'), false); } }
 function saveRicette(){ try{ localStorage.setItem('fc_ricette', JSON.stringify(ricetteCustom)); }catch(e){ console.warn('Salvataggio ricette fallito:', e.message); showToast(TT('Errore salvataggio: spazio esaurito','Save error: storage full'), false); } }
 let _modalLastFocus = null;
 function setBackgroundInert(active){
-['header', '.tabs', '#main-content', '#fc-footer', '#gdpr-banner', '#pwa-install'].forEach(sel=>{
+['header', '#wizard-bar', '#main-content', '#fc-footer', '#gdpr-banner', '#pwa-install'].forEach(sel=>{
 const node = document.querySelector(sel);
 if(node) node.inert = !!active;
 });
@@ -3615,6 +4129,7 @@ return o;
 }
 function saveAcqua(){
 try{ localStorage.setItem('fc_acqua', JSON.stringify(collectAcqua())); }catch(e){}
+if(typeof updateHomeTelemetry==='function') updateHomeTelemetry();
 }
 function loadAcqua(){
 const o=safeParse('fc_acqua', null);
@@ -3624,6 +4139,7 @@ if(o[k]===undefined) return;
 const el=document.getElementById('aq-'+k); if(!el) return;
 el.value=cleanNum(o[k],0,0,AQ_MAX[k]||1e6);
 });
+if(typeof updateHomeTelemetry==='function') updateHomeTelemetry();
 }
 function salvaAcidoTipo(){
 try{ localStorage.setItem('fc_acido', document.getElementById('acido-tipo').value); }catch(e){}
@@ -3889,7 +4405,7 @@ bar.innerHTML = `<div class="guide-rec-head">
   <a class="guide-rec-btn" href="${esc(phUrl)}" target="_blank" rel="${rel}">🧪 ${esc(TT('pH-metro YINMIK 4-in-1','YINMIK 4-in-1 pH Meter'))} →</a>
   <a class="guide-rec-btn" href="${esc(ecUrl)}" target="_blank" rel="${rel}">⚡ ${esc(TT('EC / TDS-metro','EC / TDS Meter'))} →</a>
   <a class="guide-rec-btn" href="${esc(scaleUrl)}" target="_blank" rel="${rel}">⚖️ ${esc(TT('Bilancia 0,01 g','0.01 g Scale'))} →</a>
-  <button type="button" class="btn btn-sc btn-sm" onclick="showTab('attrezzatura')">🛠️ ${esc(TT('Tutti gli strumenti →','All gear →'))}</button>
+  <button type="button" class="btn btn-sc btn-sm" onclick="openStandalone('attrezzatura',event)">🛠️ ${esc(TT('Tutti gli strumenti →','All gear →'))}</button>
 </div>`;
 bar.hidden = false;
 bar.style.removeProperty('display');
@@ -3901,6 +4417,12 @@ const fNome = faseNome(pianta, fi, fase), fNote = faseNote(pianta, fi, fase)||'�
 document.getElementById('ricetta-out-title').textContent=`🔬 ${pNome} — ${fNome}`;
 document.getElementById('note-agronomiche').innerHTML=
 `<strong>${esc(pNome)}:</strong> ${esc(pNote)}<br><br><strong>${esc(fNome)}:</strong> ${esc(fNote)}`;
+const ctaHtml = wizardMode
+  ? `<button type="button" class="btn btn-pr" onclick="avanzaDaRicettaWizard(event)" style="margin:8px 0">${TT('⚙️ Usa questa ricetta → Imposta serbatoi (Passo 3/4)','⚙️ Use this recipe → Set tanks (Step 3/4)')}</button>`
+  : `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <button type="button" class="btn btn-pr" onclick="caricaRicettaCorrente()" style="flex:2;min-width:200px">${TT('⚗️ Usa questa ricetta → Calcola subito','⚗️ Use this recipe → Calculate now')}</button>
+      <button type="button" class="btn btn-se btn-sm" onclick="avanzaDaRicettaWizard(event)" style="flex:1;min-width:160px">${TT('⚙️ Imposta serbatoi prima →','⚙️ Set tanks first →')}</button>
+    </div>`;
 if(fase.modo==='target'){
 const tg=fase.targets||{}; const stimaT=stimaCostoRicettaPerMille(fase); const totCostoTarget=stimaT.tot;
 let html=`<div class="alert al-inf" style="margin-bottom:10px"><strong>${t('js.targetMode')}</strong> ${t('js.targetDesc')}</div>`;
@@ -3916,7 +4438,7 @@ const unitMol=isMicroEl?'µmol/L':'mmol/L';
 html+=`<tr><td><strong>${elLabel(el)}</strong></td><td style="text-align:right;font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--ar-dk)">${v}</td><td style="text-align:right;font-family:'JetBrains Mono',monospace;color:var(--ts)">${targetMgToMol(el,v)} <span style="font-weight:700;color:${isMicroEl?'var(--vi)':'var(--vc-dk)'}">${unitMol}</span></td></tr>`;
 });
 html+=`</tbody></table></div>`;
-html+=`<button type="button" class="btn btn-pr" onclick="caricaRicettaCorrente()" style="margin-top:10px">${TT('⚗️ Usa questa ricetta → Imposta serbatoi e calcola','⚗️ Use this recipe → Set tanks and calculate')}</button>`;
+html+=ctaHtml;
 document.getElementById('ricetta-out').innerHTML=html;
 renderRicettaGearBar(pianta, fase);
 return;
@@ -3932,7 +4454,7 @@ let html=`<div class="ri-grid" style="margin-bottom:8px">
     <div class="ri-box"><div class="ri-lbl">pH target</div><div class="ri-val">${fase.ph[0]}–${fase.ph[1]}</div><div class="ri-sub">${t('js.unitaPh')}</div></div>
     <div class="ri-box"><div class="ri-lbl">${totCosto>0?TT('Costo / 1000L','Cost / 1000L'):t('js.componenti')}</div><div class="ri-val">${totCosto>0?fmtEuro(totCosto):saliFase.length}</div><div class="ri-sub">${totCosto>0?stimaG.sub:t('js.sali')}</div></div>
   </div>`;
-html+=`<button type="button" class="btn btn-pr" onclick="caricaRicettaCorrente()" style="margin-bottom:8px">${TT('⚗️ Usa questa ricetta → Imposta serbatoi e calcola','⚗️ Use this recipe → Set tanks and calculate')}</button>`;
+html+=ctaHtml;
 html+=`<div style="display:flex;gap:6px;flex-wrap:wrap;background:var(--cs);border-radius:var(--r);padding:7px 10px;margin-bottom:8px;font-size:.73rem;align-items:center">
     <span style="font-weight:700;color:var(--ts);text-transform:uppercase;font-size:.64rem;letter-spacing:.04em">${TT('Target mg/L:','Target mg/L:')}</span>
     ${stripEls.map(el=>`<span style="background:#fff;border:1px solid var(--bo);border-radius:4px;padding:2px 7px;font-family:'JetBrains Mono',monospace"><strong>${el}</strong> ${(profBase[el]||0).toFixed(0)}</span>`).join('')}
@@ -3953,6 +4475,51 @@ html+=`<div class="alert al-inf" style="margin-top:6px">⚠️ ${perX.length} ${
 }
 document.getElementById('ricetta-out').innerHTML=html;
 renderRicettaGearBar(pianta, fase);
+}
+function preparaRicettaInCalcola(pianta, fase, tipo){
+if(!pianta || !fase) return false;
+if(tipo === 'builtin'){
+const fi = pianta.fasi.indexOf(fase);
+calcRighe = fase.sali.map(s=>{
+const info=getSale(s.id);
+return {id:s.id, nome:info?salNome(info):s.id, dose:s.g, prezzo:info?info.prezzo:0, fixed:!!info};
+});
+ricettaCaricata={nome:`${ricNome(pianta)} — ${faseNome(pianta, fi, fase)}`,modo:'grammi'};
+resetStatoCalc(null);
+document.getElementById('lbl-ricetta-caricata').textContent=ricettaCaricata.nome;
+document.getElementById('lbl-modo-caricato').style.display='inline';
+document.getElementById('lbl-modo-caricato').innerHTML=`<span class="bcat" style="background:var(--vm);color:#fff">${t('js.ricettaFissaG')}</span>`;
+renderCalcTabella();
+setSaliPrepCollapsed(getMancanti().length===0);
+return true;
+}
+const ri = ricetteCustom.findIndex(r=>r===pianta);
+const fi = pianta.fasi.findIndex(f=>f===fase);
+if(ri<0 || fi<0) return false;
+const ric=ricetteCustom[ri]; const f=ric.fasi[fi];
+ricettaCaricata={nome:`${ric.nome} — ${f.nome}`,modo:f.modo};
+document.getElementById('lbl-ricetta-caricata').textContent=ricettaCaricata.nome;
+document.getElementById('lbl-modo-caricato').style.display='inline';
+const mL=f.modo==='target'?TT('Target mg/L','Target mg/L'):TT('Ricetta Fissa g','Fixed Recipe g');
+document.getElementById('lbl-modo-caricato').innerHTML=`<span class="bcat" style="background:${f.modo==='target'?'var(--vi)':'var(--vm)'};color:#fff">${mL}</span>`;
+if(f.modo==='grammi'){
+calcRighe = (f.sali||[]).map(s=>{
+const info=getSale(s.id||s.nome);
+return {id:s.id||null,nome:s.nome||(info?salNome(info):s.id),dose:s.g,prezzo:info?info.prezzo:0,fixed:!!info};
+});
+renderCalcTabella();
+} else {
+calcRighe=[];
+document.getElementById('calc-tbody').innerHTML=`<tr><td colspan="4" style="padding:12px;text-align:center;color:var(--ts);font-size:.78rem">${t('js.targetHint')}</td></tr>`;
+}
+window._targetAttivo=null;
+resetStatoCalc(f.modo==='target' ? {targets:{...(f.targets||{})}, pianta:ric.nome, fase:f.nome} : null);
+setSaliPrepCollapsed(f.modo==='target' || getMancanti().length===0);
+return true;
+}
+function avanzaDaRicettaWizard(ev){
+if(!preparaRicettaInCalcola(piantaSel, faseSel, tipoRicettaSel)) return;
+goWizardStep('impianto', 'forward', ev);
 }
 function caricaRicettaCorrente(){
 if(!piantaSel || !faseSel) return;
@@ -4283,7 +4850,7 @@ tr.innerHTML=`<td style="min-width:180px">
         <input type="number" value="${r.dose}" min="0" step="0.1" aria-label="${esc(t('tbl.dose'))} — ${rowLbl}" data-riga="${i}" data-campo="dose" onchange="calcRighe[${i}].dose=+this.value;segnaModificaManuale()" style="text-align:right;width:80px;padding:5px;background:#fff">
       </td>
       <td style="vertical-align:top;padding-top:20px">
-        <input type="number" value="${r.prezzo||0}" min="0" step="0.01" aria-label="€/kg — ${rowLbl}" data-riga="${i}" data-campo="prezzo" onchange="calcRighe[${i}].prezzo=+this.value;if(document.getElementById('risultato-stampa'))calcola({noScroll:true})" style="width:68px;padding:5px;background:#fff" placeholder="0.00">
+        <input type="number" value="${r.prezzo||0}" min="0" step="0.01" aria-label="€/kg — ${rowLbl}" data-riga="${i}" data-campo="prezzo" onchange="calcRighe[${i}].prezzo=+this.value;if(document.getElementById('risultato-stampa'))calcola({noScroll:true,preserveSubpage:true})" style="width:68px;padding:5px;background:#fff" placeholder="0.00">
       </td>
       <td style="vertical-align:top;padding-top:20px">
         <button type="button" class="btn btn-del btn-sm" aria-label="${esc(TT('Rimuovi','Remove'))} ${rowLbl}" onclick="rimuoviRigaCalc(${i})">✕</button>
@@ -4791,6 +5358,10 @@ personalizzata:{ec:0.52,ph:7.2,temp:20,ca:60,mg:15,k:4,na:20,so4:60,cl:42,hco3:1
 };
 const v=map[tipo]; if(!v)return;
 Object.entries(v).forEach(([k,val])=>{ const el=document.getElementById('aq-'+k); if(el) el.value=val; });
+if(tipo==='personalizzata'){
+const det=document.getElementById('acqua-ioni-details');
+if(det) det.open=true;
+}
 saveAcqua();
 if(piantaSel && faseSel) fcPreserveScroll(()=>renderRicettaOut(piantaSel, faseSel, tipoRicettaSel));
 }
@@ -6533,13 +7104,40 @@ if(_volCSelStart!=null) newVolC.setSelectionRange(_volCSelStart, _volCSelEnd);
 }catch(e){}
 }
 }
+const _preserveSub = !!(opts && (opts.preserveSubpage || opts.stayOnImpianto));
+const _wasImpianto = calcolaSubpage === 'impianto';
+if(!_preserveSub){
+setCalcolaSubpage('risultato');
+if(currentTab === 'calcola'){
+try{
+const targetHash = routeHashFor('calcola', 'risultato', wizardMode);
+if(location.hash !== targetHash){
+if(_wasImpianto && !opts?.noScroll){
+_navDepth++;
+history.pushState({ route: targetHash, depth: _navDepth }, '', targetHash);
+} else {
+history.replaceState({ route: targetHash, depth: _navDepth }, '', targetHash);
+}
+}
+}catch(e){}
+}
+}
+const _resSum = document.getElementById('calc-res-summary');
+if(_resSum){
+const _ricLbl = (ricettaCaricata && ricettaCaricata.nome) ? ricettaCaricata.nome : TT('Miscela personalizzata','Custom blend');
+const _tankTxt = usaSerbC ? `A ${volA}L · B ${volB}L · C ${volC||100}L` : `A ${volA}L · B ${volB}L`;
+_resSum.textContent = `${_ricLbl} · ${_tankTxt} · 1:${dil} · pH ${phFinale}`;
+}
+saveLastCalc(ecFin2);
+updateHomeTelemetry();
 if(_noScroll){
 if(!_fcScrollActive){
 const clampedY = Math.max(0, Math.min(_prevCalcScrollY, fcMaxScroll()));
 if(Math.abs((window.scrollY||0) - clampedY) > 1) window.scrollTo(0, clampedY);
 }
 } else {
-fcReveal('calc-out', {mode:'alignTop', comfortRatio:0.55});
+if(currentTab === 'calcola') window.scrollTo(0, Math.min(fcTabsAnchor(), fcMaxScroll()));
+else fcReveal('calc-out', {mode:'alignTop', comfortRatio:0.55});
 }
 } catch(err) {
 console.error('Errore in calcola():', err);
@@ -7379,6 +7977,7 @@ if(sc) sc.textContent=catalogo.length;
 if(ss) ss.textContent=scorta.size+' / '+catalogo.length;
 if(sr) sr.textContent=ricetteCustom.length;
 if(sp) sp.textContent=PIANTE_BUILTIN.length;
+if(typeof updateHomeTelemetry==='function') updateHomeTelemetry();
 }
 function esportaDati(){
 const payload = {
@@ -7566,11 +8165,12 @@ saveCatalogo();
 saveRicette();
 saveScorta();
 saveAcquaProfili();
-try{ localStorage.setItem('fc_catalogo_v', JSON.stringify(CATALOG_VERSION)); localStorage.removeItem('fc_acido'); }catch(e){}
+try{ localStorage.setItem('fc_catalogo_v', JSON.stringify(CATALOG_VERSION)); localStorage.removeItem('fc_acido'); localStorage.removeItem(LAST_CALC_KEY); }catch(e){}
 serbCManuale = false;
 usaSerbC = false;
 ricettaCaricata = null;
 resetStatoCalc(null);
+setCalcolaSubpage('impianto');
 const selAc = document.getElementById('acido-tipo'); if(selAc) selAc.value='auto';
 const infoAc = document.getElementById('acido-auto-info'); if(infoAc) infoAc.textContent='';
 const lblRic = document.getElementById('lbl-ricetta-caricata'); if(lblRic) lblRic.textContent=t('calcola.nessuna');
@@ -7584,6 +8184,7 @@ renderProfiliAcqua();
 renderCatalogo();
 renderRicetteCustom();
 aggiornaStat();
+updateHomeTelemetry();
 showToast(t('js.toastReset'));
 }
 // ============================================================
@@ -8439,7 +9040,7 @@ function renderPrivacyPolicy(){
       <div class="gdpr-tbl-wrap"><table class="gdpr-tbl">
         <thead><tr><th>Key / Cookie</th><th>Provider</th><th>Category &amp; Purpose</th><th>Duration</th></tr></thead>
         <tbody>
-          <tr><td><code>fc_acqua</code>, <code>fc_acqua_profili</code>, <code>fc_acido</code>, <code>fc_catalogo</code>, <code>fc_catalogo_v</code>, <code>fc_ricette</code>, <code>fc_scorta</code>, <code>fc_lang</code></td><td>FertiQuota (<code>localStorage</code>)</td><td>Strictly necessary — stores calculator data locally on your device</td><td>Until user reset / browser clear</td></tr>
+          <tr><td><code>fc_acqua</code>, <code>fc_acqua_profili</code>, <code>fc_acido</code>, <code>fc_catalogo</code>, <code>fc_catalogo_v</code>, <code>fc_ricette</code>, <code>fc_scorta</code>, <code>fc_lang</code>, <code>fc_last_calc</code></td><td>FertiQuota (<code>localStorage</code>)</td><td>Strictly necessary — stores calculator data locally on your device</td><td>Until user reset / browser clear</td></tr>
           <tr><td><code>fc_gdpr_consent</code></td><td>FertiQuota (<code>localStorage</code>)</td><td>Strictly necessary — stores your GDPR choice &amp; receipt ID</td><td>${p.consentMaxDays} days (6 months)</td></tr>
           <tr><td><code>_ga</code>, <code>_ga_${esc(gaId.replace(/^G-/i,''))}</code></td><td>Google Ireland Ltd. (GA4)</td><td>Statistics (opt-in only) — aggregated daily visitor count</td><td>Up to 14–24 months / instant purge on revoke</td></tr>
           <tr><td><code>__gads</code>, <code>__gpi</code>, <code>IDE</code></td><td>Google Ireland Ltd. (AdSense)</td><td>Advertising (opt-in only, when enabled) — ad delivery</td><td>Per Google policy / instant disable on revoke</td></tr>
@@ -8471,7 +9072,7 @@ function renderPrivacyPolicy(){
       <div class="gdpr-tbl-wrap"><table class="gdpr-tbl">
         <thead><tr><th>Chiave / Cookie</th><th>Fornitore</th><th>Categoria &amp; Finalità</th><th>Durata</th></tr></thead>
         <tbody>
-          <tr><td><code>fc_acqua</code>, <code>fc_acqua_profili</code>, <code>fc_acido</code>, <code>fc_catalogo</code>, <code>fc_catalogo_v</code>, <code>fc_ricette</code>, <code>fc_scorta</code>, <code>fc_lang</code></td><td>FertiQuota (<code>localStorage</code>)</td><td>Tecnico necessario — salva i tuoi calcoli in locale sul dispositivo</td><td>Fino a reset app / pulizia browser</td></tr>
+          <tr><td><code>fc_acqua</code>, <code>fc_acqua_profili</code>, <code>fc_acido</code>, <code>fc_catalogo</code>, <code>fc_catalogo_v</code>, <code>fc_ricette</code>, <code>fc_scorta</code>, <code>fc_lang</code>, <code>fc_last_calc</code></td><td>FertiQuota (<code>localStorage</code>)</td><td>Tecnico necessario — salva i tuoi calcoli in locale sul dispositivo</td><td>Fino a reset app / pulizia browser</td></tr>
           <tr><td><code>fc_gdpr_consent</code></td><td>FertiQuota (<code>localStorage</code>)</td><td>Tecnico necessario — registra scelta consenso GDPR e ricevuta</td><td>${p.consentMaxDays} giorni (6 mesi)</td></tr>
           <tr><td><code>_ga</code>, <code>_ga_${esc(gaId.replace(/^G-/i,''))}</code></td><td>Google Ireland Ltd. (GA4)</td><td>Statistiche (solo previo consenso) — conteggio visite giornaliere</td><td>Fino a 14–24 mesi / rimozione immediata su revoca</td></tr>
           <tr><td><code>__gads</code>, <code>__gpi</code>, <code>IDE</code></td><td>Google Ireland Ltd. (AdSense)</td><td>Pubblicità (solo previo consenso e attivazione) — erogazione annunci</td><td>Secondo policy Google / blocco immediato su revoca</td></tr>
@@ -8661,6 +9262,8 @@ setTimeout(aggiornaStat, 0);
 applyLang();
 initGdpr();
 hydrateGuideAffiliateLinks();
+updateHomeTelemetry();
+updateWizardChrome();
 applyHashRoute();
 </script>
 <div id="ie-toast-wrap" class="no-print" role="region" aria-label="Notifiche" data-i18n-aria="aria.notifications">
