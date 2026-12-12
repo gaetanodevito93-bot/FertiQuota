@@ -49,7 +49,7 @@ A differenza dei semplici calcolatori di dosi, FertiQuota include un **motore ch
 
 ### 2.1 Un solo file, nessuna dipendenza
 
-L'intera applicazione vive in **un unico file HTML** (~8.710 righe) che contiene CSS, markup e JavaScript. Le scelte che ne derivano:
+L'intera applicazione vive in **un unico file HTML** (~10.700 righe) che contiene CSS, markup e JavaScript. Le scelte che ne derivano:
 
 - **Zero installazione**: si apre con un doppio clic in qualsiasi browser moderno, su desktop e mobile.
 - **Zero backend**: nessun server, nessun account, nessuna trasmissione di dati senza consenso esplicito. Tutto gira in locale.
@@ -65,22 +65,23 @@ Il file è ordinato in blocchi riconoscibili:
 
 | Sezione | Contenuto | Zona indicativa |
 |---|---|---|
-| `<head>` + `<style>` | Meta SEO, `<meta>` CSP (`object-src`/`base-uri`/`form-action`), JSON-LD `WebApplication`/`FAQPage`, favicon, CSS unificato (variabili WCAG, componenti, popover toast, media query, stili stampa) | righe 1–671 |
-| Markup | Header, splash screen, barra tab (7 schede), pannelli (`Guide`, `Acqua`, `Ricette`, `Calcola`, `Catalogo`, `Attrezzatura`, `Dati`), footer legale, modali e `<dialog>` GDPR/Termini | righe 672–1521 |
-| i18n | Dizionari `TRANSLATIONS.it`/`en` e funzioni `t()`, `setLang()`, `applyLang()`, `TT()` | righe 1522–2185 |
-| Costanti & Motore chimico | Masse molari `MM`, `LAMBDA`, `debyeHuckelA(T)`, `vantHoffPka`/`LogK`, Ksp (`CaCO₃`, `CaSO₄`, brushite, struvite, `ACP`, `OCP`, brucite), `speciate`, `speciateFull` (12 coppie ioniche), `SIT_EPS`/`gammaIon`, EC, acidi/mix, `stimaPhSerbatoio`, solubilità + 10 °C | righe 2186–2889 |
-| Dati di fabbrica & stato | `SALI_DEFAULT` (23 sali), `mergeCatalogoDefaults`, `PIANTE_BUILTIN`, `localStorage`, `statoCalc`, traduzioni dati | righe 2890–3729 |
-| UI Ricette & editor | `initPiante`, selezione pianta/fase, `#ricetta-gear-bar`, editor custom/target, `renderCalcTabella`, `updateRicalcolaBar` + strip riordino | righe 3730–4388 |
-| Solver | `gaussSolve`, `lsq`, `nnls` (Lawson-Hanson), `risolviMacro`, `valutaStabilitaChelatoFe`, `risolviMicro`, `solverTarget`, `ricalcolaConDisponibili` | righe 4389–4873 |
-| Compatibilità & Verifica | `EC_COEFF_GLOBAL`, gruppi ionici, `INCOMPAT_MATRIX`, `assegnaSerbatoi`, `autoRisolvi`, `verificaSicurezza`, `validaInput` | righe 4874–5741 |
-| Calcolo & Rendering | `calcola()` e rendering risultati (`#risultato-stampa`, Info tecniche, procedura, `#calc-gear-strip`) | righe 5742–6556 |
-| Stampa & Catalogo | `stampaMiscela`, `stampaMiscelaDaRisultato`, `stampaCatalogo`, `lanciaStampaIframe`, `renderCatalogo`, CRUD ingredienti, toast Popover, backup/reset | righe 6557–7596 |
-| Monetizzazione, Guide EN & GDPR | `PRIVACY_CONFIG`, `AFFILIATE_CONFIG`, `buildAmazonUrl` (`aitane93-21`), `ATTREZZATURA_ITEMS`, `GUIDES_EN_HTML`, Consent Mode v2, GA4/AdSense, Privacy & Termini, bootstrap SW | righe 7597–8714 |
+| `<head>` + `<style>` | Meta SEO, `<meta>` CSP (`object-src`/`base-uri`/`form-action`), JSON-LD `WebApplication`/`FAQPage`, favicon, CSS unificato (flow bar, quickstart acqua, popover toast, SVG charts, drenaggio, modal pesata, stampa) | righe 1–764 |
+| Markup | Header, splash screen, barra tab (7 schede), `#guided-flow-bar`, pannelli (`Guide`, `Acqua`, `Ricette`, `Calcola` + moduli Drenaggio/Substrato/Asimmetrico, `Catalogo`, `Attrezzatura`, `Dati` + `#card-lotti`/`#card-studio`), footer, modali inclusa `#modal-pesata` e `<dialog>` GDPR/Termini | righe 765–1863 |
+| i18n | Dizionari `TRANSLATIONS.it`/`en` (470 chiavi pari) e funzioni `t()`, `setLang()`, `applyLang()`, `TT()` | righe 1864–2901 |
+| Costanti & Motore chimico | Masse molari `MM`, `LAMBDA`, `debyeHuckelA(T)`, `vantHoffPka`/`LogK`, Ksp, `speciate`/`speciateFull` (12 coppie ioniche), `SIT_EPS`/`gammaIon`, EC, `ACID_SPECS` (9 gradazioni acidi + Mix), `stimaPhSerbatoio` (con `KHCO₃` e acido concentrato), `SOLUBILITA_G_L` + 10 °C | righe 2902–3608 |
+| Dati di fabbrica & routing | `SALI_DEFAULT` (36 sali, `CATALOG_VERSION = 6`), `mergeCatalogoDefaults`, `PIANTE_BUILTIN`, `localStorage`, traduzioni dati, `showTab` & routing `#tab`/`#guida-1..5`/`#r=` | righe 3609–4526 |
+| UI Ricette & editor | `initPiante`, selezione pianta/fase, `#ricetta-gear-bar`, editor custom/target, `renderCalcTabella`, `updateRicalcolaBar` + strip riordino | righe 4527–5185 |
+| Solver | `gaussSolve`, `lsq`, `nnls` (Lawson-Hanson), `risolviMacro` (varianza `pow075`), `valutaStabilitaChelatoFe`, `risolviMicro` (incl. `MixNoFe`), `solverTarget`, `ricalcolaConDisponibili` | righe 5186–5712 |
+| Compatibilità & Verifica | `EC_COEFF_GLOBAL`, gruppi ionici, `INCOMPAT_MATRIX`, `assegnaSerbatoi`, `getAgroConfig`, `getTankDilutions`, `preferCalcinit`, `autoRisolvi` (incl. split nitrati 10 °C e Serb. A `< pH 2.5`), `verificaSicurezza`, `validaInput` | righe 5713–6728 |
+| Calcolo & Rendering | `calcola()` e rendering risultati (`#risultato-stampa`, displacement `0.55 L/kg`, `KHCO₃` RO prompt, grafici SVG in `#info-tecniche`, snapshot per Pesata/QR, `#calc-gear-strip`) | righe 6729–7662 |
+| Stampa, Catalogo & Backup v2 | `stampaMiscela`, `stampaMiscelaDaRisultato` (White-Label Studio + QR SVG + Reg. 2019/1148), `stampaCatalogo`, `renderCatalogo` (`Reg. 2019/1148`/`CLP`), CRUD + convertitore Ossidi, `esportaDati`/`importaDati` v2, `eseguiReset` | righe 7663–8811 |
+| Monetizzazione, Guide EN & GDPR | `PRIVACY_CONFIG`, `AFFILIATE_CONFIG`, `buildAmazonUrl` (`aitane93-21`), `ATTREZZATURA_ITEMS`, `GUIDES_EN_HTML`, Consent Mode v2, GA4/AdSense, Privacy (**Art. 45 DPF**) & Termini | righe 8812–9957 |
+| UX Guidata, Grafici, QR, Pesata & SW | `selectWaterFromGuide`, `updateGuidedFlowBar`, `repeatLastCalc`, `calcolaDrenaggio`, `renderCalcSvgCharts` (3 SVG), encoder QR SVG offline (`renderQrSvg`), `#r=` share, `#modal-pesata`, `fc_lotti` CSV, `fc_studio`, `OXIDE_FACTORS` e bootstrap SW | righe 9958–10705 |
 
 ### 2.3 Convenzioni
 
-- **Unità dosi**: internamente ogni dose è espressa in **g/1000 L di soluzione finale** (equivale a mg/L di prodotto). La conversione a grammi reali nel serbatoio è `dose × volume_serbatoio × diluizione / 1000` (funzione `grConc`).
-- **Identificatori sali**: ogni sale ha un `id` corto stabile (`CaN`, `KNO3`, `KH2PO4`, `MixCh`…) usato come chiave in tutte le matrici di compatibilità e nei profili delle ricette.
+- **Unità dosi**: internamente ogni dose è espressa in **g/1000 L di soluzione finale** (equivale a mg/L di prodotto). La conversione a grammi reali nel serbatoio è `dose × volume_serbatoio × diluizione / 1000` (funzione `grConc`, con diluizioni individuali `dilsMap` A/B/C in modalità asimmetrica).
+- **Identificatori sali**: ogni sale ha un `id` corto stabile (`CaN`, `CaNAgr`, `CaNLiq`, `KNO3`, `KH2PO4`, `MixCh`, `MixNoFe`, `KHCO3`…) usato come chiave in tutte le matrici di compatibilità e nei profili delle ricette.
 - **Stile difensivo**: ogni lettura da `localStorage` passa per `safeParse` (un dato corrotto non blocca l'app); ogni testo salvato passa per `stripTags` contro l'injection HTML; il calcolo lavora sempre su una **copia** delle dosi inserite (premere "Calcola" N volte non altera mai gli input).
 
 ### 2.4 Progressive Web App
@@ -90,7 +91,7 @@ Servita via HTTP(S), FertiQuota è installabile e utilizzabile offline. I pezzi:
 | File | Ruolo |
 |---|---|
 | `manifest.webmanifest` | Metadati d'installazione: nome, `display: standalone`, `theme_color`, icone. `start_url` e `scope` sono **relativi**, così la PWA funziona anche da una sottocartella (es. GitHub Pages). |
-| `sw.js` | Service worker. **Install**: precache dell'app shell (HTML, manifest, icone, 4 font WOFF2 locali). **Activate**: pulizia delle cache vecchie. **Fetch**: *network-first* per l'HTML (prende l'ultima versione se online, altrimenti la cache) e *cache-first* per gli asset statici inclusi i font self-hosted. |
+| `sw.js` | Service worker (`CACHE_VERSION = 'v1.0.3'`). **Install**: precache dell'app shell (HTML, manifest, icone, 4 font WOFF2 locali). **Activate**: pulizia delle cache vecchie. **Fetch**: *network-first* per l'HTML (prende l'ultima versione se online, altrimenti la cache) e *cache-first* per gli asset statici inclusi i font self-hosted. |
 | `icons/` | Icone PNG 192/512, una **maskable** 512, apple-touch-icon 180 e card social `og-card.png` (1200×630). |
 | `fonts/` | Font locali WOFF2 (*Inter* e *JetBrains Mono*) con licenza `OFL.txt` (SIL Open Font License 1.1). |
 
@@ -102,26 +103,27 @@ Regola operativa: **a ogni modifica dell'app, incrementa `CACHE_VERSION` in `sw.
 
 ## Capitolo 3 — Flusso di lavoro e interfaccia
 
-L'interfaccia è una SPA a **7 schede (tab)** sincronizzate con l'hash URL (`#guide`, `#acqua`, `#ricette`, `#calcola`, `#catalogo`, `#attrezzatura`, `#dati`). Il flusso pensato è **lineare, da sinistra a destra**:
+L'interfaccia è una SPA a **7 schede (tab)** sincronizzate con l'hash URL (`#guide`, `#acqua`, `#ricette`, `#calcola`, `#catalogo`, `#attrezzatura`, `#dati`, oltre a `#r=<base64>` per condividere una formulazione esatta). Il flusso pensato è **guidato passo-passo**:
 
 ```
-① 📖 GUIDE  →  ② 💧 ACQUA  →  ③ 🌿 RICETTE  →  ④ ⚗️ CALCOLA  ·  (⑤ 📦 CATALOGO, ⑥ 🛒 ATTREZZATURA, ⑦ 💾 DATI a supporto)
+① 📖 GUIDE (scelta acqua rapida) → ② 🌿 RICETTE → ③ ⚗️ CALCOLA → ④ ⚖️ PESATA / 🖨️ STAMPA · (💧 Acqua · 📦 Catalogo · 🛒 Attrezzatura · 💾 Dati)
 ```
 
-1. **Guide** — 5 guide tecniche passo-passo con box strumenti contestuali.
-2. **Acqua** — inserisci l'analisi dell'acqua di partenza (o scegli un preset).
-3. **Ricette** — scegli una coltura e la fase di crescita, oppure crea/clona una ricetta tua; premi "→ Usa questa ricetta" per caricarla.
-4. **Calcola** — imposta volumi serbatoi, diluizione e pH finale; premi "Calcola Dosaggi" e ottieni la scheda completa con dosi, verifiche e stampa.
-5. **Catalogo** — gestisci i fertilizzanti: composizione, prezzo, note, riordino su Amazon e soprattutto la **scorta** (cosa hai davvero in magazzino).
-6. **Attrezzatura** — vetrina strumenti fertirrigazione (19 schede con filtri, Starter Kit e link affiliati Amazon).
-7. **Dati** — esporta/importa il backup JSON, ripristina i valori di fabbrica, controlla le statistiche.
+1. **Guide** — Selettore rapido dell'acqua (`#guide-water-quickstart`) con salto immediato in **Ricette**, scorciatoia *Riprendi ultima ricetta* e 5 guide tecniche passo-passo con box strumenti contestuali.
+2. **Acqua** — Analisi completa dell'acqua di partenza (preset rapidi in testa, 16 parametri con micro `B/Mn/Zn/Cu`, pill riepilogo live e pulsante guidato *Conferma Acqua e vai alle Ricette →*).
+3. **Ricette** — Scegli una coltura e la fase di crescita, oppure crea/clona una ricetta tua; premi "→ Usa questa ricetta" per caricarla.
+4. **Calcola** — Barra percorso guidata `#guided-flow-bar`, chip rapidi volumi/diluizione, 9 acidi + modalità `Cisterna finali` vs `Serbatoio A`, toggle Calcinit agricolo, opzioni avanzate Substrato/Clima/Diluizione asimmetrica, modulo Drenaggio & Ricircolo; premi "Calcola Dosaggi" e ottieni dosi, 3 grafici SVG (in Info tecniche), Modalità Pesata Guidata, link QR `#r=` e stampa White-Label.
+5. **Catalogo** — Gestisci **36 fertilizzanti** default + custom (convertitore Ossidi, badge `Reg. 2019/1148` e `CLP`, prezzi, riordino e **scorta**).
+6. **Attrezzatura** — Vetrina strumenti fertirrigazione (19 schede con filtri, Starter Kit e link affiliati Amazon `#ad`).
+7. **Dati** — **Registro Lotti CSV**, **Intestazione Studio PDF**, esporta/importa backup JSON `schemaVersion: 2`, ripristino di fabbrica e statistiche.
 
 Elementi trasversali dell'interfaccia:
 
+- **Barra percorso guidata (`#guided-flow-bar`)** nelle fasi operative (`Acqua → Ricette → Calcola → Pesata`).
 - **Selettore lingua IT/EN** nell'header (persistito in `fc_lang`).
 - **Tooltip informativi** (icona ⓘ) sui parametri delicati come diluizione e pH finale.
 - **Toast** di conferma/errore per le operazioni di salvataggio.
-- **Modali** per la creazione/modifica di ingredienti e ricette, con conferma esplicita per le eliminazioni.
+- **Modali** per ingredienti, ricette, **Modalità Pesata Guidata** e conferme eliminazione.
 - Accessibilità: ruoli ARIA su tab e modali, navigazione da tastiera sulle tab, `aria-label` sui pulsanti icona.
 
 ---
@@ -133,23 +135,21 @@ Elementi trasversali dell'interfaccia:
 L'analisi dell'acqua di partenza (acquedotto, pozzo, osmosi):
 
 - **EC** (mS/cm), **pH** e **temperatura** (°C, default 20);
-- ioni in mg/L: **Ca²⁺, Mg²⁺, K⁺, Na⁺, SO₄²⁻, Cl⁻, HCO₃⁻, NO₃⁻, Fe**.
+- ioni in mg/L: **Ca²⁺, Mg²⁺, K⁺, Na⁺, SO₄²⁻, Cl⁻, HCO₃⁻, NO₃⁻, Fe**, più i micronutrienti opzionali disciolti (**B, Mn, Zn, Cu**).
 
 ### 4.2 Preset rapidi e profili personali
 
-Sei preset precompilati: **Ottima (EC 0.1)**, **Acquedotto medio**, **Acqua dura**, **Osmosi inversa**, **Piovana** e **Personalizzata** — quest'ultima precompila i valori dell'acquedotto medio come base realistica da correggere con la propria analisi. Servono come punto di partenza quando non si dispone di un'analisi di laboratorio.
-
-Accanto ai preset generici, l'utente può salvare le **proprie analisi con un nome** ("Pozzo — analisi giugno", "Acquedotto casa") e richiamarle con un click: è la soluzione per chi ha più fonti idriche o analisi stagionali. I profili personali sono persistiti in `fc_acqua_profili`, inclusi nel backup JSON (export/import con merge per nome), aggiornabili risalvando lo stesso nome ed eliminabili singolarmente con conferma.
+Sei preset precompilati: **Ottima (EC 0.1)**, **Acquedotto medio**, **Acqua dura**, **Osmosi inversa**, **Piovana** e **Personalizzata** — selezionabili anche one-click dalla scheda *Guide* per entrare direttamente in *Ricette*. Accanto ai preset generici, l'utente può salvare le proprie analisi con un nome (`fc_acqua_profili`) e richiamarle con un click.
 
 ### 4.3 Come viene usata l'acqua nel calcolo
 
-L'acqua non è un semplice dato informativo — entra in quattro punti del motore:
+L'acqua non è un semplice dato informativo — entra in cinque punti del motore:
 
-1. **Ribilanciamento sul profilo della ricetta** (`correggiDosi` in modalità grammi, oppure direttamente nei target nel solver): la ricetta definisce un *profilo* in mg/L pensato per acqua pura. Le dosi dei sali macro vengono **ri-risolte** (vedi `risolviMacro`, Capitolo 9) perché *sali + acqua + acido* riproducano quel profilo. I solfati e i nitrati dell'acqua sono convertiti in unità elementari (SO₄→S con `MM.S/96.06`, NO₃→N con `MM.N/62.00`). La vecchia riduzione proporzionale per singolo ione ignorava che ogni sale porta più elementi: tagliando il nitrato di calcio per il Ca dell'acqua si perdeva anche il suo N (pomodoro vegetativo con acqua media: N da 205 a 125 mg/L). Se i sali della ricetta non bastano — tipicamente quando l'acqua copre già tutto il Ca e con esso sparisce l'N del nitrato di calcio — il solver può aggiungere un sale in scorta (es. NH₄NO₃ entro il limite NH₄ ≤ 10%). La tabella **"Fedeltà alla ricetta"** mostra elemento per elemento ricetta → ottenuto. Il Fe dell'acqua riduce in proporzione i soli chelati di ferro.
-2. **Neutralizzazione dei bicarbonati**: se HCO₃⁻ > 50 mg/L il motore prescrive i **mL/L di acido** da aggiungere all'acqua di diluizione, calcolati dalle molarità dinamiche lette dal catalogo (`molaritaAcido`, per tener conto anche di eventuali acidi personalizzati dall'utente) e dalla stechiometria acido-base reale, inclusa la dissociazione diprotica di H₃PO₄ (`h3po4EqPerMol`, pKa₂ = 7.20) in `calcAcidVolume`. L'acido si sceglie in Calcola (**Automatico**, default, oppure **HNO₃ 38%** / **H₃PO₄ 75%** forzati dall'utente; persistito in `fc_acido`). In automatico `scegliAcido` calcola la ricetta con entrambi gli acidi (invalidando la cache quando cambia acqua o pH tramite `ultimoAcidoChiave`) e tiene quello col minore scostamento relativo dalla ricetta (N, P, K, Ca, Mg e S a peso dimezzato, esclusi gli elementi che l'acqua da sola già supera; a parità vince l'HNO₃), scartando però un acido che introduca un nutriente assente nella ricetta (P per l'H₃PO₄, N per l'HNO₃) o che porti la soluzione finale in sovrasaturazione di CaHPO₄ quando l'altro la mantiene sicura: la scelta e il motivo sono spiegati negli interventi e sotto il selettore. Fissato l'acido, `acidoPrescritto` è l'unica fonte di verità e il suo **N o P viene conteggiato** da solver, correzione acqua, profilo finale e verifiche; l'alcalinità neutralizzata viene tolta dal profilo finale. La dose è **dimensionata sul pH target**: Henderson-Hasselbalch sul pKa₁ del sistema carbonato (6.35) in **sistema chiuso**, cioè tenendo conto della CO₂ già disciolta al pH dell'acqua — `a = (HCO₃⁻ − CO₂₀·r)/(1 + r)` con `r = 10^(pH−6.35)` — sempre con un residuo tampone minimo di 0.5 meq/L (`RESID_HCO3_MEQ`). Se l'acqua è già al pH target, l'acido è zero. Con acqua molto dura l'H₃PO₄ da solo può superare il fabbisogno di P: il motore lo segnala e consiglia l'HNO₃.
+1. **Ribilanciamento sul profilo della ricetta** (`correggiDosi` in modalità grammi, oppure direttamente nei target nel solver): la ricetta definisce un *profilo* in mg/L pensato per acqua pura. Le dosi dei sali macro e dei relativi micro vengono **ri-risolte** (vedi `risolviMacro`, Capitolo 9) perché *sali + acqua + acido* riproducano quel profilo. I solfati e i nitrati dell'acqua sono convertiti in unità elementari (SO₄→S con `MM.S/96.06`, NO₃→N con `MM.N/62.00`), mentre eventuali B/Mn/Zn/Cu disciolti scalano i relativi apporti salini (con avviso esplicito se il Boro supera 0.5 mg/L). La tabella **"Fedeltà alla ricetta"** mostra elemento per elemento ricetta → ottenuto.
+2. **Neutralizzazione dei bicarbonati**: se HCO₃⁻ > 50 mg/L il motore prescrive i **mL/L di acido** (tra **9 opzioni**: `Auto`, `Mix H₃PO₄ + HNO₃`, `HNO₃ 38%/53%/60%`, `H₃PO₄ 75%/85%`, `H₂SO₄ 38%/50%`) dimensionati sul pH target in cisterna finale o in Serbatoio Concentrato A (`fc_acido_modo`, con check chelati `pH < 2.5`). Con acqua osmotica o piovana a bassissimo tampone (`HCO₃⁻ < 20 mg/L`), viene proposto il dosaggio tampone `KHCO₃`.
 3. **Rischio calcite (CaCO₃)**: il Ca totale e i carbonati dell'acqua (speciati con Henderson-Hasselbalch) vengono confrontati col Ksp della calcite dipendente dalla temperatura, sia sull'acqua sia nella soluzione finale.
-4. **EC e bilancio ionico finali**: l'EC dell'acqua si somma a quella dei sali e al contributo netto dell'acido (`acidoDeltaEc`); Na e Cl (da acqua e sali) entrano nei controlli di salinità (limiti coco: Na ~50 mg/L, Cl ~100 mg/L).
-5. **Temperatura operativa** (`tcAcqua`): tutti gli indici di saturazione — per serbatoio, nel concentrato e nella soluzione finale —, il Ksp della calcite e la tabella di solubilità dei sali (`solubilitaSale`) usano la temperatura dell'acqua invece del valore fisso 20 °C. La brushite (`CaHPO₄`, correlazione Gregory, Moreno & Brown 1970) presenta un massimo di solubilità attorno a ~21.5 °C (diventando retrograda/meno solubile sia al caldo >25 °C sia a basse temperature), la calcite è esotermica (meno solubile a caldo), mentre la struvite segue la dissoluzione endotermica (`ΔH = +22.6 kJ/mol`, più solubile a caldo e meno a freddo). Valori fuori range (1–45 °C) degradano al default 20 °C; la temperatura viene salvata anche nei profili acqua.
+4. **EC e bilancio ionico finali**: l'EC dell'acqua si somma a quella dei sali e al contributo netto dell'acido (`acidoDeltaEc`); Na e Cl (da acqua e sali) entrano nei controlli di salinità adattati al substrato selezionato.
+5. **Temperatura operativa** (`tcAcqua`): tutti gli indici di saturazione, Ksp e solubilità dei sali usano la temperatura dichiarata dell'acqua, affiancati dal controllo preventivo a freddo notturno (10 °C) con split automatico A↔B dei nitrati.
 
 ### 4.4 Persistenza
 
@@ -202,52 +202,44 @@ Quando una fase target viene caricata in Calcola, la variabile `window._targetAt
 
 ## Capitolo 6 — Scheda Calcola
 
-### 6.1 Parametri impianto
+### 6.1 Parametri impianto & Opzioni Agronomiche
 
-- **Volume Serbatoio A e B** (litri) — e **C** se attivato.
-- **Fattore di diluizione 1:X** — 1 L di concentrato produce X L di soluzione finale. Più X è alto, più la madre è concentrata e più cresce il rischio di precipitazione: il campo ha un warning dinamico (`aggiornaDiluizioneWarning`) e il motore può **suggerire la diluizione massima sicura** in base alle dosi.
-- **Acido per i bicarbonati** — **Automatico** (sceglie HNO₃ o H₃PO₄), **Mix automatico (`H₃PO₄ + HNO₃`)** (dosa H₃PO₄ fino a coprire il P della ricetta e completa con HNO₃), oppure singolo acido forzato (**HNO₃ 38%**, **H₃PO₄ 75%**, **H₂SO₄ 38%** a zero N/P): il motore conteggia N, P o S apportati e riduce di conseguenza i sali.
-- **pH soluzione finale** — il pH mantenuto in coltura (default **5.8**, `PH_DEFAULT`). È l'input chiave della verifica anti-precipitazione dei fosfati (a pH ≤ 6 il fosfato di calcio resta in soluzione; sopra 6.3 tende a precipitare), **dimensiona la dose di acido** prescritta per i bicarbonati (con stima opzionale del tampone fosfato da `H₂PO₄⁻` dei sali, `pBufferMeq`) e determina la stabilità competitiva dei chelati di ferro. Se già esiste un risultato, cambiare il pH ricalcola al volo: le dosi dei sali restano invariate per scelta (i fabbisogni nutritivi non dipendono dal pH), mentre cambiano gli indici di saturazione, gli avvisi e i mL di acido.
+- **Volume Serbatoio A e B** (litri) — e **C** se attivato, con chip rapidi (`100 L`, `200 L`, `500 L`, `1000 L`).
+- **Fattore di diluizione 1:X** — Simmetrico per tutti i serbatoi oppure **asimmetrico per singolo serbatoio** (pompe Dosatron indipendenti per Serb. B/C tramite `#chk-dil-asim`).
+- **Acido per i bicarbonati & Modalità iniezione** — **Automatico**, **Mix automatico (`H₃PO₄ + HNO₃`)**, oppure 7 acidi singoli forzati (**HNO₃ 38% / 53% / 60%**, **H₃PO₄ 75% / 85%**, **H₂SO₄ 38% / 50%**); modalità in **Cisterna finale** (`#vol-cisterna`) o direttamente in **Serbatoio Concentrato A** (con controllo degradazione chelati `pH < 2.5`).
+- **Opzioni Agronomiche Avanzate (`#agro-adv-details`)** — Profili substrato (**Coco Coir**, **Lana di roccia / Perlite**, **Idroponica NFT / DWC**) e **Clima & VPD** (**Standard**, **Inverno +20% EC / ↑N / ↑B**, **Estate −15% EC / ↑Ca / NH₄ ≤ 5%**), più toggle **Calcinit agricolo** (`CaNAgr 15.5% N + 19% Ca` vs grado laboratorio).
+- **pH soluzione finale** — Il pH mantenuto in coltura (default **5.8**, `PH_DEFAULT`). Governa precipitazione fosfati, dose acido e stabilità competitiva dei chelati di ferro.
+- **Modulo Drenaggio & Ricircolo (`#drenaggio-wrap`)** — Calcolo live di **Drenaggio % (`runoff`)**, **ΔEC (Scolo − Ingresso)** e alert automatici su lisciviazione, accumulo salino o deriva pH.
 
 ### 6.2 Tabella "Sali da Preparare"
 
-La lista dei sali in gioco, editabile riga per riga (sale dal catalogo, dose in g/1000 L, prezzo €/kg). Si popola caricando una ricetta o manualmente ("+ Aggiungi sale"). Gli ingredienti **non disponibili in scorta** vengono evidenziati in rosso e compare la **barra "Ricalcola con gli ingredienti disponibili"**: il profilo elementare della ricetta viene ri-risolto con i soli sali in scorta (macro col solver, restando vicino alle dosi originali; micro con sali singoli, chelati di ferro prima del FeSO₄) e una card riporta sali aggiunti, dosi adattate, profilo prima → dopo ed elementi non coperti (>10% sotto la ricetta). Vedi §8.5.
+La lista dei sali in gioco, editabile riga per riga (sale dal catalogo, dose in g/1000 L, prezzo €/kg). Si popola caricando una ricetta o manualmente ("+ Aggiungi sale"). Gli ingredienti **non disponibili in scorta** vengono evidenziati in rosso e compare la **barra "Ricalcola con gli ingredienti disponibili"**: il profilo elementare della ricetta viene ri-risolto con i soli sali in scorta e una card riporta sali aggiunti, dosi adattate, profilo prima → dopo ed elementi non coperti. Vedi §8.5.
 
 ### 6.3 La pipeline di calcolo
 
 Premendo **⚗️ Calcola Dosaggi**, `calcola()` esegue in ordine:
 
 1. **Validazione input** (`validaInput`): volumi > 0, diluizione sensata, dosi numeriche; errori bloccanti mostrati in lista.
-2. **Modalità target?** Se attiva, `solverTarget` genera le righe (acqua e acido già sottratti dai target). Il solver viene rieseguito a **ogni** calcolo, così pH, acqua, acido e scorta si riflettono sempre nelle dosi.
-3. **Correzione acqua** (`correggiDosi`, solo se le dosi non sono già nette): ri-risolve le dosi macro sul profilo della ricetta (§4.3).
+2. **Modalità target?** Se attiva, `solverTarget` genera le righe (acqua, clima/substrato e acido già conteggiati). Il solver viene rieseguito a **ogni** calcolo.
+3. **Correzione acqua** (`correggiDosi`, solo se le dosi non sono già nette): ri-risolve macro e micro disciolti sul profilo della ricetta (§4.3).
 
-Lo stato della tabella sali è esplicito (`statoCalc`): `target` (fase a target attiva), `nette` (dosi già al netto dell'acqua: generate dal solver, da un bilanciamento applicato o modificate a mano dopo il solver — l'acqua **non** viene sottratta una seconda volta), `saltaBilanciamento` (l'utente ha ripristinato le dosi originali: niente auto-bilanciamento finché non cambia ricetta).
-4. **Auto-risoluzione** (`autoRisolvi`): assegna i serbatoi, sposta i sali incompatibili, prescrive l'acido per l'HCO₃⁻, propone il serbatoio C o una diluizione diversa se serve (Capitolo 8).
-5. **Verifica di sicurezza** (`verificaSicurezza`): gli 8+ controlli chimici del Capitolo 10.
-6. **Auto-bilanciamento** (`autoBilanciaSali`): se la verifica fallisce, prova a ridurre selettivamente le dosi dei sali coinvolti fino a togliere i conflitti critici (concentrato SI ≤ −0.05, finale SI ≤ 0); se converge, riverifica e mostra il **report delle deviazioni**. "Ripristina dosi originali" torna alle dosi inserite e disattiva l'auto-bilanciamento per quel calcolo.
-7. **Rendering del risultato**.
+Lo stato della tabella sali è esplicito (`statoCalc`): `target`, `nette`, `saltaBilanciamento`.
+4. **Auto-risoluzione** (`autoRisolvi`): assegna A/B/C, sposta incompatibili, gestisce split nitrati a freddo 10 °C, prescrive acido/cisterna, verifica chelati in Serb. A `< pH 2.5` e propone Serb. C o diluizione sicura (Capitolo 8).
+5. **Verifica di sicurezza** (`verificaSicurezza`): controlli per serbatoio e soluzione finale (Capitolo 10).
+6. **Auto-bilanciamento** (`autoBilanciaSali`): riduce selettivamente le dosi solo in caso di conflitti critici residui.
+7. **Rendering del risultato & Snapshot**: salva `_lastCalcSnapshot` + `fc_last_calc` per Pesata Guidata, QR `#r=` e scorciatoia *Riprendi ultima ricetta*.
 
 ### 6.4 Il risultato
 
-Il risultato è pensato per l'agricoltore: dopo il calcolo sono visibili solo **verdetto, interventi e suggerimenti, dosi per serbatoio (la ricetta), riepilogo con i costi, correzione pH/acido, gestione pH in coltura, note operative e procedura**, più i riquadri d'azione (pH suggerito, bilancia sali, serbatoio C, diluizione). Tutte le schede tecniche — **Soluzione finale (apporti totali), Fedeltà alla ricetta, Verifica Chimica Precisa, Verifica Anti-Precipitazione, report del bilanciamento automatico, Bilancio Ionico, Rapporti Agronomici, Contributo per Sostanza e Audit** — sono raggruppate nel pannello **"🔬 Info tecniche"** in fondo alla pagina, chiuso dopo ogni calcolo e aperto dall'apposito pulsante. La stampa non cambia: `stampaMiscela` apre il pannello solo per l'istante della lettura.
+Dopo il calcolo restano immediatamente visibili **verdetto, dosi per serbatoio (rispettando le diluizioni asimmetriche A/B/C), riepilogo con i costi, correzione pH/acido (con mL per cisterna o Serb. A), eventuale pulsante tampone `KHCO₃` per osmosi, gestione pH in coltura e procedura operativa con calcolo del *Volume Displacement* (`0.55 L/kg` di acqua spostata dai sali)**. Tutte le schede tecniche — inclusa la card **📊 Grafici Agronomici Interattivi (`#card-grafici-svg`, 3 grafici SVG)**, **Soluzione finale**, **Fedeltà**, **Verifica Chimica Precisa**, **Anti-Precipitazione**, **Bilancio Ionico**, **Rapporti Agronomici**, **Contributo per Sostanza** e **Audit** — sono raggruppate nel pannello **"🔬 Info tecniche"** (chiuso dopo ogni calcolo per non affollare l'interfaccia).
 
-La scheda risultato comprende:
-
-- **Dosi per serbatoio** — per A, B e C: grammi reali di ogni sale nel volume del serbatoio (`dose × vol × diluizione / 1000`), con EC parziale del serbatoio.
-- **Interventi automatici** — l'elenco di ciò che il motore ha fatto o prescritto (spostamenti, acido, suggerimenti diluizione), ciascuno con spiegazione chimica.
-- **Riepilogo** — EC finale attesa (dai coefficienti `EC_COEFF_GLOBAL` derivati da Kohlrausch/Onsager + EC acqua), EC nel concentrato, costo per singola soluzione madre (Serb. A/B/C), costo totale del batch (con indicazione del costo sali del singolo ciclo sul serbatoio più piccolo quando i volumi sono asimmetrici), costo dell'acido prescritto per i bicarbonati e costo per 1000 L finali (comprensivo di sali e acido, con dettaglio separato, indipendente dai volumi dei serbatoi).
-- **Fedeltà alla ricetta** — target → ottenuto per N, P, K, Ca, Mg, S (sali + acqua + acido), sia in modalità target sia quando la correzione acqua ha ribilanciato le dosi.
-- **Indici di saturazione** con **gauge grafici** (CaSO₄, CaHPO₄, CaCO₃, struvite) per concentrato e soluzione finale.
-- **Bilancio ionico** — cationi vs anioni in meq/L (dalla speciazione completa), profilo elementare finale in mg/L e **contributo per sostanza**: quale sale porta quanto di ogni elemento.
-- **Rapporti agronomici** — K/Ca, NH₄/N totale, ecc.
-- **Verifica di sicurezza** — l'audit trail completo: ogni check con esito OK / AVVISO / GESTITO / CONFLITTO e dettaglio.
-- **Pulsanti azione** — 🖨️ stampa della scheda operativa, ⚖️ bilanciamento, ripristino dosi.
+La barra azioni offre: 🖨️ **Stampa Scheda White-Label / QR**, ⚖️ **Modalità Pesata Guidata** (con timer e registrazione lotto CSV), 🔗 **Condividi Ricetta (`#r=`)** e 🔬 **Info tecniche**.
 
 ---
 
 ## Capitolo 7 — Il motore chimico
 
-È la parte che distingue FertiQuota da un foglio di calcolo. Tutto il motore è nelle righe 2186–2889 e usa la termodinamica delle soluzioni con benchmark verso PHREEQC/Visual MINTEQ, non soglie empiriche.
+È la parte che distingue FertiQuota da un foglio di calcolo. Tutto il motore è nelle righe 2902–3608 e usa la termodinamica delle soluzioni con benchmark verso PHREEQC/Visual MINTEQ, non soglie empiriche.
 
 ### 7.1 Costanti e dipendenza dalla temperatura
 
@@ -371,14 +363,13 @@ Implementazione: `gaussSolve` (eliminazione gaussiana con pivoting) → `lsq` (e
 
 ### 9.2 Pesi per elemento
 
-Ogni riga è pesata con `priorità / √max(target, 10)`: lo schema *variance-stabilizing* evita che i grandi numeri (N ~200 mg/L) schiaccino i piccoli (P ~40). Le priorità: **Ca 1.25** (marciume apicale), N/P/K/Mg 1.0, **S 0.6**. Lo zolfo è l'anione di bilanciamento: se la fase non ha un target S (campo opzionale nell'editor, 0 = libero) pesa appena 0.12 e tende a zero solo come criterio di spareggio. Prima S senza target era un obiettivo rigido "zero" e coi target di default Ca e Mg finivano a −13% e −21%.
+Ogni riga è pesata con `priorità × 3.16 / max(target, 12)^0.75` (`pow075`): lo schema *variance-stabilizing* bilanciato evita che i grandi numeri (N ~200 mg/L) schiaccino i piccoli (P ~40) mantenendo al contempo la priorità sull'N nelle fasi a basso N pre-raccolta. Le priorità: **Ca 1.25** (marciume apicale), N 1.12, P 1.10, Mg 1.05, K 1.0, **S 0.55**. Lo zolfo è l'anione di bilanciamento: se la fase non ha un target S (campo opzionale nell'editor, 0 = libero) pesa appena 0.08 e tende a zero solo come criterio di spareggio.
 
 ### 9.3 Scelte deliberate
 
-- **Solo sali in scorta**: macro, Mix Chelati, chelati e micro singoli vengono scelti tra gli ingredienti disponibili.
-- **CaCl₂ è escluso** dal pool del solver: matematicamente sarebbe una fonte di Ca "gratis" (senza N), ma scaricherebbe 150–200 mg/L di cloruro fitotossico. Resta un supplemento manuale.
-- **Acido coerente**: l'N (HNO₃) o il P (H₃PO₄) dell'acido prescritto al pH della soluzione finale vengono sottratti dai target.
-- **Micro** (`risolviMicro` + `valutaStabilitaChelatoFe`): il **Mix Chelati** è dimensionato in modo che **nessun** micro (incluso Fe, cappato a `1.25×` del target) superi il proprio target né la soglia di tossicità (Mn 2, Zn 0.5, B 0.5, Cu 0.15 mg/L). I deficit residui (>10%) vengono colmati con i sali singoli più convenienti per mg di elemento: per il Fe `saleSingoloMicro` calcola la **stabilità competitiva `Ca²⁺ ↔ Fe³⁺`** (`pH_max(EDTA) = 6.50 − 0.35·log₁₀(max(1, Ca/100))`, `pH_max(DTPA) = 7.50 − 0.25·log₁₀(max(1, Ca/100))`, `EDDHA = 9.0`) e seleziona il chelato stabile al `phFinale` e al `Ca²⁺` della ricetta prima del `FeSO₄`.
+- **Solo sali in scorta & Preferenza Calcinit**: macro, Mix Chelati, `MixNoFe`, chelati e micro singoli vengono scelti tra gli ingredienti disponibili; `filtroPoolMacro` gestisce il selettore Calcinit agricolo (`CaNAgr` vs `CaN`) e lascia `CaCl₂` escluso dal solver salvo uso esplicito nella ricetta originale.
+- **Acido coerente**: l'N (`HNO₃ 38/53/60%`), il P (`H₃PO₄ 75/85%`) o l'S (`H₂SO₄ 38/50%`) dell'acido prescritto al pH della soluzione finale vengono sottratti dai target.
+- **Micro (`risolviMicro` + `valutaStabilitaChelatoFe`)**: il **Mix Chelati** è dimensionato in modo che **nessun** micro (incluso Fe, cappato a `1.25×` del target) superi il proprio target né la soglia di tossicità (Mn 2, Zn 0.5, B 0.5, Cu 0.15 mg/L). Quando `MixCh` perde stabilità competitiva `Ca²⁺ ↔ Fe³⁺` ad alto pH (`phFinale > pH_max`), il solver preferisce `MixNoFe` (se `Cu > 0` e disponibile in scorta) abbinato al chelato di ferro stabile (`FeDTPA` / `FeEDDHA`). I deficit residui vengono colmati con i sali singoli più convenienti per mg di elemento (`CuSO₄`/`CuEDTA`, `MnSO₄`/`MnEDTA`, `ZnSO₄`/`ZnEDTA`, `H₃BO₃`, `Na₂MoO₄`).
 
 ---
 
@@ -396,8 +387,8 @@ Ogni riga è pesata con `priorità / √max(target, 10)`: lo schema *variance-st
 | 4 | EC del concentrato | Informativo (sali × diluizione + EC dell'acqua): "la sicurezza la fanno gli SI, non soglie EC arbitrarie" |
 | 5 | Rapporto NH₄⁺/N totale | Sull'N totale (sali + acqua + acido); oltre il 10% è un AVVISO esplicito |
 | 6 | Tossicità micronutrienti | Soglie da letteratura: Mn > 2, Zn > 0.5, B > 0.5, Cu > 0.15 mg/L; oltre 3× la soglia è **critico** (un errore di dosaggio, non una sfumatura) |
-| 6b | Stabilità competitiva chelati Fe | `valutaStabilitaChelatoFe`: segnala `AVVISO` se `FeEDTA`/`MixCh` o `FeDTPA` supera il proprio `pH_max` ridotto dall'antagonismo col `Ca²⁺` totale |
-| 7 | Salinità Na/Cl | Acqua + sali (il Cl del CaCl₂ è incluso); limiti coco Na ~50, Cl ~100 mg/L |
+| 6b | Stabilità competitiva chelati Fe & acidificazione Serb. A | `valutaStabilitaChelatoFe`: segnala `AVVISO` se `FeEDTA`/`MixCh` o `FeDTPA` supera il proprio `pH_max` ridotto dall'antagonismo col `Ca²⁺` totale, o se l'iniezione diretta di acido in Serb. A porta il concentrato sotto `pH 2.5` (`stimaPhSerbatoio`) |
+| 7 | Salinità Na/Cl & Boro acqua | Acqua + sali (il Cl del CaCl₂ è incluso); soglie adattabili per substrato/clima (`coco` 50/100, `rockwool` 70/140, `hydro` 90/160 mg/L) + alert dedicato se il Boro in acqua supera 0.5 mg/L |
 
 Esiti possibili per check: **OK**, **AVVISO** (gravità A), **CONFLITTO** (gravità C, bloccante per il giudizio "sicuro"), **GESTITO** (problema presente ma già risolto da una prescrizione, es. acido per i bicarbonati), **INFO**.
 
@@ -409,46 +400,48 @@ Il verdetto complessivo `sicuro` è vero solo senza conflitti critici; in caso c
 
 ### 11.1 Il catalogo di fabbrica
 
-**23 prodotti** (`SALI_DEFAULT`) in tre categorie:
+**36 prodotti** (`SALI_DEFAULT`) in tre categorie, con badge normativi testuali (`Reg. 2019/1148` e classificazioni `CLP`, zero `<svg>` in `#catalogo-list`):
 
-- **Macro**: Ca(NO₃)₂·4H₂O, KNO₃, Mg(NO₃)₂·6H₂O, MgSO₄·7H₂O, KH₂PO₄, MAP, K₂SO₄, NH₄NO₃, CaCl₂·2H₂O;
-- **Micro**: Fe-EDTA 13%, Fe-DTPA 11%, Fe-EDDHA 6%, Mix Chelati (Fe+Mn+Zn+Cu+B+Mo), FeSO₄·7H₂O, MnSO₄·H₂O, ZnSO₄·7H₂O, H₃BO₃, Na₂MoO₄·2H₂O;
-- **pH/Additivi**: HNO₃ 38%, H₃PO₄ 75%, H₂SO₄ 38%, KOH 50%, K₂SiO₃ ~49% (liquidi, con densità per il dosaggio in mL).
+- **Macro**: Ca(NO₃)₂·4H₂O, Nitrato di Calcio Agricolo (`CaNAgr`, tipo YaraTera Calcinit 15.5% N + 19% Ca), Nitrato di Calcio Liquido (`CaNLiq`), KNO₃, Mg(NO₃)₂·6H₂O, MgSO₄·7H₂O, KH₂PO₄, MAP, K₂SO₄, NH₄NO₃, Solfato Ammonico `(NH₄)₂SO₄`, CaCl₂·2H₂O;
+- **Micro**: Fe-EDTA 13%, Fe-DTPA 11%, Fe-EDDHA 6%, Mix Chelati (Fe+Mn+Zn+Cu+B+Mo), Mix Micro senza Ferro (`MixNoFe` — ideale a pH > 6.5 insieme a `FeDTPA`/`FeEDDHA`), FeSO₄·7H₂O, MnSO₄·H₂O, Chelato `Mn-EDTA 13%`, ZnSO₄·7H₂O, Chelato `Zn-EDTA 15%`, Solfato di Rame `CuSO₄·5H₂O`, Chelato `Cu-EDTA 15%`, H₃BO₃, Na₂MoO₄·2H₂O;
+- **pH/Additivi**: HNO₃ `38%`/`53%`/`60%`, H₃PO₄ `75%`/`85%`, H₂SO₄ `38%`/`50%`, KOH 50%, Bicarbonato di Potassio `KHCO₃` (tampone RO), K₂SiO₃ ~49% (liquidi con densità per il dosaggio in mL).
 
-Ogni prodotto ha: `id`, nome con formula, categoria, **composizione elementare in %** (`el`), coefficiente EC (`ecC`), dose tipica g/1000 L, prezzo €/kg e una **nota tecnica** (es. per i chelati di ferro: la scelta EDTA/DTPA/EDDHA in funzione del pH di stabilità).
+Ogni prodotto ha: `id`, nome con formula, categoria, **composizione elementare in %** (`el`), coefficiente EC (`ecC`), dose tipica g/1000 L, prezzo €/kg e una **nota tecnica**.
 
 ### 11.2 Funzioni
 
 - **Scorta magazzino**: ogni ingrediente ha un interruttore "disponibile/non disponibile" (`scorta`, un `Set` persistito). È il dato usato dal ricalcolo con disponibili.
-- **CRUD completo**: nuovi ingredienti custom col modale — nome, categoria, **composizione completa in %** (N, P, K, Ca, Mg, S, **Cl, Si, Na**, Fe, Mn, Zn, B, Cu, Mo — 15 elementi), **% di N ammoniacale** (per il limite NH₄ ≤ 10% e il rischio struvite), flag **prodotto liquido con densità** (dosaggio mostrato in mL), prezzo, dose tipica e note; modifica (inclusi sali default personalizzati con flag `_elCustom`, gestito da `ecCoeffSale` e preservato da `mergeCatalogoDefaults`) ed eliminazione (con conferma). Il coefficiente EC del sale custom (e di quelli default modificati nella composizione) viene **stimato automaticamente** (`stimaEcC`, conduttività equivalenti di Kohlrausch + fattore di Onsager, incluso Na).
+- **CRUD completo & Convertitore Ossidi**: nuovi ingredienti custom col modale — nome, categoria, **composizione completa in %** (15 elementi) con selettore **Ossidi → Elementare** (`P₂O₅ × 0.4364`, `K₂O × 0.8301`, `CaO × 0.7147`, `MgO × 0.6030`, `SO₃ × 0.4005` e anteprima live), **% di N ammoniacale**, flag **prodotto liquido con densità**, prezzo, dose tipica e note; modifica ed eliminazione (con conferma). Il coefficiente EC viene stimato automaticamente (`stimaEcC`).
 - **Prezzi** → alimentano il calcolo dei costi per batch e per 1000 L (anche per il solo costo acido quando i prezzi dei sali sono a 0).
 - **Stampa catalogo** e **scheda miscela** (`stampaMiscelaDaRisultato` con escaping XSS `esc()` su tutti i testi estratti dal DOM).
 - Nota UI: il serbatoio **non si imposta a mano** — lo decide il calcolatore dalle regole di compatibilità.
 
 ### 11.3 Versioning del catalogo
 
-`CATALOG_VERSION` (oggi 5: aggiunta di `H2SO4` 38% e `Na: 19` su `NaMoO4`, oltre a `H3PO4` P = 23.7%, `nh4Frac` esplicito e supporto `_elCustom`) gestisce gli aggiornamenti: quando la chimica dei default cambia in una nuova versione del file, al primo avvio il catalogo salvato viene **ri-basato sui default correnti** conservando prezzi, note, dosi personalizzate, sali custom con ID sicuro (`isSafeId`) ed eventuali composizioni default intenzionalmente personalizzate dall'utente (`_elCustom`). La stessa politica vale per l'import (`cleanNum` sui campi numerici).
+`CATALOG_VERSION` (`6`: estensione a 36 sali con `CaNAgr`, `CaNLiq`, `(NH₄)₂SO₄`, `MixNoFe`, chelati Mn/Zn/Cu, `CuSO₄`, `HNO₃ 53%/60%`, `H₃PO₄ 85%`, `H₂SO₄ 50%` e `KHCO₃`, più flag `reg1148`/`clp`) gestisce gli aggiornamenti: quando la chimica dei default cambia in una nuova versione del file, al primo avvio il catalogo salvato viene **ri-basato sui default correnti** conservando prezzi, note, dosi personalizzate, sali custom con ID sicuro (`isSafeId`) ed eventuali composizioni default intenzionalmente personalizzate dall'utente (`_elCustom`). La stessa politica vale per l'import (`cleanNum` sui campi numerici).
 
 ---
 
 ## Capitolo 12 — Scheda Dati
 
-- **⬇ Esporta**: scarica un JSON (`_meta.version: "1.0"`) con catalogo, scorta, ricette personalizzate, analisi acqua corrente e profili acqua salvati — backup o condivisione della configurazione tra dispositivi/utenti.
-- **⬆ Importa**: carica un JSON esportato. Le ricette e gli ingredienti custom vengono **uniti** agli esistenti; i valori numerici sui sali default vengono sanificati con `cleanNum` e le eventuali personalizzazioni `_elCustom` validate con `normalizeImportedEl`. Ogni campo importato è normalizzato e sanificato (`normalizeImportedEl`, `normalizeImportedFase`, `stripTags`, `isSafeId`).
-- **↺ Reset**: ripristino completo ai valori di fabbrica (catalogo default, scorta piena, zero ricette custom, **cancellazione profili acqua salvati**, ripristino acqua `media`, azzeramento `fc_acido`→`auto` e Serbatoio C→off) con doppia conferma.
+- **⬇ Esporta**: scarica un JSON (`schemaVersion: 2`, `_meta.version: "2.0"`) con catalogo, scorta, ricette personalizzate, analisi acqua corrente, profili acqua salvati, preferenze acido/Calcinit, registro lotti e intestazione studio White-Label — backup o condivisione della configurazione tra dispositivi/utenti (senza mai esportare `fc_gdpr_consent`).
+- **⬆ Importa**: carica un JSON esportato (v1 o v2). Le ricette e gli ingredienti custom vengono **uniti** agli esistenti; i valori numerici sui sali default vengono sanificati con `cleanNum` e le eventuali personalizzazioni `_elCustom` validate con `normalizeImportedEl`. Ogni campo importato (inclusi lotti e intestazione studio) è normalizzato e sanificato (`normalizeImportedEl`, `normalizeImportedFase`, `stripTags`, `isSafeId`).
+- **📒 Registro Lotti & Fertirrigazioni (`#card-lotti`)**: tabella storico batch salvabili dalla Modalità Pesata Guidata (`fc_lotti`, max 100 voci), esportabile in **CSV** (`esportaLottiCSV`) per quaderno di campagna o azzerabile.
+- **🏢 Intestazione Studio Agronomico (`#card-studio`)**: campi opzionali (studio, agronomo/consulente, recapito, nota fissa) persistiti in `fc_studio` per intestare le stampe A4/PDF White-Label.
+- **↺ Reset**: ripristino completo ai valori di fabbrica (catalogo 36 default, scorta piena, zero ricette custom, **cancellazione profili acqua salvati, registro lotti, intestazione studio e ultima ricetta rapida**, ripristino acqua `media`, azzeramento `fc_acido`→`auto`, `fc_acido_modo`→`cisterna`, `fc_use_calcinit`→`false`, substrato→`coco`, clima→`standard`, diluizione simmetrica e Serbatoio C→off) con doppia conferma.
 - **📊 Stato attuale**: contatori live (ingredienti, disponibili in scorta, ricette custom, ricette predefinite).
-- Link donazione PayPal (l'app è gratuita; link affiliati Amazon e statistiche GA4 opzionali con consenso GDPR).
+- Link donazione PayPal (l'app è gratuita; link affiliati Amazon `#pubblicità`/`#ad` e statistiche GA4 opzionali con consenso GDPR).
 
 ---
 
 ## Capitolo 13 — Stampa e output operativi
 
-Due output cartacei autonomi privi di banner o link commerciali:
+Due output cartacei autonomi privi di banner o link commerciali (`amazon.`/`tag=` mai inclusi):
 
-1. **Scheda miscela** (`stampaMiscela` / `stampaMiscelaDaRisultato`): generata in una nuova finestra (`window.open`, con fallback via iframe `lanciaStampaIframe` se il browser blocca i popup), riporta intestazione con data/ora, parametri impianto, dosi per serbatoio in grammi reali, riepilogo EC/costi, indici di saturazione, prescrizioni e procedura con caselle di spunta.
+1. **Scheda miscela** (`stampaMiscela` / `stampaMiscelaDaRisultato`): generata in una nuova finestra (`window.open`, con fallback via iframe `lanciaStampaIframe` se il browser blocca i popup), riporta eventuale **banner White-Label dello Studio Agronomico** (`getStudioData()`), **QR Code SVG offline** (`renderQrSvg`) con URL di ripristino rapido `#r=...`, parametri impianto, dosi per serbatoio in grammi reali (rispettando eventuali diluizioni asimmetriche A/B/C), riepilogo EC/costi, indici di saturazione, box **Sicurezza Concentrati & Conformità Normativa** (DPI, divieto miscela concentrati e avviso **Reg. UE 2019/1148** se la formulazione impiega precursori regolamentati) e procedura con caselle di spunta.
 2. **Catalogo** (`stampaCatalogo`): stampata direttamente tramite iframe dedicato (`lanciaStampaIframe`, senza popup) con l'elenco ingredienti, composizioni, prezzi e note.
 
-Il CSS contiene inoltre regole `@media print` per la stampa diretta della pagina (nasconde header, tab e pulsanti).
+Il CSS contiene inoltre regole `@media print` per la stampa diretta della pagina (nasconde header, tab, barra guidata `#guided-flow-bar` e pulsanti) ed affianca alla scheda l'apertura interattiva di `#modal-pesata` (**Modalità Pesata Guidata** con timer e spunta live).
 
 ---
 
@@ -461,13 +454,18 @@ Tutto in `localStorage` del browser — nessun dato lascia il dispositivo:
 | Chiave | Contenuto |
 |---|---|
 | `fc_lang` | Lingua interfaccia (`it`/`en`) |
-| `fc_acqua` | Analisi acqua corrente |
+| `fc_acqua` | Analisi acqua corrente (16 parametri inclusi B, Mn, Zn, Cu) |
 | `fc_acqua_profili` | Profili acqua salvati dall'utente (nome + analisi) |
-| `fc_catalogo` | Catalogo ingredienti (default modificati + custom) |
-| `fc_catalogo_v` | Versione del catalogo per la migrazione |
+| `fc_catalogo` | Catalogo ingredienti (default modificati + custom, inclusa conversione ossidi) |
+| `fc_catalogo_v` | Versione del catalogo per la migrazione (`CATALOG_VERSION = 6`) |
 | `fc_ricette` | Ricette personalizzate |
 | `fc_scorta` | ID degli ingredienti disponibili in magazzino |
-| `fc_acido` | Acido scelto per i bicarbonati (`auto` / `mix` / `HNO3` / `H3PO4` / `H2SO4`) |
+| `fc_acido` | Acido scelto per i bicarbonati (`auto` / `mix` / `HNO3` / `HNO3_53` / `HNO3_60` / `H3PO4` / `H3PO4_85` / `H2SO4` / `H2SO4_50`) |
+| `fc_acido_modo` | Modalità dosaggio acido (`cisterna` / `serbA`) |
+| `fc_use_calcinit` | Preferenza nitrato di calcio agricolo (`CaNAgr` Calcinit vs `CaN`) |
+| `fc_last_calc` | Snapshot e link `#r=` dell'ultimo calcolo per «Riprendi ultima ricetta» |
+| `fc_lotti` | Registro lotti preparati dalla Modalità Pesata Guidata |
+| `fc_studio` | Intestazione Studio Agronomico White-Label per le stampe A4/PDF |
 | `fc_gdpr_consent` | Consenso granulare GDPR (necessari/analytics/ads, ID ricevuta, scadenza 180 gg) |
 
 Attenzione: `localStorage` è **per browser e per origine** — aprendo il file da un percorso diverso o in un altro browser i dati non seguono. Per trasferirli si usa l'export JSON.
@@ -475,10 +473,10 @@ Attenzione: `localStorage` è **per browser e per origine** — aprendo il file 
 ### 14.2 Robustezza e sicurezza
 
 - **`safeParse`**: ogni lettura da localStorage è protetta — un dato corrotto degrada ai default invece di bloccare lo script a livello top-level (che lascerebbe l'app vuota).
-- **Sanificazione**: `stripTags` rimuove `<`, `>`, `"` da tutti i testi salvati/importati; `esc` fa l'escape in rendering; `sanitizeName` e `isSafeId` validano nomi e ID importati. Obiettivo: nessuna injection HTML da un JSON malevolo o da vecchi dati.
+- **Sanificazione**: `stripTags` rimuove `<`, `>`, `"` da tutti i testi salvati/importati; `esc` fa l'escape in rendering; `sanitizeName` e `isSafeId` validano nomi e ID importati (escludendo chiavi prototipo JavaScript). Obiettivo: nessuna injection HTML da un JSON malevolo o da vecchi dati.
 - **Immutabilità degli input**: la pipeline di calcolo lavora su copie (`wRighe`); i dati di fabbrica (`SALI_DEFAULT`, `PIANTE_BUILTIN`) non vengono mai mutati.
-- **Test a ogni modifica**: la suite (`tests/run-tests.js`, S1–S42) verifica motore chimico, UI, accessibilità, sicurezza/CSP, GDPR, SEO, link affiliazione e conformità legale con l'hook pre-commit (`git config core.hooksPath tests/hooks`) e su GitHub Actions a ogni push/PR.
-- **Privacy by default & Conformità Legale**: font self-hosted in locale (`fonts/OFL.txt`), blocco preventivo totale di GA4/AdSense tramite Google Consent Mode v2 (0 richieste esterne prima del consenso), finestra `<dialog id="dlg-terms">` per Reg. (UE) 2019/1148, CLP/REACH, L. 242/2016 e informativa Amazon Associates.
+- **Test a ogni modifica**: la suite (`tests/run-tests.js`, S1–S43) verifica motore chimico, UX guidata, UI, accessibilità, sicurezza/CSP, GDPR (**Art. 45 DPF GitHub Pages**), SEO, link affiliazione (`#ad`) e conformità legale con l'hook pre-commit (`git config core.hooksPath tests/hooks`) e su GitHub Actions a ogni push/PR.
+- **Privacy by default & Conformità Legale**: font self-hosted in locale (`fonts/OFL.txt`), blocco preventivo totale di GA4/AdSense tramite Google Consent Mode v2 (0 richieste esterne prima del consenso), finestra `<dialog id="dlg-terms">` per Reg. (UE) 2019/1148, CLP/REACH, L. 242/2016 e informativa Amazon Associates (`#ad`/`#pubblicità`).
 
 ---
 
