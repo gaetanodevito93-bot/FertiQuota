@@ -104,7 +104,7 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
     sali: catalogo.length, defaults: SALI_DEFAULT.length, piante: PIANTE_BUILTIN.length,
     tabs: document.querySelectorAll('.tab').length,
   }));
-  check(`catalogo inizializzato (${init.sali} sali = ${init.defaults} default)`, init.sali === init.defaults && init.defaults === 23);
+  check(`catalogo inizializzato (${init.sali} sali = ${init.defaults} default)`, init.sali === init.defaults && init.defaults === 36);
   check(`ricette builtin presenti (${init.piante})`, init.piante === 11);
   check('7 tab renderizzate (Guide, Acqua, Ricette, Calcola, Catalogo, Attrezzatura, Dati)', init.tabs === 7);
 
@@ -859,7 +859,7 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
       const prima = profiloDaRighe(base, null), dopo = profiloDaRighe(r.righe, null);
       return { ids: r.righe.map(x => x.id), prima, dopo, non: r.nonCoperti.map(c => c.el), usaMancanti: r.righe.some(x => manca.includes(x.id)) };
     };
-    const mg = prova(['MgSO4']), kp = prova(['KH2PO4']), mix = prova(['MixCh']), ca = prova(['CaN']);
+    const mg = prova(['MgSO4']), kp = prova(['KH2PO4']), mix = prova(['MixCh','MixNoFe','CuSO4','CuEDTA']), ca = prova(['CaN','CaNAgr','CaNLiq']);
     // UI end-to-end: barra "ricalcola" e card di report
     calcRighe = base.map(r => ({ ...r }));
     scorta.delete('MgSO4'); renderCalcTabella();
@@ -3527,7 +3527,7 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
       const aqHard = { ec: 0.7, ph: 7.8, temp: 20, ca: 180, mg: 45, k: 8, na: 60, so4: 90, cl: 80, hco3: 320, no3: 15, fe: 0.2, acido: 'H2SO4' };
       const h2so4Cost = calcolaCostoAcidoPerMille(aqHard, 5.8);
 
-      scorta.delete('MixCh');
+      ['MixCh','MixNoFe','CuSO4','CuEDTA'].forEach(id => scorta.delete(id));
       saveScorta();
       resetStatoCalc({ targets: { N: 150, P: 40, K: 200, Ca: 150, Mg: 40, Cu: 0.05 }, pianta: 'Test S42', fase: 'Target' });
       calcola({ noScroll: true });
@@ -3535,7 +3535,7 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
       const hasMicroScopBanner = !!document.querySelector('#calc-out [data-micro-scop="1"]');
       const secScop = verificaSicurezza(calcRighe, 100, getAcqua(), 5.8);
       const auditMicroScop = secScop.audit.some(a => /Copertura micronutrienti|Micronutrient coverage/i.test(a.check) && a.esito === 'AVVISO');
-      scorta.add('MixCh');
+      ['MixCh','MixNoFe','CuSO4','CuEDTA'].forEach(id => scorta.add(id));
       saveScorta();
       out.chem = {
         h2so4Ok: !!(h2so4 && h2so4.cat === 'ph' && h2so4.isLiquid && h2so4.el?.S === 12.4 && ecCoeffSale('H2SO4') === 1.85 && h2so4Cost > 0),
@@ -3590,7 +3590,7 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
         noUntypedBtns,
         termsVatIt: /Partita IVA/i.test(termsIt) && /alcuna vendita diretta/i.test(termsIt),
         termsVatEn: /VAT number/i.test(termsEn) && /no direct sale/i.test(termsEn),
-        lastUpdatedOk: PRIVACY_CONFIG.lastUpdated === '26/11/2026',
+        lastUpdatedOk: PRIVACY_CONFIG.lastUpdated === '11/12/2026',
       };
       return out;
     });
@@ -3604,8 +3604,235 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
     Object.values(s42.sec).every(Boolean), JSON.stringify(s42.sec));
   check('S42.4: tastiera su .pianta-btn/.fase-btn/#ch-sali-calc/.ii, inert su banner/PWA e autofocus su Annulla modale',
     Object.values(s42.a11y).every(Boolean), JSON.stringify(s42.a11y));
-  check('S42.5: parità GDPR reject/accept, zero <button> senza type, Termini no-P.IVA/no-vendite e lastUpdated 26/11/2026',
+  check('S42.5: parità GDPR reject/accept, zero <button> senza type, Termini no-P.IVA/no-vendite e lastUpdated 11/12/2026',
     Object.values(s42.legal).every(Boolean), JSON.stringify(s42.legal));
+
+  // ────────────────────────────────────────────────
+  console.log('\n═══ S43. UX Guidata, 36 Sali, Ossidi, Chimica Avanzata, Grafici/QR/Pesata & GDPR DPF ═══');
+  await resetMotore();
+  const s43 = await page.evaluate(() => {
+    const out = {};
+
+    // 1. Flusso guidato: Guida → Ricette → Calcola → Pesata → Lotti → Repeat
+    showTab('guide');
+    selectWaterFromGuide('media');
+    const tabAfterGuideWater = document.querySelector('.panel.active')?.id;
+    const flowBarVisRic = !document.getElementById('guided-flow-bar')?.hidden;
+    const pillTxt = document.getElementById('acqua-live-pill')?.textContent || '';
+    document.querySelector('.pianta-btn[data-id="pomodoro"]').click();
+    caricaRicettaCorrente();
+    const tabAfterRicetta = document.querySelector('.panel.active')?.id;
+    const hasSnap = !!(window._lastCalcSnapshot && Array.isArray(window._lastCalcSnapshot.serbatoi) && window._lastCalcSnapshot.serbatoi.length >= 2);
+    const hasRepeatStorage = !!safeParse('fc_last_calc', null)?.hash;
+    openPesataModal();
+    const pesataOpen = document.getElementById('modal-pesata')?.classList.contains('open');
+    const pesataRows = document.querySelectorAll('#pesata-body .pesata-row').length;
+    if (pesataRows > 0) togglePesataRow(0, true);
+    const progTxt = document.getElementById('pesata-prog-txt')?.textContent || '';
+    salvaLottoDaPesata();
+    const lottiArr = loadLotti();
+    const csvTxt = esportaLottiCSV();
+    showTab('guide');
+    const repeatBtnVis = !document.getElementById('guide-repeat-last')?.hidden && !!document.querySelector('#guide-repeat-last .gw-repeat-btn');
+    repeatLastCalc();
+    const tabAfterRepeat = document.querySelector('.panel.active')?.id;
+    svuotaLotti();
+    out.ux = {
+      routedToRicette: tabAfterGuideWater === 'tab-ricette',
+      flowBarVisRic,
+      pillUpdated: /60/.test(pillTxt) && /160/.test(pillTxt),
+      routedToCalcola: tabAfterRicetta === 'tab-calcola',
+      hasSnap,
+      hasRepeatStorage,
+      pesataOpen,
+      pesataRowsOk: pesataRows >= 4 && /^1\s*\//.test(progTxt),
+      lottiSaved: lottiArr.length >= 1 && /Pomodoro|Tomato/i.test(lottiArr[0].nome || ''),
+      csvOk: /^"DateISO","Recipe","Tanks","EC_mScm","pH","Cost_EUR"/.test(csvTxt),
+      repeatBtnVis,
+      repeatRestoresCalcola: tabAfterRepeat === 'tab-calcola',
+    };
+
+    // 2. Catalogo 36 sali, Calcinit, MixNoFe+FeEDDHA, CuSO4, 9 acidi, KHCO3, Reg/CLP badges (zero <svg>)
+    const defCount = SALI_DEFAULT.length;
+    const acidOpts = document.querySelectorAll('#acido-tipo option').length;
+    toggleCalcinitPreference(true);
+    const solCalcinit = solverTarget({ N: 150, P: 40, K: 200, Ca: 150, Mg: 40 }, 100, 100, 100, null, 6.0);
+    toggleCalcinitPreference(false);
+    const solStdCa = solverTarget({ N: 150, P: 40, K: 200, Ca: 150, Mg: 40 }, 100, 100, 100, null, 6.0);
+    const hiPhMic = risolviMicro({ Fe: 2, Mn: 0.5, Zn: 0.1, B: 0.3, Cu: 0.05, Mo: 0.05 }, { phFinale: 7.6, caMgL: 120 });
+    ['MixCh', 'MixNoFe'].forEach(id => scorta.delete(id));
+    const singleCuMic = risolviMicro({ Fe: 1, Cu: 0.05 }, { phFinale: 6.0, caMgL: 100 });
+    ['MixCh', 'MixNoFe'].forEach(id => scorta.add(id));
+    const aqHardAcid = { ec: 0.5, ph: 7.8, temp: 20, ca: 80, mg: 15, k: 0, na: 10, so4: 20, cl: 15, hco3: 180, no3: 0, fe: 0 };
+    const ac53 = acidoPrescritto({ ...aqHardAcid, acido: 'HNO3_53' }, 5.8);
+    const ac60 = acidoPrescritto({ ...aqHardAcid, acido: 'HNO3_60' }, 5.8);
+    const ac85 = acidoPrescritto({ ...aqHardAcid, acido: 'H3PO4_85' }, 5.8);
+    const ac50 = acidoPrescritto({ ...aqHardAcid, acido: 'H2SO4_50' }, 5.8);
+    presetAcqua('osmosi');
+    document.querySelector('.pianta-btn[data-id="pomodoro"]').click();
+    caricaRicettaCorrente();
+    const khPromptVis = !!document.getElementById('khco3-prompt');
+    aggiungiTamponeKHCO3(50);
+    const hasKhco3Row = calcRighe.some(r => r.id === 'KHCO3' && r.dose >= 50);
+    showTab('catalogo');
+    const regBadges = document.querySelectorAll('#catalogo-list .reg-badge').length;
+    const clpBadges = document.querySelectorAll('#catalogo-list .clp-badge').length;
+    const catSvgCount = document.querySelectorAll('#catalogo-list svg').length;
+    out.cat36 = {
+      defCountOk: defCount === 36,
+      acidOptsOk: acidOpts === 9,
+      calcinitSwitched: solCalcinit.some(r => r.id === 'CaNAgr') && !solCalcinit.some(r => r.id === 'CaN') && solStdCa.some(r => r.id === 'CaN'),
+      mixNoFeHighPh: hiPhMic.righe.some(r => r.id === 'MixNoFe') && hiPhMic.righe.some(r => r.id === 'FeEDDHA'),
+      singleCuOk: singleCuMic.righe.some(r => r.id === 'CuSO4' || r.id === 'CuEDTA'),
+      acidsOk: !!(ac53?.volSelected > 0 && ac60?.volSelected > 0 && ac60.volSelected < ac53.volSelected && ac85?.volSelected > 0 && ac50?.volSelected > 0),
+      khco3RoOk: khPromptVis && hasKhco3Row,
+      badgesOk: regBadges >= 3 && clpBadges >= 3 && catSvgCount === 0,
+    };
+
+    // 3. Ossidi converter, Displacement 0.55 L/kg, Acido in Serb. A pH < 2.5, Diluizione asimmetrica, Substrato/Clima & Boro
+    openNuovoIngrediente();
+    document.getElementById('ing-nome').value = 'NPK Ossido Test';
+    document.getElementById('ing-oxide-mode').checked = true;
+    toggleIngOxideMode(true);
+    document.getElementById('ing-P').value = 52;
+    document.getElementById('ing-K').value = 34;
+    updateIngOxidePreview();
+    const oxPrevTxt = document.getElementById('ing-oxide-preview')?.innerText || '';
+    salvaIngrediente();
+    const oxSalt = catalogo.find(s => s.nome === 'NPK Ossido Test');
+    const oxConvertedOk = !!(oxSalt && Math.abs(oxSalt.el.P - 22.69) < 0.05 && Math.abs(oxSalt.el.K - 28.22) < 0.05);
+    if (oxSalt) { catalogo = catalogo.filter(s => s.id !== oxSalt.id); scorta.delete(oxSalt.id); saveCatalogo(); saveScorta(); }
+
+    presetAcqua('media');
+    showTab('calcola');
+    document.querySelector('.pianta-btn[data-id="pomodoro"]').click();
+    caricaRicettaCorrente();
+    const procTxt = document.getElementById('calc-out')?.innerText || '';
+    const volDispPresent = /0\.55\s*L\/kg/.test(procTxt);
+    // Asymmetric dilution 1:100 vs 1:200 B
+    const parseTotGrams = txt => { const m = (txt||'').match(/([\d.]+)\s*(kg|g)/i); if(!m) return 0; return m[2].toLowerCase()==='kg' ? parseFloat(m[1])*1000 : parseFloat(m[1]); };
+    const gramB100 = document.querySelector('#calc-out .serb-card.b .sale-row.tot-row')?.innerText || '';
+    const numB100 = parseTotGrams(gramB100);
+    document.getElementById('chk-dil-asim').checked = true;
+    document.getElementById('dilB').value = 200;
+    toggleDilAsim();
+    const gramB200 = document.querySelector('#calc-out .serb-card.b .sale-row.tot-row')?.innerText || '';
+    const numB200 = parseTotGrams(gramB200);
+    document.getElementById('chk-dil-asim').checked = false;
+    toggleDilAsim();
+
+    // Acid in Serb A warning (pH < 2.5 chelate check)
+    document.getElementById('acido-modo').value = 'serbA';
+    document.getElementById('acido-tipo').value = 'HNO3_60';
+    document.getElementById('aq-hco3').value = 320;
+    const secSerbA = verificaSicurezza([{ id: 'FeEDTA', dose: 15, serb: 'A' }, { id: 'KNO3', dose: 400, serb: 'A' }], 100, getAcqua(), 5.8);
+    document.getElementById('acido-modo').value = 'cisterna';
+    document.getElementById('acido-tipo').value = 'auto';
+
+    // Substrate/climate & water Boron
+    document.getElementById('substrato-tipo').value = 'rockwool';
+    document.getElementById('clima-stagione').value = 'estate';
+    const agroEstate = getAgroConfig();
+    document.getElementById('aq-b').value = 0.8;
+    const secBoron = verificaSicurezza([{ id: 'KNO3', dose: 300, serb: 'A' }], 100, getAcqua(), 5.8);
+    document.getElementById('substrato-tipo').value = 'coco';
+    document.getElementById('clima-stagione').value = 'standard';
+    presetAcqua('media');
+    out.chemAdv = {
+      oxConvertedOk: oxConvertedOk && /22\.69%/.test(oxPrevTxt),
+      volDispPresent,
+      asymDilDoublesB: numB100 > 0 && Math.abs(numB200 / numB100 - 2.0) < 0.05,
+      chelSerbAWarn: secSerbA.audit.some(a => /chel|EDTA|pH < 2\.5/i.test(a.check + ' ' + a.dettaglio) && a.esito === 'AVVISO'),
+      agroEstateOk: agroEstate.ecScale === 0.85 && agroEstate.nh4Max === 0.05 && agroEstate.naMax === 70,
+      boronWarnOk: secBoron.avvisi.some(a => /Boro|Boron/i.test(a.titolo + ' ' + a.dettaglio)),
+    };
+
+    // 4. SVG Charts, Drainage, QR SVG + #r=, White-Label Print + Reg 1148, Backup v2, & DPF/AGCM Legal
+    document.querySelector('.pianta-btn[data-id="pomodoro"]').click();
+    caricaRicettaCorrente();
+    const chartSvgs = document.querySelectorAll('#info-tecniche #card-grafici-svg svg').length;
+    const infoClosed = document.getElementById('info-tecniche')?.style.display === 'none';
+
+    const drWrap = document.getElementById('drenaggio-wrap');
+    if (drWrap) drWrap.open = true;
+    document.getElementById('dr-vol-in').value = 100;
+    document.getElementById('dr-vol-out').value = 10;
+    document.getElementById('dr-ec-in').value = 2.0;
+    document.getElementById('dr-ec-out').value = 3.2;
+    document.getElementById('dr-ph-out').value = 6.8;
+    calcolaDrenaggio();
+    const drTxt = document.getElementById('dr-out')?.textContent || '';
+    if (drWrap) drWrap.open = false;
+    const drainOk = /10\.0%/.test(drTxt) && /\+1\.20/.test(drTxt);
+
+    const qrSample = renderQrSvg('https://gaetanodevito93-bot.github.io/FertiQuota/#r=test', 74);
+    const qrOk = /^<svg[\s\S]*viewBox=[\s\S]*<path[\s\S]*<\/svg>$/.test(qrSample);
+    const shareCode = encodeRecipeShareHash();
+    calcRighe = [];
+    const hashApplied = applyRecipeHashPayload(shareCode);
+    const hashRoundTripOk = hashApplied && calcRighe.length >= 3;
+
+    // White-Label print + Reg 1148 capture via lanciaStampa monkey-patch
+    document.getElementById('studio-nome').value = 'Studio Agronomico Test S43';
+    document.getElementById('studio-agronomo').value = 'Dott. Test';
+    salvaStudioConfig();
+    let capturedPrint = '';
+    const origLancia = window.lanciaStampa;
+    window.lanciaStampa = h => { capturedPrint = h; };
+    stampaMiscelaDaRisultato();
+    window.lanciaStampa = origLancia;
+    resetStudioConfig();
+    const idxColorA = capturedPrint.indexOf('#2471a3');
+    const idxColorB = capturedPrint.indexOf('#1e8449');
+    const printOk = /Studio Agronomico Test S43/.test(capturedPrint)
+      && /2019\/1148/.test(capturedPrint)
+      && /<svg[\s\S]*QR Code FertiQuota/i.test(capturedPrint)
+      && idxColorA > 0 && idxColorB > idxColorA
+      && !/amazon\.|tag=/i.test(capturedPrint);
+
+    // Legal DPF & AGCM
+    openPrivacyDialog();
+    const privIt = document.getElementById('dlg-privacy-content')?.innerHTML || '';
+    const rowCount = document.querySelectorAll('#dlg-privacy-content tbody tr').length;
+    document.getElementById('dlg-privacy')?.close();
+    showTab('attrezzatura');
+    const attrBuyHasAd = /#ad/i.test(document.getElementById('attrezzatura-grid')?.innerHTML || '');
+
+    out.misc = {
+      chartsOk: chartSvgs === 3 && infoClosed,
+      drainOk,
+      qrOk,
+      hashRoundTripOk,
+      printOk,
+      dpfOk: /Art\. 45 GDPR/i.test(privIt) && /docs\.github\.com/.test(privIt) && rowCount === 4,
+      attrAdOk: attrBuyHasAd,
+    };
+    return out;
+  });
+
+  // Verify schema v2 JSON export via download event
+  await page.evaluate(() => showTab('dati'));
+  const dlPromise = page.waitForEvent('download');
+  await page.click('button[onclick="esportaDati()"]');
+  const dl = await dlPromise;
+  const dlPath = await dl.path();
+  const dlJson = JSON.parse(fs.readFileSync(dlPath, 'utf8'));
+  const backupV2Ok = dlJson.schemaVersion === 2
+    && dlJson._meta?.version === '2.0'
+    && Array.isArray(dlJson.lotti)
+    && typeof dlJson.studio === 'object'
+    && 'acidoModo' in dlJson
+    && 'useCalcinit' in dlJson
+    && !('fc_gdpr_consent' in dlJson);
+
+  check('S43.1: flusso guidato Guida → Ricette → Calcola → Pesata → Registro Lotti CSV → Riprendi ultima ricetta',
+    Object.values(s43.ux).every(Boolean), JSON.stringify(s43.ux));
+  check('S43.2: 36 sali, toggle Calcinit, MixNoFe+FeEDDHA a pH alto, CuSO₄, 9 acidi, tampone KHCO₃, badge Reg/CLP (0 SVG in catalogo)',
+    Object.values(s43.cat36).every(Boolean), JSON.stringify(s43.cat36));
+  check('S43.3: convertitore ossidi, displacement 0.55 L/kg, diluizione asimmetrica, acido in Serb. A, substrato/clima & alert Boro',
+    Object.values(s43.chemAdv).every(Boolean), JSON.stringify(s43.chemAdv));
+  check('S43.4: 3 grafici SVG in info tecniche, drenaggio, QR SVG + #r= round-trip, stampa White-Label + Reg. 2019/1148, Backup v2 & GDPR Art. 45 + #ad',
+    Object.values(s43.misc).every(Boolean) && backupV2Ok, JSON.stringify({ ...s43.misc, backupV2Ok }));
 
   console.log(`\n════════════════════════════════════════`);
   console.log(`RISULTATO FINALE: ${pass} passati, ${fail} falliti`);

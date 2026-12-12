@@ -10,7 +10,7 @@
 [![License: Proprietaria](https://img.shields.io/badge/licenza-proprietaria%20%C2%B7%20tutti%20i%20diritti%20riservati-b03a2e)](LICENSE)
 [![Made with](https://img.shields.io/badge/stack-HTML%20%C2%B7%20CSS%20%C2%B7%20Vanilla%20JS-f8f6f1)](index.html)
 [![No backend](https://img.shields.io/badge/backend-nessuno-4a8c5e)](#-privacy-e-sicurezza)
-[![Tests](https://img.shields.io/badge/test-Playwright%20%C2%B7%20S1%E2%80%93S42-2471a3)](tests)
+[![Tests](https://img.shields.io/badge/test-Playwright%20%C2%B7%20S1%E2%80%93S43-2471a3)](tests)
 [![i18n](https://img.shields.io/badge/lingue-IT%20%C2%B7%20EN-d4660a)](#-internazionalizzazione)
 
 [Funzionalità](#-funzionalità) · [Come si usa](#-come-si-usa) · [Struttura](#-struttura-del-progetto) · [Test](#-test) · [Documentazione](MANUALE_TECNICO.md)
@@ -21,17 +21,17 @@
 
 ## Che cos'è
 
-**FertiQuota** trasforma una ricetta nutritiva — espressa come dosi di sali o come target di elementi in mg/L — nelle **soluzioni madri concentrate** da preparare nei serbatoi A, B ed eventualmente C. A differenza dei semplici calcolatori di dosi, integra un **motore chimico-termodinamico quantitativo** (speciazione accoppiata con 12 coppie ioniche bivalenti, attività dipendente da temperatura `Davies` → `SIT`, indici di saturazione `CaSO₄`, `CaHPO₄`, `CaCO₃`, struvite, `ACP`, `OCP` e brucite `Mg(OH)₂`, bilancio protonico nei serbatoi, solubilità a ione comune e stabilità competitiva `Ca²⁺↔Fe³⁺` sui chelati) e un **sistema di auto-risoluzione** che sposta i sali tra serbatoi, gestisce acido automatico, **mix a due acidi (`H₃PO₄ + HNO₃`)** e **`H₂SO₄ 38%`**, e ribilancia le dosi per riportare la soluzione in zona sicura.
+**FertiQuota** trasforma una ricetta nutritiva — espressa come dosi di sali o come target di elementi in mg/L — nelle **soluzioni madri concentrate** da preparare nei serbatoi A, B ed eventualmente C. Scegli la tua acqua direttamente nella schermata iniziale per essere guidato subito in **Ricette → Calcola → Pesata**, sfruttando un **motore chimico-termodinamico quantitativo** (speciazione accoppiata con 12 coppie ioniche bivalenti, attività dipendente da temperatura `Davies` → `SIT`, indici di saturazione `CaSO₄`, `CaHPO₄`, `CaCO₃`, struvite, `ACP`, `OCP` e brucite `Mg(OH)₂`, bilancio protonico nei serbatoi, solubilità a ione comune e stabilità competitiva `Ca²⁺↔Fe³⁺` sui chelati) e un **sistema di auto-risoluzione** che sposta i sali tra serbatoi, gestisce acido automatico, **mix a due acidi (`H₃PO₄ + HNO₃`)** e **9 gradazioni acide** (`HNO₃ 38/53/60%`, `H₃PO₄ 75/85%`, `H₂SO₄ 38/50%`), adotta modalità substrato/clima VPD e ribilancia le dosi per riportare la soluzione in zona sicura.
 
-Il tutto in **un unico file HTML** — nessuna installazione, nessun backend, nessun account, nessun tracciamento senza consenso (GDPR Consent Mode v2). Si apre con un doppio clic in qualsiasi browser moderno, su desktop e mobile.
+Il tutto in **un unico file HTML** — nessuna installazione, nessun backend, nessun account, nessun tracciamento senza consenso (GDPR Consent Mode v2 + EU-US DPF Art. 45). Si apre con un doppio clic in qualsiasi browser moderno, su desktop e mobile.
 
 Il calcolo tiene conto di:
 
-- 💧 l'**acqua di partenza** — i minerali già presenti vengono sottratti dai target;
+- 💧 l'**acqua di partenza** — i minerali già presenti (inclusi micro `B/Mn/Zn/Cu`) vengono sottratti dai target;
 - ⚗️ la **compatibilità chimica** tra i sali — cosa può convivere nello stesso serbatoio senza precipitare;
-- 🧪 il **fattore di diluizione** — quanto è concentrata la madre rispetto alla soluzione finale;
-- 📉 il **pH della soluzione finale** — che governa la solubilità dei fosfati di calcio;
-- 📦 la **disponibilità reale in magazzino** degli ingredienti.
+- 🧪 il **fattore di diluizione** (simmetrico o asimmetrico per serbatoio A/B/C) — quanto è concentrata la madre rispetto alla soluzione finale;
+- 📉 il **pH della soluzione finale** — che governa la solubilità dei fosfati di calcio e la stabilità dei chelati;
+- 📦 la **disponibilità reale in magazzino** degli ingredienti (incluso nitrato di calcio agricolo Calcinit).
 
 ---
 
@@ -40,16 +40,16 @@ Il calcolo tiene conto di:
 | Area | Cosa fa |
 |---|---|
 | **Motore chimico** | Speciazione accoppiata (`speciateFull`) con 12 coppie ioniche Ca/Mg/SO₄/PO₄/CO₃, indici di saturazione termodinamici (`CaSO₄`, `CaHPO₄`, `CaCO₃`, struvite, `ACP`, `OCP`, brucite `Mg(OH)₂`), modello ibrido `Davies` → `SIT` dipendente da T (`debyeHuckelA(T)`), `pKa(T)`, stima EC e bilancio in meq/L. |
-| **Solver a target (NNLS)** | Raggiunge i target di elementi in mg/L con minimi quadrati non negativi (Lawson-Hanson), pesi per elemento, vincolo NH₄ ≤ 10%, stabilità competitiva Ca²⁺↔Fe³⁺ sui chelati e solo ingredienti in scorta. Lo stesso solver ribilancia le ricette in grammi per l'acqua di partenza e sostituisce gli ingredienti mancanti preservando il profilo. |
-| **Compatibilità serbatoi** | Matrice di incompatibilità tra gruppi ionici, assegnazione automatica ai serbatoi A/B/C, risolutore di pH per bilancio protonico nei serbatoi, solubilità estesa (ione comune K₂SO₄/KNO₃/KH₂PO₄ + check freddo notturno 10 °C). Quando servono **3 soluzioni madri** il Serbatoio C si attiva da solo. |
-| **Auto-risoluzione** | Sposta i sali, sceglie da solo l'acido migliore (`Automatico`), gestisce il **Mix 2 acidi** (`H₃PO₄ + HNO₃`) e **H₂SO₄ 38%**, e ribilancia le dosi quando la soluzione esce dalla zona sicura. |
-| **Verifica di sicurezza** | Controlla precipitazioni, rapporti antagonisti, soglie NH₄/Na/Cl e segnala rischi agronomici. |
-| **Catalogo ingredienti** | 23 sali predefiniti + fertilizzanti custom, con composizione, prezzo, note e gestione della **scorta** reale in magazzino. |
-| **Ricette** | 11 colture builtin (pomodoro, lattuga, cetriolo, fragola…) con fasi di crescita; editor per ricette e target personalizzati. |
-| **Output operativo** | Scheda miscela stampabile con dosi in grammi per serbatoio, EC/costi attesi, ordine di scioglimento e checklist di preparazione. |
-| **Backup dati** | Export/import JSON di catalogo, scorta, ricette e profili acqua; reset di fabbrica con doppia conferma. |
+| **Solver a target (NNLS)** | Raggiunge i target in mg/L con minimi quadrati non negativi (Lawson-Hanson), pesi relativi di varianza, cap NH₄ adattivo per substrato/clima (coco 10%, lana di roccia 12%, hydro 15%, estate 5%), toggle **Calcinit agricolo**, `MixNoFe` + chelati dedicati a pH alto e sola scorta disponibile. |
+| **Compatibilità serbatoi** | Matrice di incompatibilità, assegnazione A/B/C, risolutore protonico di pH (con verifica chelati in Serb. A `< pH 2.5`), diluizioni asimmetriche A/B/C, solubilità estesa + split nitrati a freddo 10 °C e activatione automatica del Serbatoio C. |
+| **Auto-risoluzione & Substrato/VPD** | Sposta i sali, sceglie l'acido migliore (`Automatico`), gestisce **Mix 2 acidi**, **9 acidi** fino al 60%/85%/50%, tampone **KHCO₃** per osmosi, profilo substrato/clima e modulo interattivo **Drenaggio & Ricircolo** (`runoff %`, `ΔEC`). |
+| **Verifica di sicurezza** | Controlla precipitazioni, rapporti antagonisti, soglie NH₄/Na/Cl, degradazione acida chelati in Serb. A, eccesso Boro nell'acqua e rischi agronomici, visualizzando **3 grafici SVG** interattivi in Info tecniche. |
+| **Catalogo ingredienti** | **36 sali predefiniti** (Macro, Micro, Chelati Mn/Zn/Cu, pH/Tampone) + convertitore etichette **Ossidi (`P₂O₅/K₂O/CaO/MgO/SO₃`)**, badge normativi **Reg. 2019/1148** e **CLP**, prezzi e scorta in magazzino. |
+| **Ricette & UX Guidata** | Selettore rapido acqua in Guida con salto immediato a Ricette e barra percorso a 4 passi, **11 colture builtin** (35 fasi) con editor custom/target, **«Riprendi ultima ricetta»** e condivisione link `#r=` con **QR Code SVG offline**. |
+| **Output operativo & Pesata** | Scheda A4/PDF White-Label (intestazione Studio), avviso **Reg. UE 2019/1148** + DPI, displacement volumi `0.55 L/kg` e **Modalità Pesata Guidata** con timer e **Registro Lotti CSV**. |
+| **Backup dati v2** | Export/import JSON (`schemaVersion: 2`) con catalogo, scorta, ricette, profili acqua, acido/Calcinit, lotti e intestazione studio; reset di fabbrica con doppia conferma. |
 | **Bilingue** | Interfaccia completa italiano/inglese, commutabile a runtime senza ricaricare. |
-| **App installabile (PWA)** | Quando è servita online, si installa sul dispositivo (desktop/mobile) e funziona **offline** grazie al service worker. |
+| **App installabile (PWA)** | Quando è servita online, si installa sul dispositivo (desktop/mobile) e funziona **offline** grazie al service worker (`v1.0.3`). |
 
 ---
 
@@ -59,19 +59,19 @@ Nessuna build, nessuna dipendenza per l'uso quotidiano.
 
 1. Scarica o clona il repository.
 2. Apri **[`index.html`](index.html)** con un doppio clic nel tuo browser.
-3. Segui il flusso lineare dell'interfaccia (da sinistra a destra):
+3. Scegli la tua acqua dalla **barra rapida nella scheda Guide** (o segui la barra percorso passo-passo):
 
 ```
-① 📖 GUIDE  →  ② 💧 ACQUA  →  ③ 🌿 RICETTE  →  ④ ⚗️ CALCOLA  ·  (⑤ 📦 CATALOGO · ⑥ 🛒 ATTREZZATURA · ⑦ 💾 DATI a supporto)
+① 📖 GUIDE (scelta acqua rapida) → ② 🌿 RICETTE → ③ ⚗️ CALCOLA → ④ ⚖️ PESATA / 🖨️ STAMPA · (💧 Acqua · 📦 Catalogo · 🛒 Attrezzatura · 💾 Dati)
 ```
 
-- **Guide** — 5 guide tecniche passo-passo (compatibilità A/B/C, controllo pH, fertirrigazione in cocco e guida attrezzatura).
-- **Acqua** — inserisci l'analisi dell'acqua di partenza o scegli un preset.
-- **Ricette** — scegli coltura e fase, oppure crea/clona una ricetta tua, poi premi *→ Usa questa ricetta*.
-- **Calcola** — imposta volumi serbatoi, diluizione, pH finale (default 5.8) e acido (automatico o a scelta); premi *Calcola Dosaggi* e ottieni la scheda completa con dosi, verifiche e stampa.
-- **Catalogo** — gestisci fertilizzanti, prezzi, riordino rapido e scorta.
-- **Attrezzatura** — strumenti consigliati per pH/EC, bilance di precisione, serbatoi HDPE, miscelatori e DPI.
-- **Dati** — esporta/importa il backup JSON o ripristina i valori di fabbrica.
+- **Guide** — Selettore acqua one-click (ti porta subito alle Ricette), ripresa ultima ricetta e 5 guide tecniche passo-passo.
+- **Acqua** — Analisi dettagliata (16 parametri inclusi `B, Mn, Zn, Cu`), preset rapidi, riepilogo live e pulsante guidato *Conferma Acqua e vai alle Ricette →*.
+- **Ricette** — Scegli coltura e fase, oppure crea/clona una ricetta tua, poi premi *→ Usa questa ricetta*.
+- **Calcola** — Imposta volumi/diluizioni (rapidi o asimmetrici A/B/C), acidi, substrato/clima, toggle Calcinit; premi *Calcola Dosaggi* e apri **Modalità Pesata**, **Grafici SVG**, **Modulo Drenaggio**, link/QR `#r=` o stampa White-Label.
+- **Catalogo** — 36 fertilizzanti predefiniti + custom con convertitore Ossidi, badge Reg. 2019/1148 / CLP, prezzi, riordino e scorta.
+- **Attrezzatura** — Strumenti consigliati (`#pubblicità`/`#ad`) per pH/EC, bilance di precisione, serbatoi HDPE, miscelatori e DPI.
+- **Dati** — Registro lotti CSV, Intestazione Studio PDF, export/import JSON v2 e reset di fabbrica.
 
 > 💡 L'app funziona al 100% anche **offline**: i font tipografici (*Inter* e *JetBrains Mono*, licenza [SIL OFL 1.1](fonts/OFL.txt)) sono inclusi in locale nella cartella [`fonts/`](fonts) (zero chiamate esterne).
 
@@ -181,15 +181,15 @@ Progetto proprietario: non si accettano contributi esterni, fork o redistribuzio
 
 <br>
 
-**FertiQuota** is a professional fertigation calculator for **coco coir** growing. It turns a nutrient recipe — expressed as salt doses or as element targets in mg/L — into the concentrated **stock solutions** to prepare in tanks A, B and optionally C.
+**FertiQuota** is a professional fertigation calculator for **coco coir, rockwool and hydroponics**. Pick your water quality right on the landing guide and follow the guided pipeline directly into **Recipes → Calculate → Weighing**, turning any nutrient recipe into precipitation-free stock tanks A, B and optionally C.
 
-Beyond simple dose calculators, it includes a **quantitative thermodynamic chemistry engine** (coupled ionic speciation with 12 ion pairs, temperature-dependent Davies → SIT activity model, saturation indices for `CaSO₄`, `CaHPO₄`, `CaCO₃`, struvite, `ACP`, `OCP` and brucite, proton-balance tank pH, common-ion & 10 °C cold-night solubility checks, competitive `Ca²⁺↔Fe³⁺` chelate stability, EC estimation, meq/L ion balance), an **NNLS target solver**, automatic **tank-compatibility** handling (tank C switches on by itself when 3 stock solutions are needed) and an **auto-resolution** system that moves salts between tanks, picks the best acid (automatic, 2-acid `H₃PO₄ + HNO₃` mix, `H₂SO₄ 38%`, or manual override) and rebalances doses to keep the solution safe.
+Beyond simple dose calculators, it includes a **quantitative thermodynamic chemistry engine** (coupled ionic speciation with 12 ion pairs, temperature-dependent Davies → SIT activity model, saturation indices for `CaSO₄`, `CaHPO₄`, `CaCO₃`, struvite, `ACP`, `OCP` and brucite, proton-balance tank pH, common-ion & 10 °C cold-night solubility checks with auto A↔B nitrate split, competitive `Ca²⁺↔Fe³⁺` chelate stability + Tank A pH < 2.5 warning, EC estimation, meq/L ion balance), an **NNLS target solver**, **36 default fertilizers** (incl. Calcinit `CaNAgr`, `CaNLiq`, `(NH₄)₂SO₄`, `CuSO₄`, `Cu/Mn/Zn-EDTA`, `MixNoFe`, `KHCO₃` RO buffer and 9 acid strengths), an oxide label converter (`P₂O₅/K₂O/CaO/MgO/SO₃`), substrate/climate VPD modes, asymmetric tank dilutions, interactive SVG charts, drainage/runoff analyzer, offline SVG QR recipe sharing (`#r=`), Guided Weighing modal with batch CSV logging, and White-Label A4 printable sheets with EU Reg. 2019/1148 compliance notices.
 
-Everything lives in **a single HTML file** — no install, no backend, no account, strict opt-in analytics only (GDPR Consent Mode v2, local self-hosted fonts). All user data stays in the browser's `localStorage`. The full UI is available in **Italian and English**, switchable at runtime.
+Everything lives in **a single HTML file** — no install, no backend, no account, strict opt-in analytics only (GDPR Consent Mode v2 + EU-US DPF Art. 45 GDPR notice, local self-hosted fonts). All user data stays in the browser's `localStorage` with schema v2 JSON backup. The full UI is available in **Italian and English**, switchable at runtime.
 
-**Usage:** open [`index.html`](index.html) in any modern browser and follow the tabs: **Guides → Water → Recipes → Calculate** (with **Catalog**, **Gear & Tools** and **Data** as support).
+**Usage:** open [`index.html`](index.html) in any modern browser and pick water directly from the **Guides** quick-selector to jump into **Recipes → Calculate → Weighing** (with **Catalog**, **Gear & Tools** and **Data** as support).
 
-**Tests:** a Playwright suite (S1–S42) runs the real app in headless Chromium, on every commit (pre-commit hook) and every push (GitHub Actions):
+**Tests:** a Playwright suite (S1–S43) runs the real app in headless Chromium, on every commit (pre-commit hook) and every push (GitHub Actions):
 
 ```bash
 npm install playwright && npx playwright install chromium
