@@ -10,7 +10,7 @@
 [![License: Proprietaria](https://img.shields.io/badge/licenza-proprietaria%20%C2%B7%20tutti%20i%20diritti%20riservati-b03a2e)](LICENSE)
 [![Made with](https://img.shields.io/badge/stack-HTML%20%C2%B7%20CSS%20%C2%B7%20Vanilla%20JS-f8f6f1)](index.html)
 [![No backend](https://img.shields.io/badge/backend-nessuno-4a8c5e)](#-privacy-e-sicurezza)
-[![Tests](https://img.shields.io/badge/test-Playwright%20%C2%B7%20S1%E2%80%93S43-2471a3)](tests)
+[![Tests](https://img.shields.io/badge/test-Playwright%20%C2%B7%20S1%E2%80%93S45-2471a3)](tests)
 [![i18n](https://img.shields.io/badge/lingue-IT%20%C2%B7%20EN-d4660a)](#-internazionalizzazione)
 
 [Funzionalità](#-funzionalità) · [Come si usa](#-come-si-usa) · [Struttura](#-struttura-del-progetto) · [Test](#-test) · [Documentazione](MANUALE_TECNICO.md)
@@ -49,7 +49,7 @@ Il calcolo tiene conto di:
 | **Output operativo & Pesata** | Scheda A4/PDF White-Label (intestazione Studio), avviso **Reg. UE 2019/1148** + DPI, displacement volumi `0.55 L/kg` e **Modalità Pesata Guidata** con timer e **Registro Lotti CSV**. |
 | **Backup dati v2** | Export/import JSON (`schemaVersion: 2`) con catalogo, scorta, ricette, profili acqua, acido/Calcinit, lotti e intestazione studio; reset di fabbrica con doppia conferma. |
 | **Bilingue** | Interfaccia completa italiano/inglese, commutabile a runtime senza ricaricare. |
-| **App installabile (PWA)** | Quando è servita online, si installa sul dispositivo (desktop/mobile) e funziona **offline** grazie al service worker (`v1.0.3`). |
+| **App installabile (PWA)** | Quando è servita online, si installa sul dispositivo (desktop/mobile) e funziona **offline** grazie al service worker (`v1.0.5`). |
 
 ---
 
@@ -99,7 +99,7 @@ FertiQuota è anche una **Progressive Web App**. Quando è **servita via HTTPS**
 ├── fonts/                  # Font WOFF2 self-hosted (Inter & JetBrains Mono) + OFL.txt
 ├── icons/                  # Icone PWA (192/512/maskable/apple-touch) + og-card.png (1200×630)
 └── tests/
-    ├── run-tests.js        # Suite Playwright (S1–S42) sull'app reale in Chromium headless
+    ├── run-tests.js        # Suite Playwright (S1–S45) sull'app reale in Chromium headless
     ├── hooks/pre-commit    # Esegue la suite a ogni commit che tocca app o test
     └── README.md           # Cosa copre ogni sezione di test
 .github/workflows/test.yml  # Stessa suite su GitHub Actions a ogni push/PR
@@ -123,7 +123,7 @@ Interfaccia completa **italiano / inglese** con architettura a tre livelli: mark
 
 ## 🧪 Test
 
-La suite esegue l'**app reale** in Chromium headless (Playwright) e verifica motore chimico, solver, sicurezza, persistenza, GDPR/SEO/CRO, accessibilità, conformità legale e UI — 42 sezioni (S1–S42) che includono benchmark termodinamici PHREEQC/Visual MINTEQ, golden test sul bilancio ionico e sull'EC, invarianti e **fedeltà al profilo** su tutte le fasi builtin, condizioni KKT del solver NNLS, regressioni per ogni bug del motore corretto, stress test, round-trip di persistenza e fuzzing dell'import. Gira a ogni commit (hook) e a ogni push (GitHub Actions).
+La suite esegue l'**app reale** in Chromium headless (Playwright) e verifica motore chimico, solver, sicurezza, persistenza, GDPR/SEO/CRO, accessibilità, conformità legale e UI — 45 sezioni (S1–S45) che includono benchmark termodinamici PHREEQC/Visual MINTEQ, golden test sul bilancio ionico e sull'EC, invarianti e **fedeltà al profilo** su tutte le fasi builtin, condizioni KKT del solver NNLS, regressioni per ogni bug del motore corretto, stress test, round-trip di persistenza e fuzzing dell'import. Gira a ogni commit (hook) e a ogni push (GitHub Actions).
 
 ```bash
 # Requisiti: Node.js ≥ 18
@@ -189,7 +189,7 @@ Everything lives in **a single HTML file** — no install, no backend, no accoun
 
 **Usage:** open [`index.html`](index.html) in any modern browser and pick water directly from the **Guides** quick-selector to jump into **Recipes → Calculate → Weighing** (with **Catalog**, **Gear & Tools** and **Data** as support).
 
-**Tests:** a Playwright suite (S1–S43) runs the real app in headless Chromium, on every commit (pre-commit hook) and every push (GitHub Actions):
+**Tests:** a Playwright suite (S1–S45) runs the real app in headless Chromium, on every commit (pre-commit hook) and every push (GitHub Actions):
 
 ```bash
 npm install playwright && npx playwright install chromium

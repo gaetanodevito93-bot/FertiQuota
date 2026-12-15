@@ -163,13 +163,13 @@ header::before{content:"";position:absolute;top:-60%;right:-5%;width:280px;heigh
 header h1{font-family:var(--mono);font-size:1rem;font-weight:700;letter-spacing:-.01em;line-height:1.15}
 header h1::before{content:"› ";color:var(--as);font-weight:700}
 header span{font-family:var(--mono);font-size:.66rem;opacity:.82;font-weight:400;text-transform:none}
-.hbadge{margin-left:auto;flex-shrink:0;font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--as);background:rgba(255,255,255,.1);border:1px solid rgba(243,163,94,.5);padding:5px 11px;border-radius:8px;backdrop-filter:blur(6px)}
+.hbadge{margin-left:auto;flex-shrink:0;font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cr);background:rgba(15,53,40,.45);border:1px solid rgba(243,163,94,.6);padding:5px 11px;border-radius:8px;backdrop-filter:blur(6px)}
 .tabs{display:flex;gap:6px;width:100%;padding:8px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:sticky;top:0;z-index:30;backdrop-filter:blur(10px);background:rgba(15,53,40,.04);border-bottom:1px solid var(--bo)}
 .tabs::-webkit-scrollbar{display:none}
 .tab{position:relative;flex:none;white-space:nowrap;cursor:pointer;font-family:var(--mono);font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ts);background:rgba(255,255,255,.55);padding:9px 14px;border:1px solid var(--bo);border-radius:var(--r);transition:var(--transition)}
 .tab:hover{color:var(--vm);background:rgba(63,146,104,.1);border-color:var(--vc)}
 .tab:focus-visible{outline:2px solid var(--ar);outline-offset:2px}
-.tab.active,.tab[aria-selected="true"]{color:var(--as);border-color:var(--vs);background:linear-gradient(135deg,var(--vm) 0%,var(--vs) 100%);box-shadow:0 4px 14px rgba(15,53,40,.25)}
+.tab.active,.tab[aria-selected="true"]{color:#ffd7ad;border-color:var(--vs);background:linear-gradient(135deg,var(--vm) 0%,var(--vs) 100%);box-shadow:0 4px 14px rgba(15,53,40,.25)}
 .tab[aria-selected="true"]::after{content:"";position:absolute;inset:auto 8px 0;border-block-end:3px solid var(--ar);border-radius:2px 2px 0 0}
 .panel{display:none;width:100%;max-width:900px;margin:0 auto;padding:14px 12px 40px}
 .panel.active{display:block;animation:panelFadeIn .28s cubic-bezier(.22,1,.36,1) both}
@@ -799,8 +799,8 @@ if(e.target===s&&(!e.propertyName||e.propertyName==='opacity')){s.removeEventLis
 setTimeout(removeSplash,520);
 }
 if(reduce){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(hideSplash,600);},{once:true});else setTimeout(hideSplash,600);return;}
-setTimeout(hideSplash,2600);
 function waitAnims(){
+setTimeout(hideSplash,2600);
 var anims=s.getAnimations?s.getAnimations({subtree:true}):[];
 if(anims&&anims.length&&typeof Promise!=='undefined'){
 Promise.all(anims.map(function(a){return a.finished&&a.finished.then?a.finished.catch(function(){}):Promise.resolve();}))
@@ -809,7 +809,8 @@ Promise.all(anims.map(function(a){return a.finished&&a.finished.then?a.finished.
 setTimeout(hideSplash,1950);
 }
 }
-if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{waitAnims();}
+function armSplash(){if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{waitAnims();}}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',armSplash,{once:true});}else{armSplash();}
 })();
 </script><header>
 <svg width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="2" y="9" width="9" height="14" rx="2" fill="#4a8c5e" stroke="#fff" stroke-width="1"/><rect x="15" y="9" width="9" height="14" rx="2" fill="#2471a3" stroke="#fff" stroke-width="1.2"/><path d="M4.5 9V6a2 2 0 0 1 4 0v3M17.5 9V6a2 2 0 0 1 4 0v3" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><circle cx="13" cy="4" r="2.5" fill="#d4660a"/></svg>
@@ -913,9 +914,9 @@ if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{w
 </div>
 <div class="gw-grid" role="group" aria-labelledby="gw-title">
 <button type="button" class="gw-card" data-preset="ottima" onclick="selectWaterFromGuide('ottima')">
-<div class="gw-card-top"><span class="gw-card-ico" aria-hidden="true">💧</span><span class="gw-card-meta">EC 0.12 · pH 6.8</span></div>
+<div class="gw-card-top"><span class="gw-card-ico" aria-hidden="true">💧</span><span class="gw-card-meta">EC 0.10 · pH 6.8</span></div>
 <div class="gw-card-name" data-i18n="gw.ottima.name">Acqua Ottima / Dolcissima</div>
-<div class="gw-card-desc" data-i18n="gw.ottima.desc">Montagna o acqua leggera (Ca 12, HCO₃⁻ 35 mg/L).</div>
+<div class="gw-card-desc" data-i18n="gw.ottima.desc">Montagna o acqua leggera (Ca 10, HCO₃⁻ 30 mg/L).</div>
 <div class="gw-card-go" data-i18n="gw.goRicette">Scegli e vai a Ricette →</div>
 </button>
 <button type="button" class="gw-card" data-preset="media" onclick="selectWaterFromGuide('media')">
@@ -925,21 +926,21 @@ if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{w
 <div class="gw-card-go" data-i18n="gw.goRicette">Scegli e vai a Ricette →</div>
 </button>
 <button type="button" class="gw-card" data-preset="dura" onclick="selectWaterFromGuide('dura')">
-<div class="gw-card-top"><span class="gw-card-ico" aria-hidden="true">🪨</span><span class="gw-card-meta">EC 1.05 · pH 7.6</span></div>
+<div class="gw-card-top"><span class="gw-card-ico" aria-hidden="true">🪨</span><span class="gw-card-meta">EC 1.28 · pH 7.8</span></div>
 <div class="gw-card-name" data-i18n="gw.dura.name">Acqua Dura / Pozzo</div>
-<div class="gw-card-desc" data-i18n="gw.dura.desc">Ricca di calcio e bicarbonati (Ca 120, HCO₃⁻ 320 mg/L).</div>
+<div class="gw-card-desc" data-i18n="gw.dura.desc">Ricca di calcio e bicarbonati (Ca 170, HCO₃⁻ 340 mg/L).</div>
 <div class="gw-card-go" data-i18n="gw.goRicette">Scegli e vai a Ricette →</div>
 </button>
 <button type="button" class="gw-card" data-preset="osmosi" onclick="selectWaterFromGuide('osmosi')">
-<div class="gw-card-top"><span class="gw-card-ico" aria-hidden="true">🔬</span><span class="gw-card-meta">EC 0.02 · pH 6.2</span></div>
+<div class="gw-card-top"><span class="gw-card-ico" aria-hidden="true">🔬</span><span class="gw-card-meta">EC 0.03 · pH 6.5</span></div>
 <div class="gw-card-name" data-i18n="gw.osmosi.name">Osmosi Inversa (RO)</div>
-<div class="gw-card-desc" data-i18n="gw.osmosi.desc">Acqua demineralizzata pura (Ca 1, HCO₃⁻ 5 mg/L).</div>
+<div class="gw-card-desc" data-i18n="gw.osmosi.desc">Acqua demineralizzata pura (Ca 2, HCO₃⁻ 8 mg/L).</div>
 <div class="gw-card-go" data-i18n="gw.goRicette">Scegli e vai a Ricette →</div>
 </button>
 <button type="button" class="gw-card" data-preset="piovana" onclick="selectWaterFromGuide('piovana')">
-<div class="gw-card-top"><span class="gw-card-ico" aria-hidden="true">🌧️</span><span class="gw-card-meta">EC 0.05 · pH 6.0</span></div>
+<div class="gw-card-top"><span class="gw-card-ico" aria-hidden="true">🌧️</span><span class="gw-card-meta">EC 0.04 · pH 6.2</span></div>
 <div class="gw-card-name" data-i18n="gw.piovana.name">Acqua Piovana</div>
-<div class="gw-card-desc" data-i18n="gw.piovana.desc">Raccolta piovana dolce (Ca 4, Mg 1, HCO₃⁻ 12 mg/L).</div>
+<div class="gw-card-desc" data-i18n="gw.piovana.desc">Raccolta piovana dolce (Ca 3, Mg 1, HCO₃⁻ 10 mg/L).</div>
 <div class="gw-card-go" data-i18n="gw.goRicette">Scegli e vai a Ricette →</div>
 </button>
 <button type="button" class="gw-card gw-card-custom" onclick="startGuidedFlow('acqua')">
@@ -1128,7 +1129,7 @@ if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{w
 <div class="gcoco-card"><div class="gcoco-stage">Fioritura / Frutto</div><div class="gcoco-ec">EC 2,2 – 3,0</div><p>Target <code>150–180 mg/L Ca</code> (~880–1060 g/1000 L) contro marciume apicale (BER) e tip-burn.</p></div>
 </div>
 <ul>
-<li><strong>Ca(NO₃)₂·4H₂O vs Calcinit commerciale:</strong> FertiQuota usa di default il profilo puro <code>N 11,8% · Ca 17%</code>; se usi Calcinit commerciale (<code>N 15,5%</code> con ~1,1% NH₄⁺, <code>Ca 19%</code>), aggiorna i valori direttamente in <strong>📦 Catalogo</strong>.</li>
+<li><strong>Ca(NO₃)₂·4H₂O vs Calcinit commerciale:</strong> FertiQuota usa di default il tetraidrato puro (<code>N 11,8% · Ca 17%</code>); se usi Calcinit agricolo (<code>N 15,5%</code> con ~1,1% NH₄⁺, <code>Ca 19%</code>), attiva direttamente la spunta <em>«Usa Calcio Nitrato agricolo (Calcinit)»</em> in <strong>⚗️ Calcola</strong> (voce dedicata <code>CaNAgr</code> già inclusa in <strong>📦 Catalogo</strong>).</li>
 <li><strong>Monitoraggio drenaggio (run-off 15–20%):</strong> misura regolarmente EC e pH dello scolo. In cocco sano l'EC di drenaggio resta entro <code>EC input + 0,5–1,0 mS/cm</code>.</li>
 </ul>
 <div class="guide-rec-box no-print" data-guide-gear="cocco"></div>
@@ -1387,7 +1388,7 @@ if(window.requestAnimationFrame){window.requestAnimationFrame(waitAnims);}else{w
 <label for="clima-stagione" data-i18n="calcola.clima">Clima &amp; VPD</label>
 <select id="clima-stagione" onchange="onAgroOptionChange()" style="padding:6px 8px;font-size:.78rem">
 <option value="standard" data-i18n="calcola.clima.standard">Standard / Mite (EC 1.0×)</option>
-<option value="inverno" data-i18n="calcola.clima.inverno">Inverno / Basso VPD (+20% EC, N↑, B↑)</option>
+<option value="inverno" data-i18n="calcola.clima.inverno">Inverno / Basso VPD (+20% EC, B↑)</option>
 <option value="estate" data-i18n="calcola.clima.estate">Estate / Alto VPD (-15% EC, Ca↑, NH₄⁺ ≤ 5%)</option>
 </select>
 </div>
@@ -1528,7 +1529,7 @@ Scarica un file JSON con <strong>catalogo ingredienti</strong>, <strong>scorta m
 Carica un file JSON precedentemente esportato da FertiQuota. Le ricette e gli ingredienti personalizzati vengono uniti a quelli esistenti. I prezzi degli ingredienti del catalogo vengono aggiornati.
 </p>
 <button type="button" class="btn btn-pr" style="background:var(--ar-dk)" onclick="document.getElementById('ie-file-input').click()" data-i18n="dati.importaBtn">⬆ Carica file JSON</button>
-<input type="file" id="ie-file-input" accept=".json,application/json" style="display:none" onchange="importaDati(this)">
+<input type="file" id="ie-file-input" accept=".json,application/json" aria-label="Carica file JSON" data-i18n-aria="dati.importaBtn" style="display:none" onchange="importaDati(this)">
 </div>
 </div>
 <div class="card">
@@ -2177,15 +2178,15 @@ it: {
 'gw.title': '💧 Seleziona la tua acqua e passa subito alle Ricette',
 'gw.sub': 'Clicca sul profilo più vicino alla tua acqua di partenza: FertiQuota imposterà automaticamente ioni, EC e bicarbonati e ti porterà direttamente nella pagina delle Ricette.',
 'gw.ottima.name': 'Acqua Ottima / Dolcissima',
-'gw.ottima.desc': 'Montagna o acqua leggera (Ca 12, HCO₃⁻ 35 mg/L).',
+'gw.ottima.desc': 'Montagna o acqua leggera (Ca 10, HCO₃⁻ 30 mg/L).',
 'gw.media.name': 'Acquedotto Medio',
 'gw.media.desc': 'Acqua di rete standard (Ca 60, Mg 15, HCO₃⁻ 160 mg/L).',
 'gw.dura.name': 'Acqua Dura / Pozzo',
-'gw.dura.desc': 'Ricca di calcio e bicarbonati (Ca 120, HCO₃⁻ 320 mg/L).',
+'gw.dura.desc': 'Ricca di calcio e bicarbonati (Ca 170, HCO₃⁻ 340 mg/L).',
 'gw.osmosi.name': 'Osmosi Inversa (RO)',
-'gw.osmosi.desc': 'Acqua demineralizzata pura (Ca 1, HCO₃⁻ 5 mg/L).',
+'gw.osmosi.desc': 'Acqua demineralizzata pura (Ca 2, HCO₃⁻ 8 mg/L).',
 'gw.piovana.name': 'Acqua Piovana',
-'gw.piovana.desc': 'Raccolta piovana dolce (Ca 4, Mg 1, HCO₃⁻ 12 mg/L).',
+'gw.piovana.desc': 'Raccolta piovana dolce (Ca 3, Mg 1, HCO₃⁻ 10 mg/L).',
 'gw.goRicette': 'Scegli e vai a Ricette →',
 'gw.custom.meta': 'Analisi Lab',
 'gw.custom.name': 'Inserisci Analisi Custom',
@@ -2232,7 +2233,7 @@ it: {
 'calcola.sub.hydro': 'Idroponica NFT / DWC (NH₄⁺ ≤ 15%)',
 'calcola.clima': 'Clima & VPD',
 'calcola.clima.standard': 'Standard / Mite (EC 1.0×)',
-'calcola.clima.inverno': 'Inverno / Basso VPD (+20% EC, N↑, B↑)',
+'calcola.clima.inverno': 'Inverno / Basso VPD (+20% EC, B↑)',
 'calcola.clima.estate': 'Estate / Alto VPD (-15% EC, Ca↑, NH₄⁺ ≤ 5%)',
 'calcola.dilAsim': 'Diluizione asimmetrica per singolo serbatoio (Pompe Dosatron indipendenti)',
 'calcola.dilB': 'Fattore Serbatoio B (1 : X)',
@@ -2642,15 +2643,15 @@ en: {
 'gw.title': '💧 Select your source water and jump straight to Recipes',
 'gw.sub': 'Click the profile closest to your source water: FertiQuota will automatically load ions, EC and alkalinity and take you directly into the Recipes tab.',
 'gw.ottima.name': 'Soft / Mountain Water',
-'gw.ottima.desc': 'Very low mineral water (Ca 12, HCO₃⁻ 35 mg/L).',
+'gw.ottima.desc': 'Very low mineral water (Ca 10, HCO₃⁻ 30 mg/L).',
 'gw.media.name': 'Medium Municipal Tap Water',
 'gw.media.desc': 'Typical tap water (Ca 60, Mg 15, HCO₃⁻ 160 mg/L).',
 'gw.dura.name': 'Hard / Borehole Well Water',
-'gw.dura.desc': 'High calcium and alkalinity (Ca 120, HCO₃⁻ 320 mg/L).',
+'gw.dura.desc': 'High calcium and alkalinity (Ca 170, HCO₃⁻ 340 mg/L).',
 'gw.osmosi.name': 'Reverse Osmosis (RO)',
-'gw.osmosi.desc': 'Demineralized pure water (Ca 1, HCO₃⁻ 5 mg/L).',
+'gw.osmosi.desc': 'Demineralized pure water (Ca 2, HCO₃⁻ 8 mg/L).',
 'gw.piovana.name': 'Rainwater',
-'gw.piovana.desc': 'Clean soft harvested rainwater (Ca 4, Mg 1, HCO₃⁻ 12 mg/L).',
+'gw.piovana.desc': 'Clean soft harvested rainwater (Ca 3, Mg 1, HCO₃⁻ 10 mg/L).',
 'gw.goRicette': 'Select and go to Recipes →',
 'gw.custom.meta': 'Lab Analysis',
 'gw.custom.name': 'Enter Custom Lab Report',
@@ -2697,7 +2698,7 @@ en: {
 'calcola.sub.hydro': 'Hydroponics NFT / DWC (NH₄⁺ ≤ 15%)',
 'calcola.clima': 'Climate & VPD',
 'calcola.clima.standard': 'Standard / Mild (1.0× EC)',
-'calcola.clima.inverno': 'Winter / Low VPD (+20% EC, N↑, B↑)',
+'calcola.clima.inverno': 'Winter / Low VPD (+20% EC, B↑)',
 'calcola.clima.estate': 'Summer / High VPD (-15% EC, Ca↑, NH₄⁺ ≤ 5%)',
 'calcola.dilAsim': 'Asymmetric dilution per stock tank (independent Dosatron injectors)',
 'calcola.dilB': 'Tank B ratio (1 : X)',
@@ -3067,8 +3068,8 @@ return sum*f;
 }
 function meqBalance(s,ph){
 var i=speciate(s,ph);
-var cat=i.Ca*2+i.Mg*2+i.K+i.NH4+i.Na;
-var an=i.NO3+i.SO4*2+i.Cl+i.H2PO4+i.HPO4*2+i.HCO3+i.PO4*3+i.CO3*2;
+var cat=i.Ca*2+i.Mg*2+i.K+i.NH4+i.Na+Math.pow(10,-ph);
+var an=i.NO3+i.SO4*2+i.Cl+i.H2PO4+i.HPO4*2+i.HCO3+i.PO4*3+i.CO3*2+Math.pow(10,ph-14);
 return {cat:cat*1000,an:an*1000};
 }
 function fracNH4(id, info){
@@ -3331,6 +3332,12 @@ if(eN.escluso !== eP.escluso){
 const t = eN.escluso ? 'H3PO4' : 'HNO3';
 if(t !== tipo){ tipo = t; motivo = 'escluso'; }
 }
+const dispN = typeof isDisponibile !== 'function' || isDisponibile('HNO3');
+const dispP = typeof isDisponibile !== 'function' || isDisponibile('H3PO4');
+if(dispN !== dispP){
+const tDisp = dispN ? 'HNO3' : 'H3PO4';
+if(!esito[tDisp].sovrasatura && !esito[tDisp].escluso && tDisp !== tipo){ tipo = tDisp; motivo = 'scorta'; }
+}
 if(eN.sovrasatura !== eP.sovrasatura){
 const t = eN.sovrasatura ? 'H3PO4' : 'HNO3';
 if(t !== tipo){ tipo = t; motivo = 'precipitazione'; }
@@ -3343,7 +3350,9 @@ return { tipo, punteggi, motivo, esito };
 let ultimoAcidoAuto = null, ultimoCtxAcido = null, ultimoAcidoChiave = null, ultimoMixPTarget = null;
 function chiaveAcido(aq, phFinale){
 if(!aq) return '';
-return [aq.hco3||0, aq.ph||7, aq.ca||0, +(phFinale||PH_DEFAULT)].join('|');
+const dN = typeof isDisponibile === 'function' ? +isDisponibile('HNO3') : 1;
+const dP = typeof isDisponibile === 'function' ? +isDisponibile('H3PO4') : 1;
+return [aq.hco3||0, aq.ph||7, aq.ca||0, +(phFinale||PH_DEFAULT), dN, dP].join('|');
 }
 function risolviAcidoAuto(aq, phFinale, ctx){
 if(!aq) return null;
@@ -3517,7 +3526,15 @@ H3BO3:  {0:27,10:36,20:47,30:67},
 FeSO4:  {0:280,10:380,20:480,30:600},
 MnSO4:  {0:530,10:590,20:630,30:660},
 ZnSO4:  {0:740,10:840,20:960,30:1080},
-NaMoO4: {0:520,10:650,20:650,30:670}
+NaMoO4: {0:520,10:650,20:650,30:670},
+FeEDTA: {0:60,10:75,20:90,30:110},
+FeDTPA: {0:80,10:100,20:120,30:150},
+FeEDDHA:{0:40,10:50,20:60,30:80},
+MixCh:  {0:55,10:70,20:85,30:105},
+MixNoFe:{0:65,10:80,20:95,30:115},
+CuEDTA: {0:90,10:110,20:130,30:160},
+MnEDTA: {0:90,10:110,20:130,30:160},
+ZnEDTA: {0:90,10:110,20:130,30:160}
 };
 function solubilitaSale(id, Tc){
 const tab = Object.hasOwn(SOLUBILITA_G_L, id) ? SOLUBILITA_G_L[id] : undefined;
@@ -3943,7 +3960,7 @@ sali:[{id:"CaN",g:412},{id:"KNO3",g:185},{id:"KH2PO4",g:96},{id:"MgNO3",g:200},{
 ]},
 ];
 const SALI_I18N = {
-CaN:   {nome:"Calcium Nitrate Ca(NO₃)₂·4H₂O",     note:"Tank B mandatory: precipitates with phosphates and sulfates in the concentrate. Dissolve in lukewarm water. Profile for pure tetrahydrate Ca(NO₃)₂·4H₂O (11.8% N, 17% Ca); for commercial calcium nitrate such as Calcinit (15.5% N incl. ~1.1% NH₄, 19% Ca) edit in Catalog or create a dedicated entry."},
+CaN:   {nome:"Calcium Nitrate Ca(NO₃)₂·4H₂O",     note:"Tank B mandatory: precipitates with phosphates and sulfates in the concentrate. Dissolve in lukewarm water. Profile for pure tetrahydrate Ca(NO₃)₂·4H₂O (11.8% N, 17% Ca); for greenhouse Calcinit (15.5% N, 19% Ca) use the dedicated CaNAgr entry or the Calcinit toggle in Calculate."},
 KNO3:  {nome:"Potassium Nitrate KNO₃",            note:"First choice for K and nitric N. Highly soluble."},
 MgNO3: {nome:"Magnesium Nitrate Mg(NO₃)₂·6H₂O",   note:"Preferable to sulfate in coco to avoid sulfur buildup. Provides Mg and N without S."},
 MgSO4: {nome:"Magnesium Sulfate MgSO₄·7H₂O",      note:"Epsom salt. Cheap but adds S: moderate in coco to avoid sulfate buildup."},
@@ -4352,6 +4369,10 @@ try{ focusTarget.focus({preventScroll:true}); }catch(e){}
 }
 function closeModal(id){
 var el=document.getElementById(id); if(!el||!el.classList.contains('open')) return;
+if(id==='modal-pesata' && typeof _pesataIntv!=='undefined' && _pesataIntv){
+clearInterval(_pesataIntv); _pesataIntv=null;
+const btnT=document.getElementById('btn-pesata-timer'); if(btnT) btnT.textContent=t('pesata.timerStart');
+}
 if(el._closeTimer){ clearTimeout(el._closeTimer); el._closeTimer=null; }
 el.classList.add('closing');
 const stillOpen=[...document.querySelectorAll('.modal-bg.open:not(.closing)')];
@@ -4686,7 +4707,7 @@ bar.innerHTML = `<div class="guide-rec-head">
   <a class="guide-rec-btn" href="${esc(phUrl)}" target="_blank" rel="${rel}">🧪 ${esc(TT('pH-metro YINMIK 4-in-1','YINMIK 4-in-1 pH Meter'))} →</a>
   <a class="guide-rec-btn" href="${esc(ecUrl)}" target="_blank" rel="${rel}">⚡ ${esc(TT('EC / TDS-metro','EC / TDS Meter'))} →</a>
   <a class="guide-rec-btn" href="${esc(scaleUrl)}" target="_blank" rel="${rel}">⚖️ ${esc(TT('Bilancia 0,01 g','0.01 g Scale'))} →</a>
-  <button type="button" class="btn btn-sc btn-sm" onclick="showTab('attrezzatura')">🛠️ ${esc(TT('Tutti gli strumenti →','All gear →'))}</button>
+  <button type="button" class="btn btn-se btn-sm" onclick="showTab('attrezzatura')">🛠️ ${esc(TT('Tutti gli strumenti →','All gear →'))}</button>
 </div>`;
 bar.hidden = false;
 bar.style.removeProperty('display');
@@ -6636,24 +6657,64 @@ return { sicuro, richiedeAzionePh, critici, avvisi, audit, phSuggerito, siFin };
 function correggiDosi(righe, aq, opts){
 opts = opts || {};
 const out = righe.map(r=>({...r}));
-if(!aq) return {righe:out, correzioni:[], fedelta:null, acido:null};
-const acido = acidoPrescritto(aq, opts.phFinale || PH_DEFAULT);
-const acqua = contributoAcqua(aq, acido);
-const ricetta = profiloDaRighe(righe, null);
+const agro = (typeof getAgroConfig === 'function') ? getAgroConfig() : { ecScale:1, bBoost:1, caBoost:1, nh4Max:NH4_CAP };
+const ecScale = agro.ecScale || 1;
+const caBoost = agro.caBoost || 1;
+const bBoost  = agro.bBoost  || 1;
+const scaleActive = Math.abs(ecScale - 1) > 1e-6 || Math.abs(caBoost - 1) > 1e-6 || Math.abs(bBoost - 1) > 1e-6;
+const useCalcAgri = (typeof preferCalcinit === 'function') && preferCalcinit() && (typeof isDisponibile !== 'function' || isDisponibile('CaNAgr')) && !!getSale('CaNAgr');
+if(!aq && !useCalcAgri && !scaleActive) return {righe:out, correzioni:[], fedelta:null, acido:null};
+const acido = aq ? acidoPrescritto(aq, opts.phFinale || PH_DEFAULT) : null;
+const acqua = aq ? contributoAcqua(aq, acido) : {};
+const ricettaOrig = profiloDaRighe(righe, null);
 const valida = r => r.id && r.id!=='__custom' && getSale(r.id);
 const isMacro = r => valida(r) && isMacroRegolabile(getSale(r.id));
+const correzioni = [];
+if(scaleActive){
+out.forEach((r,i)=>{
+if(!valida(r) || isMacro(r)) return;
+const inf = getSale(r.id);
+if(inf && inf.cat === 'micro'){
+const mult = (r.id === 'H3BO3') ? (ecScale * bBoost) : ecScale;
+const prima = +r.dose || 0;
+const dose = Math.max(0, Math.round(prima * mult * 10) / 10);
+if(Math.abs(dose - prima) > 0.05){
+out[i] = {...r, dose};
+correzioni.push({sale:r.nome||salNome(inf), doseOriginal:prima, doseNuova:dose, aggiunto:false});
+}
+}
+});
+}
+if(useCalcAgri && out.some(r=>r.id==='CaN')){
+const sAgr = getSale('CaNAgr'), sLab = getSale('CaN');
+const caRatio = (sLab?.el?.Ca || 16.9) / (sAgr?.el?.Ca || 19.0);
+out.forEach((r,i)=>{
+if(r.id === 'CaN'){
+const origDose = +r.dose || 0;
+const doseEq = Math.round(origDose * caRatio * 10) / 10;
+out[i] = {...r, id:'CaNAgr', nome:salNome(sAgr), prezzo:sAgr.prezzo||0, dose:doseEq, _swappedFrom:r.nome||salNome(sLab), _origDose:origDose};
+}
+});
+}
 const pFissi = profiloDaRighe(out.filter(r=>!isMacro(r)), null);
 const base = {NH4:pFissi.NH4||0};
 SOLVER_EL.forEach(el=>{ base[el] = (acqua[el]||0) + (pFissi[el]||0); });
 const target = {};
-SOLVER_EL.forEach(el=>{ target[el] = ricetta[el]||0; });
+SOLVER_EL.forEach(el=>{
+let v = (ricettaOrig[el]||0) * ecScale;
+if(el === 'Ca') v *= caBoost;
+target[el] = v;
+});
 const x0 = new Map();
-out.filter(isMacro).forEach(r=>x0.set(r.id, (x0.get(r.id)||0) + (+r.dose||0)));
+out.filter(isMacro).forEach(r=>{
+const inf = getSale(r.id);
+const mMult = scaleActive ? (ecScale * ((inf?.el?.Ca > 0) ? caBoost : 1)) : 1;
+x0.set(r.id, (x0.get(r.id)||0) + (+r.dose||0) * mMult);
+});
 const nh4Essenziale = out.filter(r => valida(r) && (getSale(r.id)?.el?.P || 0) > 0).reduce((s, r) => s + nh4DaSale(getSale(r.id), +r.dose || 0), 0);
-const nh4Cap = (typeof getAgroConfig === 'function' ? getAgroConfig().nh4Max : NH4_CAP);
-const nh4Max = Math.max(nh4Cap, ricetta.N>0 ? nh4Essenziale/ricetta.N : 0);
+const nh4Cap = agro.nh4Max || NH4_CAP;
+const nh4Max = Math.max(nh4Cap, ricettaOrig.N>0 ? nh4Essenziale/ricettaOrig.N : 0);
 const idsRic = new Set(out.filter(valida).map(r=>r.id));
-const correzioni = [];
 if(x0.size){
 const poolRicetta = [...x0.keys()].map(id=>getSale(id));
 let sol = risolviMacro(target, poolRicetta, {base, x0, nh4Max});
@@ -6670,11 +6731,15 @@ if(scostamentoPeggiore(target, sol2.ottenuto, base) < peggio - 0.03){ sol = sol2
 const assegnati = new Set();
 out.forEach((r,i)=>{
 if(!isMacro(r)) return;
-const prima = +r.dose||0;
+const prima = r._swappedFrom ? r._origDose : (+r.dose||0);
 const dose = assegnati.has(r.id) ? 0 : Math.round((sol.dosi.get(r.id)||0)*10)/10;
+const corrNome = r._swappedFrom ? `${r._swappedFrom} → ${salNome(getSale(r.id))}` : (r.nome||salNome(getSale(r.id)));
+const wasSwapped = !!r._swappedFrom;
+const cleanR = {...r, dose};
+delete cleanR._swappedFrom; delete cleanR._origDose;
 assegnati.add(r.id);
-out[i] = {...r, dose};
-if(Math.abs(dose - prima) > 0.5) correzioni.push({sale:r.nome||salNome(getSale(r.id)), doseOriginal:prima, doseNuova:dose, aggiunto:false});
+out[i] = cleanR;
+if(wasSwapped || Math.abs(dose - prima) > 0.5) correzioni.push({sale:corrNome, doseOriginal:prima, doseNuova:dose, aggiunto:false});
 });
 pool.forEach(s=>{
 if(assegnati.has(s.id)) return;
@@ -6686,7 +6751,8 @@ correzioni.push({sale:salNome(s), doseOriginal:0, doseNuova:dose, aggiunto:true}
 });
 }
 // Micro dell'acqua (Fe, B, Mn, Zn, Cu): riduzione proporzionale dei relativi chelati/sali mono-elemento.
-[['fe','Fe',FE_CHELATI],['b','B',['H3BO3']],['mn','Mn',['MnSO4','MnEDTA']],['zn','Zn',['ZnSO4','ZnEDTA']],['cu','Cu',['CuSO4','CuEDTA']]].forEach(([aqK, elK, idsList])=>{
+if(aq){
+[['fe','Fe',[...FE_CHELATI,'FeSO4']],['b','B',['H3BO3']],['mn','Mn',['MnSO4','MnEDTA']],['zn','Zn',['ZnSO4','ZnEDTA']],['cu','Cu',['CuSO4','CuEDTA']]].forEach(([aqK, elK, idsList])=>{
 if(!((aq[aqK]||0) > 0)) return;
 const idxs = out.map((r,i)=>i).filter(i=>idsList.includes(out[i].id) && (getSale(out[i].id)?.el?.[elK]||0) > 0);
 const elSali = idxs.reduce((s,i)=>s + out[i].dose*getSale(out[i].id).el[elK]/100, 0);
@@ -6699,8 +6765,73 @@ if(prima - dose > (elK==='Fe'?0.5:0.05)){ out[i] = {...out[i], dose}; correzioni
 });
 }
 });
+// Mix multi-micro (MixCh/MixNoFe): non si possono ridurre per un solo elemento.
+// Se l'acqua porta già un micro oltre il target, il mix viene ridotto in base
+// all'elemento più vincolante e gli altri micro vengono reintegrati con sali
+// singoli disponibili; se un elemento non è reintegrabile la riduzione si ferma
+// in modo da mantenerlo almeno al 75% del target.
+const MICRO_AQ = {Fe:'fe', B:'b', Mn:'mn', Zn:'zn', Cu:'cu'};
+const MICRO_SINGOLI = {Fe:FE_CHELATI, Mn:['MnEDTA','MnSO4'], Zn:['ZnEDTA','ZnSO4'], Cu:['CuEDTA','CuSO4'], B:['H3BO3'], Mo:['NaMoO4']};
+const MIX_IDS = ['MixCh','MixNoFe'];
+const tgtMicro = el => (ricettaOrig[el]||0) * ecScale * (el==='B' ? bBoost : 1);
+const apporto = (el, escludiIdx) => out.reduce((s,r,i)=>{
+if(i===escludiIdx || !valida(r)) return s;
+return s + (+r.dose||0) * ((getSale(r.id).el||{})[el]||0) / 100;
+}, 0) + ((MICRO_AQ[el] && aq[MICRO_AQ[el]]) || 0);
+out.forEach((r,mi)=>{
+if(!MIX_IDS.includes(r.id) || !(+r.dose > 0)) return;
+const mix = getSale(r.id); const mEl = mix.el || {};
+const contrib = el => (+r.dose) * (mEl[el]||0) / 100;
+let f = 1;
+Object.keys(mEl).forEach(el=>{
+if(!MICRO_AQ[el] || !((aq[MICRO_AQ[el]]||0) > 0)) return;
+const tg = tgtMicro(el), c = contrib(el), altro = apporto(el, mi);
+if(!(tg > 0) || !(c > 0)) return;
+if(altro + c <= tg * 1.10) return;
+f = Math.min(f, Math.max(0, (tg - altro) / c));
+});
+if(f >= 0.95) return;
+// elementi del mix da reintegrare: scegli il sale singolo (già in ricetta o disponibile)
+const piano = [];
+let fMin = 0;
+Object.keys(mEl).forEach(el=>{
+const tg = tgtMicro(el); if(!(tg > 0)) return;
+const dopo = apporto(el, mi) + contrib(el) * f;
+const deficit = tg - dopo;
+if(deficit <= tg * 0.05) return;
+const cand = (MICRO_SINGOLI[el]||[]).map(id=>getSale(id)).filter(s=>s && (s.el?.[el]||0) > 0);
+const sale = cand.find(s=>out.some(x=>x.id===s.id)) || cand.find(s=>typeof isDisponibile!=='function' || isDisponibile(s.id));
+if(sale) piano.push({el, sale, deficit});
+else { const c = contrib(el); if(c > 0) fMin = Math.max(fMin, (tg*0.75 - apporto(el, mi)) / c); }
+});
+const fEff = Math.min(1, Math.max(f, fMin));
+if(fEff >= 0.95) return;
+const prima = +r.dose;
+const doseMix = Math.max(0, Math.round(prima * fEff * 10) / 10);
+out[mi] = {...r, dose:doseMix};
+correzioni.push({sale:r.nome||salNome(mix), doseOriginal:prima, doseNuova:doseMix, aggiunto:false});
+piano.forEach(({el, sale})=>{
+// deficit ricalcolato con la dose effettiva del mix (fEff può essere > f)
+const deficit = tgtMicro(el) - apporto(el, -1);
+if(deficit <= tgtMicro(el) * 0.05) return;
+const g = deficit / ((sale.el[el]||0) / 100);
+const gR = g < 1 ? Math.round(g*100)/100 : Math.round(g*10)/10;
+if(!(gR > 0)) return;
+const ix = out.findIndex(x=>x.id===sale.id);
+if(ix > -1){
+const p0 = +out[ix].dose || 0;
+const nd = Math.round((p0 + gR) * 100) / 100;
+out[ix] = {...out[ix], dose:nd};
+correzioni.push({sale:out[ix].nome||salNome(sale), doseOriginal:p0, doseNuova:nd, aggiunto:false});
+} else {
+out.push({id:sale.id, nome:salNome(sale), dose:gR, prezzo:sale.prezzo||0, fixed:true, _aggiunto:true});
+correzioni.push({sale:salNome(sale), doseOriginal:0, doseNuova:gR, aggiunto:true});
+}
+});
+});
+}
 const finale = profiloDaRighe(out, aq, acido);
-const fedelta = SOLVER_EL.map(el=>({el, target:ricetta[el]||0, ottenuto:finale[el]||0, daAcqua:acqua[el]||0}));
+const fedelta = aq ? SOLVER_EL.map(el=>({el, target:target[el]||0, ottenuto:finale[el]||0, daAcqua:acqua[el]||0})) : null;
 return {righe:out, correzioni, fedelta, acido};
 }
 function validaInput(volA, volB, volC, dil, aq, righe, phFinale){
@@ -6780,7 +6911,7 @@ if(!_noScroll) fcReveal('calc-out', {mode:'alignTop', comfortRatio:0.55});
 return;
 }
 let correzioniAcqua=[], fedeltaAcqua=null;
-if(aq && !righeNette){
+if(!righeNette){
 const res=correggiDosi(wRighe, aq, {phFinale});
 wRighe=res.righe;
 correzioniAcqua=res.correzioni;
@@ -6814,6 +6945,9 @@ const perche = sceltaAcido.motivo === 'precipitazione'
 : sceltaAcido.motivo === 'escluso'
 ? [`la ricetta non prevede ${nomeEl(eAltro.nutriente)} e ${nomeA(altro)} ne aggiungerebbe ${(eAltro.aggiunto||0).toFixed(0)} mg/L`,
    `the recipe contains no ${eAltro.nutriente==='P'?'phosphorus':'nitrogen'} and ${nomeA(altro)} would add ${(eAltro.aggiunto||0).toFixed(0)} mg/L of it`]
+: sceltaAcido.motivo === 'scorta'
+? [`${nomeA(altro)} è segnato non disponibile in scorta nel Catalogo`,
+   `${nomeA(altro)} is marked out of stock in the Catalog`]
 : [`il più fedele alla ricetta (scostamento complessivo ${sc(acidoCalc.tipo)}% contro ${sc(altro)}% con ${nomeA(altro)})`,
    `the most faithful to the recipe (overall deviation ${sc(acidoCalc.tipo)}% vs ${sc(altro)}% with ${nomeA(altro)})`];
 interventi.splice(iAc<0 ? interventi.length : iAc, 0, {tipo:'acido_auto', icona:'🤖',
@@ -7031,9 +7165,12 @@ html+=`<div class="card" style="margin-bottom:12px;border-color:var(--vc)">
 if(correzioniAcqua.length>0){
 const acidoDescIt = !acidoCalc ? '' : acidoCalc.tipo==='MIX' ? ' (e per P+N del mix H₃PO₄+HNO₃)' : acidoCalc.tipo==='H2SO4' ? ' (e per l\'S dell\'acido solforico)' : acidoCalc.tipo==='HNO3' ? ' (e per l\'N dell\'acido nitrico)' : ' (e per il P dell\'acido fosforico)';
 const acidoDescEn = !acidoCalc ? '' : acidoCalc.tipo==='MIX' ? ' (and for P+N of the H₃PO₄+HNO₃ mix)' : acidoCalc.tipo==='H2SO4' ? ' (and for S of sulfuric acid)' : acidoCalc.tipo==='HNO3' ? ' (and for N of nitric acid)' : ' (and for P of phosphoric acid)';
+const hdrMsg = aq
+? TT(`<strong>Dosi ribilanciate per l'acqua di partenza</strong>${acidoDescIt}: i sali sono stati ricalcolati perché sali + acqua riproducano il profilo della ricetta (vedi tabella "Fedeltà alla ricetta").`,`<strong>Doses rebalanced for the source water</strong>${acidoDescEn}: the salts were recalculated so that salts + water reproduce the recipe profile (see the "Recipe fidelity" table).`)
+: TT(`<strong>Dosi adattate alle opzioni agronomiche</strong> (Calcinit / Clima &amp; VPD): i sali sono stati ricalcolati mantenendo il profilo target.`,`<strong>Doses adapted to agronomic options</strong> (Calcinit / Climate &amp; VPD): the salts were recalculated preserving the target profile.`);
 html+=`<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 14px;border-bottom:1px solid var(--cs);font-size:.78rem">
-        <span style="flex-shrink:0">💧</span>
-        <span>${TT(`<strong>Dosi ribilanciate per l'acqua di partenza</strong>${acidoDescIt}: i sali sono stati ricalcolati perché sali + acqua riproducano il profilo della ricetta (vedi tabella "Fedeltà alla ricetta").`,`<strong>Doses rebalanced for the source water</strong>${acidoDescEn}: the salts were recalculated so that salts + water reproduce the recipe profile (see the "Recipe fidelity" table).`)}</span>
+        <span style="flex-shrink:0">${aq?'💧':'🌿'}</span>
+        <span>${hdrMsg}</span>
       </div>`;
 }
 correzioniAcqua.forEach(co=>{
@@ -7367,21 +7504,23 @@ if(aq && aq.hco3 > 50){
 const pSaltsMg = profiloDaRighe(wRighe, null).P || 0;
 const acido = calcAcidVolume(aq, volFinale1000L, phFinale, { pSaltsMgL: pSaltsMg });
 if(acido.meq > 0.01){
-const isMix = acidoCalc && acidoCalc.tipo === 'MIX';
-const isS = acidoCalc && acidoCalc.tipo === 'H2SO4';
-const isP = acidoCalc && acidoCalc.tipo === 'H3PO4';
+const isMix = !!(acidoCalc && acidoCalc.tipo === 'MIX');
+const isS = !!(acidoCalc && acidoCalc.tipo === 'H2SO4');
+const isP = !!(acidoCalc && acidoCalc.tipo === 'H3PO4');
+const isN = !isMix && !isS && !isP;
 const mixML_P = isMix ? acidoCalc.volH3PO4 * volFinale1000L : 0;
 const mixML_N = isMix ? acidoCalc.volHNO3 * volFinale1000L : 0;
+const selLbl = acidoCalc?.acidLabel || (isS ? 'H₂SO₄ 38%' : isP ? 'H₃PO₄ 75%' : 'HNO₃ 38%');
 const notaAcidoSceltoIt = isMix
   ? `Mix H₃PO₄ + HNO₃: <strong>${mixML_P.toFixed(1)} mL H₃PO₄</strong> (${acidoCalc.P.toFixed(1)} mg/L P) + <strong>${mixML_N.toFixed(1)} mL HNO₃</strong> (${acidoCalc.N.toFixed(1)} mg/L N)`
-  : isS ? 'H₂SO₄ 38%: apporta S, zero N/P'
-  : isP ? 'H₃PO₄: apporta P'
-  : 'HNO₃: apporta N';
+  : isS ? `${esc(selLbl)}: apporta S, zero N/P`
+  : isP ? `${esc(selLbl)}: apporta P`
+  : `${esc(selLbl)}: apporta N`;
 const notaAcidoSceltoEn = isMix
   ? `H₃PO₄ + HNO₃ Mix: <strong>${mixML_P.toFixed(1)} mL H₃PO₄</strong> (${acidoCalc.P.toFixed(1)} mg/L P) + <strong>${mixML_N.toFixed(1)} mL HNO₃</strong> (${acidoCalc.N.toFixed(1)} mg/L N)`
-  : isS ? 'H₂SO₄ 38%: adds S, zero N/P'
-  : isP ? 'H₃PO₄: adds P'
-  : 'HNO₃: adds N';
+  : isS ? `${esc(selLbl)}: adds S, zero N/P`
+  : isP ? `${esc(selLbl)}: adds P`
+  : `${esc(selLbl)}: adds N`;
 const pBufTxt = acido.pBufferMeq >= 0.05
   ? TT(` · Tampone fosfato da H₂PO₄⁻ dei sali ≈ ${acido.pBufferMeq.toFixed(2)} meq/L a pH ${phFinale}.`, ` · Salt H₂PO₄⁻ phosphate buffer ≈ ${acido.pBufferMeq.toFixed(2)} meq/L at pH ${phFinale}.`)
   : '';
@@ -7393,14 +7532,26 @@ const acBatchMl = acUnitSel * acBatchFactor;
 const acBatchHdr = acModo === 'serbA'
   ? `${esc(t('calcola.serbAConcentrate'))} (${volA} L @ 1:${dilsMap.A||dil})`
   : `${esc(t('calcola.cisternaBatch'))} (${volCisterna} L)`;
-html+=`<div class="card" style="margin-top:12px">
+const acBatchSummaryHtml = isMix
+  ? `<strong data-acid-batch="1">${acBatchHdr}: ${((acidoCalc.volH3PO4||0)*acBatchFactor).toFixed(1)} mL ${esc(acidoCalc.labelP||'H₃PO₄ 75%')} + ${((acidoCalc.volHNO3||0)*acBatchFactor).toFixed(1)} mL ${esc(acidoCalc.labelN||'HNO₃ 38%')}</strong>`
+  : `<strong data-acid-batch="1">${acBatchHdr}: ${acBatchMl.toFixed(1)} mL (${esc(selLbl)})</strong>`;
+const boxNId = (isN && acidoCalc?.acidId) ? acidoCalc.acidId : 'HNO3';
+const boxNLbl = (isN && acidoCalc?.acidLabel) ? acidoCalc.acidLabel : 'HNO₃ 38%';
+const boxNVol = (isN && acidoCalc?.volSelected != null) ? (acidoCalc.volSelected * volFinale1000L) : acido.volHNO3;
+const boxPId = (isP && acidoCalc?.acidId) ? acidoCalc.acidId : 'H3PO4';
+const boxPLbl = (isP && acidoCalc?.acidLabel) ? acidoCalc.acidLabel : 'H₃PO₄ 75%';
+const boxPVol = (isP && acidoCalc?.volSelected != null) ? (acidoCalc.volSelected * volFinale1000L) : acido.volH3PO4;
+const boxSId = (isS && acidoCalc?.acidId) ? acidoCalc.acidId : 'H2SO4';
+const boxSLbl = (isS && acidoCalc?.acidLabel) ? acidoCalc.acidLabel : 'H₂SO₄ 38%';
+const boxSVol = (isS && acidoCalc?.volSelected != null) ? (acidoCalc.volSelected * volFinale1000L) : acido.volH2SO4;
+html+=`<div class="card" data-print-card="acido" style="margin-top:12px">
           <div class="ch" style="background:var(--ar-dk)">${t('js.correzionePH')} → pH ${phFinale}</div>
           <div class="cb">
-            <div class="alert al-inf" style="margin-bottom:8px"><span>ℹ️</span><span>${TT(`Per portare l'acqua (pH ${aq.ph||'—'}, HCO₃⁻ ${aq.hco3} mg/L) a <strong>pH ${phFinale}</strong>: neutralizzati ${acido.meq.toFixed(2)} meq/L di HCO₃⁻. Cambiando il pH target, la dose di acido si aggiorna.`, `To bring the water (pH ${aq.ph||'—'}, HCO₃⁻ ${aq.hco3} mg/L) to <strong>pH ${phFinale}</strong>: ${acido.meq.toFixed(2)} meq/L of HCO₃⁻ neutralized. Changing the target pH updates the acid dose.`)}${pBufTxt}<br><strong>${acBatchHdr}: ${acBatchMl.toFixed(1)} mL</strong> (${esc(acidoCalc?.acidLabel||'HNO₃')}).</span></div>
+            <div class="alert al-inf" style="margin-bottom:8px"><span>ℹ️</span><span>${TT(`Per portare l'acqua (pH ${aq.ph||'—'}, HCO₃⁻ ${aq.hco3} mg/L) a <strong>pH ${phFinale}</strong>: neutralizzati ${acido.meq.toFixed(2)} meq/L di HCO₃⁻. Cambiando il pH target, la dose di acido si aggiorna.`, `To bring the water (pH ${aq.ph||'—'}, HCO₃⁻ ${aq.hco3} mg/L) to <strong>pH ${phFinale}</strong>: ${acido.meq.toFixed(2)} meq/L of HCO₃⁻ neutralized. Changing the target pH updates the acid dose.`)}${pBufTxt}<br>${acBatchSummaryHtml}.</span></div>
             <div class="ri-grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
-              <div class="ri-box"><div class="ri-lbl">HNO₃ 38%</div><div class="ri-val">${acido.volHNO3.toFixed(1)}</div><div class="ri-sub">${TT('mL per','mL for')} ${volFinale1000L.toFixed(0)} L${(!isP && !isS && !isMix)?TT(' · scelto',' · selected'):isMix?` · ${TT('mix','mix')} ${mixML_N.toFixed(1)} mL`:''}${(getSale('HNO3')?.prezzo>0 && calcolaGrammiAcido(aq,phFinale,'HNO3')>0)?` · ${fmtEuro(calcolaGrammiAcido(aq,phFinale,'HNO3')*(getSale('HNO3')?.prezzo||0)/1000*(volFinale1000L/1000))}`:''}</div></div>
-              <div class="ri-box"><div class="ri-lbl">H₃PO₄ 75%</div><div class="ri-val">${acido.volH3PO4.toFixed(1)}</div><div class="ri-sub">${TT('mL per','mL for')} ${volFinale1000L.toFixed(0)} L${isP?TT(' · scelto',' · selected'):isMix?` · ${TT('mix','mix')} ${mixML_P.toFixed(1)} mL`:''}${(getSale('H3PO4')?.prezzo>0 && calcolaGrammiAcido(aq,phFinale,'H3PO4')>0)?` · ${fmtEuro(calcolaGrammiAcido(aq,phFinale,'H3PO4')*(getSale('H3PO4')?.prezzo||0)/1000*(volFinale1000L/1000))}`:''}</div></div>
-              <div class="ri-box"><div class="ri-lbl">H₂SO₄ 38%</div><div class="ri-val">${acido.volH2SO4.toFixed(1)}</div><div class="ri-sub">${TT('mL per','mL for')} ${volFinale1000L.toFixed(0)} L${isS?TT(' · scelto',' · selected'):''}${(getSale('H2SO4')?.prezzo>0 && calcolaGrammiAcido(aq,phFinale,'H2SO4')>0)?` · ${fmtEuro(calcolaGrammiAcido(aq,phFinale,'H2SO4')*(getSale('H2SO4')?.prezzo||0)/1000*(volFinale1000L/1000))}`:''}</div></div>
+              <div class="ri-box"><div class="ri-lbl">${esc(boxNLbl)}</div><div class="ri-val">${boxNVol.toFixed(1)}</div><div class="ri-sub">${TT('mL per','mL for')} ${volFinale1000L.toFixed(0)} L${isN?TT(' · scelto',' · selected'):isMix?` · ${TT('mix','mix')} ${mixML_N.toFixed(1)} mL`:''}${(getSale(boxNId)?.prezzo>0 && calcolaGrammiAcido(aq,phFinale,boxNId)>0)?` · ${fmtEuro(calcolaGrammiAcido(aq,phFinale,boxNId)*(getSale(boxNId)?.prezzo||0)/1000*(volFinale1000L/1000))}`:''}</div></div>
+              <div class="ri-box"><div class="ri-lbl">${esc(boxPLbl)}</div><div class="ri-val">${boxPVol.toFixed(1)}</div><div class="ri-sub">${TT('mL per','mL for')} ${volFinale1000L.toFixed(0)} L${isP?TT(' · scelto',' · selected'):isMix?` · ${TT('mix','mix')} ${mixML_P.toFixed(1)} mL`:''}${(getSale(boxPId)?.prezzo>0 && calcolaGrammiAcido(aq,phFinale,boxPId)>0)?` · ${fmtEuro(calcolaGrammiAcido(aq,phFinale,boxPId)*(getSale(boxPId)?.prezzo||0)/1000*(volFinale1000L/1000))}`:''}</div></div>
+              <div class="ri-box"><div class="ri-lbl">${esc(boxSLbl)}</div><div class="ri-val">${boxSVol.toFixed(1)}</div><div class="ri-sub">${TT('mL per','mL for')} ${volFinale1000L.toFixed(0)} L${isS?TT(' · scelto',' · selected'):''}${(getSale(boxSId)?.prezzo>0 && calcolaGrammiAcido(aq,phFinale,boxSId)>0)?` · ${fmtEuro(calcolaGrammiAcido(aq,phFinale,boxSId)*(getSale(boxSId)?.prezzo||0)/1000*(volFinale1000L/1000))}`:''}</div></div>
               <div class="ri-box"><div class="ri-lbl">${TT('HCO₃⁻ residuo','HCO₃⁻ residual')}</div><div class="ri-val">${acido.residuo.toFixed(2)}</div><div class="ri-sub">${TT('meq/L tampone','meq/L buffer')}</div></div>
             </div>
             <div style="font-size:.72rem;color:var(--ts);margin-top:8px">${TT(`Aggiungere l'acido nell'acqua di diluizione <strong>prima</strong> dei sali, mai nei concentrati. Le dosi dei sali tengono già conto dell'acido scelto (<strong>${notaAcidoSceltoIt}</strong>): puoi cambiare opzione in "Acido per i bicarbonati" e ricalcolare.`, `Add the acid to the dilution water <strong>before</strong> the salts, never to the concentrates. The salt doses already account for the selected acid (<strong>${notaAcidoSceltoEn}</strong>): you can change "Acid for bicarbonates" and recalculate.`)}</div>
@@ -7585,11 +7736,16 @@ const pannello = document.getElementById('info-tecniche');
 document.querySelectorAll('#risultato-stampa .tech-info').forEach(c=>pannello.appendChild(c));
 }
 {
+const snapAcidFactor = getAcidoModo()==='serbA' ? volA*(dilsMap.A||dil) : Math.max(1, numInput('vol-cisterna',1000));
+const snapIsMix = !!(acidoCalc && acidoCalc.tipo === 'MIX');
 const snapAcidUnit = acidoCalc ? (acidoCalc.volSelected!=null ? acidoCalc.volSelected : (acidoCalc.tipo==='H2SO4'?acidoCalc.volH2SO4:acidoCalc.tipo==='H3PO4'?acidoCalc.volH3PO4:acidoCalc.volHNO3)) : 0;
-const snapAcidBatch = snapAcidUnit * (getAcidoModo()==='serbA' ? volA*(dilsMap.A||dil) : Math.max(1, numInput('vol-cisterna',1000)));
-const snapAcidLine = (acidoCalc && aq && aq.hco3 > 50 && acidoCalc.meq > 0.01 && snapAcidBatch > 0) ? {
+const snapAcidBatch = snapAcidUnit * snapAcidFactor;
+const snapAcidDoseTxt = snapIsMix
+  ? `${((acidoCalc.volH3PO4||0)*snapAcidFactor).toFixed(1)} mL ${acidoCalc.labelP||'H₃PO₄ 75%'} + ${((acidoCalc.volHNO3||0)*snapAcidFactor).toFixed(1)} mL ${acidoCalc.labelN||'HNO₃ 38%'}`
+  : `${snapAcidBatch.toFixed(1)} mL`;
+const snapAcidLine = (acidoCalc && aq && aq.hco3 > 50 && acidoCalc.meq > 0.01 && (snapIsMix ? ((acidoCalc.volH3PO4||0)+(acidoCalc.volHNO3||0) > 0) : snapAcidBatch > 0)) ? {
   nome: acidoCalc.acidLabel || acidoNomeLbl || 'Acido',
-  doseTxt: `${snapAcidBatch.toFixed(1)} mL`
+  doseTxt: snapAcidDoseTxt
 } : null;
 const agroSnap = getAgroConfig();
 window._lastCalcSnapshot = {
@@ -7730,8 +7886,9 @@ if(lbl && val) ioniHtml += `<tr><td>${lbl}</td><td class="r"><strong>${val}</str
 }
 let acidoHtml = '';
 const acidoCard = [...contenuto.querySelectorAll('.card')].find(c => {
+if(c.dataset && c.dataset.printCard === 'acido') return true;
 const h = txt(c.querySelector('.ch'));
-return h.includes('\ud83e\uddea') && /Correzione pH|Bicarbonate Correction/.test(h);
+return h.includes('\ud83e\uddea') && /Correzione pH|Bicarbonate Correction/i.test(h);
 });
 if(acidoCard){
 let boxes = '';
@@ -7739,8 +7896,10 @@ const boxEls = acidoCard.querySelectorAll('.ri-box');
 boxEls.forEach(b => {
 boxes += `<div class="pbox amber"><div class="pl">${esc(txt(b.querySelector('.ri-lbl')).trim())}</div><div class="pv">${esc(txt(b.querySelector('.ri-val')).trim())}</div><div class="ps">${esc(txt(b.querySelector('.ri-sub')).trim())}</div></div>`;
 });
+const batchEl = acidoCard.querySelector('[data-acid-batch]');
+const batchTxt = batchEl ? esc(txt(batchEl).replace(/\s+/g,' ').trim()) : '';
 const note = esc(txt([...acidoCard.querySelectorAll('.cb > div')].pop()).trim());
-acidoHtml = `<div class="acid"><div class="acid-t">${TT('\ud83e\uddea Correzione pH / Bicarbonati','\ud83e\uddea pH / Bicarbonate Correction')}</div><div class="pgrid" style="grid-template-columns:repeat(${boxEls.length||3},1fr)">${boxes}</div>${note?`<div class="acid-n">${note}</div>`:''}</div>`;
+acidoHtml = `<div class="acid"><div class="acid-t">${TT('\ud83e\uddea Correzione pH / Bicarbonati','\ud83e\uddea pH / Bicarbonate Correction')}</div>${batchTxt?`<div class="acid-n" style="padding-top:2.5mm;padding-bottom:0;font-style:normal;font-weight:700;color:#4a3500">${batchTxt}</div>`:''}${boxEls.length?`<div class="pgrid" style="grid-template-columns:repeat(${boxEls.length},1fr)">${boxes}</div>`:''}${note?`<div class="acid-n">${note}</div>`:''}</div>`;
 }
 let avvisiHtml = '';
 const avvisoEl = [...contenuto.querySelectorAll('.alert')].find(a => txt(a).includes(t('js.avvisiManuali')));
@@ -8074,7 +8233,7 @@ const origSnapshot = calcRighe.map(r=>({...r}));
 // Il bilanciamento lavora sulle dosi NETTE (già corrette per l'acqua), le
 // stesse che il calcolo verifica: prima riduceva le dosi lorde e il calcolo
 // successivo le correggeva di nuovo.
-const nette = (aq && !statoCalc.nette) ? correggiDosi(calcRighe, aq, {phFinale}).righe : calcRighe.map(r=>({...r}));
+const nette = !statoCalc.nette ? correggiDosi(calcRighe, aq, {phFinale}).righe : calcRighe.map(r=>({...r}));
 const report = autoBilanciaSali(nette, aq, dil, {phFinale, forzaRiduzione:true});
 window._bilanciaRighe = report.righe; window._bilanciaPendingRighe = report.righe.map(r=>({...r}));
 window._bilanciaReport = report;
@@ -8709,7 +8868,7 @@ try{ localStorage.setItem('fc_use_calcinit', data.useCalcinit ? '1' : '0'); }cat
 }
 if(Array.isArray(data.lotti)){
 const SUBS_OK=['coco','rockwool','hydro','peat','soil'];
-const CLIM_OK=['standard','caldo','freddo'];
+const CLIM_MAP={standard:'standard',inverno:'inverno',estate:'estate',caldo:'estate',freddo:'inverno'};
 const validLotti = data.lotti
 .filter(x=>x && typeof x==='object' && !Array.isArray(x))
 .slice(0,100)
@@ -8722,7 +8881,7 @@ ph: cleanNum(x.ph, 5.8, 0, 14),
 vol: stripTags(x.vol||'').slice(0,40),
 costo: cleanNum(x.costo, 0, 0, 1e6),
 substrato: SUBS_OK.includes(x.substrato) ? x.substrato : 'coco',
-clima: CLIM_OK.includes(x.clima) ? x.clima : 'standard'
+clima: Object.hasOwn(CLIM_MAP, x.clima) ? CLIM_MAP[x.clima] : 'standard'
 }));
 saveLotti(validLotti);
 renderLottiTable();
@@ -9352,7 +9511,7 @@ const GUIDES_EN_HTML = `
 <div class="gcoco-card"><div class="gcoco-stage">Flowering / Fruiting</div><div class="gcoco-ec">EC 2.2 – 3.0</div><p>Target <code>150–180 mg/L Ca</code> (~880–1060 g/1000 L) against blossom-end rot and tip-burn.</p></div>
 </div>
 <ul>
-<li><strong>Ca(NO₃)₂·4H₂O vs Commercial Calcinit:</strong> FertiQuota defaults to pure tetrahydrate (<code>N 11.8% · Ca 17%</code>); if using Calcinit (<code>N 15.5%</code>, <code>Ca 19%</code>), update it in <strong>📦 Catalog</strong>.</li>
+<li><strong>Ca(NO₃)₂·4H₂O vs Commercial Calcinit:</strong> FertiQuota defaults to pure tetrahydrate (<code>N 11.8% · Ca 17%</code>); if using greenhouse Calcinit (<code>N 15.5%</code>, <code>Ca 19%</code>), enable the <em>"Use greenhouse Calcium Nitrate (Calcinit)"</em> checkbox in <strong>⚗️ Calculate</strong> (dedicated <code>CaNAgr</code> entry included in <strong>📦 Catalog</strong>).</li>
 <li><strong>Runoff monitoring (15–20% drain):</strong> track drain EC and pH regularly. Healthy coco runoff stays within <code>input EC + 0.5–1.0 mS/cm</code>.</li>
 </ul>
 <div class="guide-rec-box no-print" data-guide-gear="cocco"></div>
@@ -9727,7 +9886,7 @@ function renderTermsDialog(){
       <h3>4. Permitted Crops — Certified Industrial Hemp (Italian Law 242/2016)</h3>
       <p>The built-in <strong>"Industrial Hemp"</strong> profile refers exclusively to certified EU/national industrial hemp varieties grown in compliance with applicable law (such as Italian <strong>Law 242/2016</strong>). Any unlawful cultivation is strictly outside the intended scope.</p>
       <h3>5. Commercial Transparency (Amazon Associates &amp; PayPal)</h3>
-      <p><strong>No direct sales &amp; VAT notice:</strong> FertiQuota is an independent informational project run by a private individual without a VAT number; no direct sale of goods or services takes place on this site. <strong>Affiliate disclosure (#ad):</strong> As an Amazon Associate I earn from qualifying purchases (Tag <code>${esc(AFFILIATE_CONFIG.tags.default)}</code>), at no extra cost to you. External links lead to third-party merchants subject to their own Terms of Sale. Any contributions made via PayPal are strictly voluntary project donations and do not establish a commercial contract.</p>
+      <p><strong>No direct sales &amp; VAT notice:</strong> ${p.vatNumber ? `Operated by <strong>${esc(p.controllerName)}</strong> (VAT number: <code>${esc(p.vatNumber)}</code>${p.legalAddress ? `, ${esc(p.legalAddress)}` : ''})` : 'FertiQuota is an independent informational project run by a private individual without a VAT number'}; no direct sale of goods or services takes place on this site. <strong>Affiliate disclosure (#ad):</strong> As an Amazon Associate I earn from qualifying purchases (Tag <code>${esc(AFFILIATE_CONFIG.tags.default)}</code>), at no extra cost to you. External links lead to third-party merchants subject to their own Terms of Sale. Any contributions made via PayPal are strictly voluntary project donations and do not establish a commercial contract.</p>
       <h3>6. Copyright &amp; Software License</h3>
       <p>© 2026 <strong>${esc(p.controllerName)}</strong> (<a href="mailto:${esc(p.controllerEmail)}">${esc(p.controllerEmail)}</a>) — All rights reserved (proprietary software license, see <code>LICENSE</code>). Bundled typefaces (<em>Inter</em>, <em>JetBrains Mono</em>) licensed under <strong>SIL Open Font License 1.1</strong> (<code>fonts/OFL.txt</code>).</p>
     `;
@@ -9742,7 +9901,7 @@ function renderTermsDialog(){
       <h3>4. Ambito colturale — Canapa industriale (Legge 242/2016)</h3>
       <p>Il profilo predefinito <strong>«Canapa industriale»</strong> si riferisce esclusivamente alla canapa agricola e industriale da seme/fibra certificata ai sensi della <strong>Legge 2 dicembre 2016, n. 242</strong> e della normativa europea vigente. È escluso qualsiasi impiego illecito.</p>
       <h3>5. Trasparenza commerciale (Affiliazione Amazon &amp; PayPal)</h3>
-      <p><strong>Assenza di vendite dirette e P.IVA:</strong> FertiQuota è un progetto informativo indipendente curato da un privato privo di Partita IVA; su questo sito non viene effettuata alcuna vendita diretta di beni o servizi. <strong>Informativa affiliazione (#pubblicità):</strong> In qualità di Affiliato Amazon, ricevo un guadagno dagli acquisti idonei effettuati tramite i link con Tag <code>${esc(AFFILIATE_CONFIG.tags.default)}</code>, senza alcun sovrapprezzo per l'utente. Eventuali contributi tramite PayPal costituiscono donazioni volontarie a sostegno del progetto e non generano obblighi contrattuali.</p>
+      <p><strong>Assenza di vendite dirette e P.IVA:</strong> ${p.vatNumber ? `Servizio gestito da <strong>${esc(p.controllerName)}</strong> (Partita IVA: <code>${esc(p.vatNumber)}</code>${p.legalAddress ? `, ${esc(p.legalAddress)}` : ''})` : 'FertiQuota è un progetto informativo indipendente curato da un privato privo di Partita IVA'}; su questo sito non viene effettuata alcuna vendita diretta di beni o servizi. <strong>Informativa affiliazione (#pubblicità):</strong> In qualità di Affiliato Amazon, ricevo un guadagno dagli acquisti idonei effettuati tramite i link con Tag <code>${esc(AFFILIATE_CONFIG.tags.default)}</code>, senza alcun sovrapprezzo per l'utente. Eventuali contributi tramite PayPal costituiscono donazioni volontarie a sostegno del progetto e non generano obblighi contrattuali.</p>
       <h3>6. Copyright e Licenza Software</h3>
       <p>© 2026 <strong>${esc(p.controllerName)}</strong> (<a href="mailto:${esc(p.controllerEmail)}">${esc(p.controllerEmail)}</a>) — Tutti i diritti riservati (licenza proprietaria, vedi <code>LICENSE</code>). Font locali <em>Inter</em> e <em>JetBrains Mono</em> distribuiti sotto licenza <strong>SIL Open Font License 1.1</strong> (<code>fonts/OFL.txt</code>).</p>
     `;
@@ -10089,6 +10248,20 @@ try{ chk.checked = localStorage.getItem('fc_use_calcinit') === '1'; }catch(e){ c
 }
 function toggleCalcinitPreference(on){
 try{ localStorage.setItem('fc_use_calcinit', on ? '1' : '0'); }catch(e){}
+if(statoCalc.nette && !statoCalc.target && Array.isArray(calcRighe) && calcRighe.length){
+syncDomCalc();
+const fromId = on ? 'CaN' : 'CaNAgr', toId = on ? 'CaNAgr' : 'CaN';
+const sFrom = getSale(fromId), sTo = getSale(toId);
+if(sFrom && sTo && isDisponibile(toId) && calcRighe.some(r => r && r.id === fromId)){
+const ratio = (sFrom.el?.Ca || 1) / (sTo.el?.Ca || 1);
+calcRighe.forEach((r, i) => {
+if(r && r.id === fromId){
+calcRighe[i] = { ...r, id:toId, nome:salNome(sTo), prezzo:sTo.prezzo||0, dose:Math.round((+r.dose||0)*ratio*10)/10 };
+}
+});
+renderCalcTabella();
+}
+}
 if(document.getElementById('risultato-stampa')) calcola({noScroll:true});
 }
 function aggiungiTamponeKHCO3(grammi){
@@ -10331,14 +10504,17 @@ return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewB
 function encodeRecipeShareHash(snap){
 const src = snap || window._lastCalcSnapshot;
 const aq = src?.aq || collectAcqua();
-const righe = (src?.righe || calcRighe || []).filter(r => r && r.id && r.id!=='__custom' && (+r.dose||0)>0);
+const hasNetSrc = !!(src && Array.isArray(src.righe));
+const righe = (hasNetSrc ? src.righe : (calcRighe || [])).filter(r => r && r.id && r.id!=='__custom' && (+r.dose||0)>0);
 const payload = {
 v:1,
+u: (hasNetSrc || statoCalc.nette) ? 1 : 0,
 n: stripTags(src?.nome || document.getElementById('lbl-ricetta-caricata')?.textContent || '').slice(0,36),
 p: [numInput('volA',100), numInput('volB',100), usaSerbC?numInput('volC',100):100, numInput('diluizione',100), numInput('ph-finale',PH_DEFAULT), usaSerbC?1:0, numInput('dilB',100), numInput('dilC',100), document.getElementById('chk-dil-asim')?.checked?1:0, getAcidoModo()==='serbA'?1:0],
 a: [+(aq.ec||0),+(aq.ph||7),+(aq.temp||20),+(aq.ca||0),+(aq.mg||0),+(aq.k||0),+(aq.na||0),+(aq.so4||0),+(aq.cl||0),+(aq.hco3||0),+(aq.no3||0),+(aq.fe||0),+(aq.b||0),+(aq.mn||0),+(aq.zn||0),+(aq.cu||0), aq.acido||'auto'],
 r: righe.map(r => [r.id, Math.round((+r.dose||0)*100)/100, r.serb||''])
 };
+if(aq && (aq.acido==='mix'||aq.acido==='MIX') && Number.isFinite(aq.mixPTarget)) payload.m = Math.round(aq.mixPTarget*10)/10;
 const bin = unescape(encodeURIComponent(JSON.stringify(payload)));
 return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
@@ -10360,7 +10536,7 @@ const el = document.getElementById('aq-'+k);
 if(el && vals[idx] !== undefined) el.value = cleanNum(vals[idx], 0, 0, AQ_MAX[k]||1e6);
 });
 const acSel = document.getElementById('acido-tipo');
-if(acSel && vals[16] && ['auto','mix','HNO3','HNO3_53','HNO3_60','H3PO4','H3PO4_85','H2SO4','H2SO4_50'].includes(vals[16])){
+if(acSel && vals[16] && ['none','auto','mix','HNO3','HNO3_53','HNO3_60','H3PO4','H3PO4_85','H2SO4','H2SO4_50'].includes(vals[16])){
 acSel.value = vals[16];
 }
 window._activePreset = 'personalizzata';
@@ -10386,11 +10562,17 @@ d.r.forEach(item => {
 if(!Array.isArray(item) || !isSafeId(item[0])) return;
 const inf = getSale(item[0]); if(!inf) return;
 const dose = cleanNum(item[1], 0, 0, 5000);
-if(dose > 0) rows.push({ id:inf.id, nome:salNome(inf), dose, prezzo:inf.prezzo||0, fixed:true });
+const serb = ['A','B','C'].includes(item[2]) ? item[2] : undefined;
+if(dose > 0) rows.push({ id:inf.id, nome:salNome(inf), dose, prezzo:inf.prezzo||0, fixed:true, ...(serb?{serb}:{}) });
 });
 if(rows.length){
 ricettaCaricata = { nome: sanitizeName(d.n || TT('Ricetta condivisa','Shared recipe')) };
 resetStatoCalc(null);
+if(d.u !== 0) statoCalc.nette = true;
+if(typeof d.m === 'number' && Number.isFinite(d.m)){
+ultimoMixPTarget = cleanNum(d.m, 35, 0, 500);
+ultimoAcidoChiave = chiaveAcido(getAcqua(), numInput('ph-finale', PH_DEFAULT));
+}
 calcRighe = rows;
 const lblRic = document.getElementById('lbl-ricetta-caricata');
 if(lblRic) lblRic.textContent = ricettaCaricata.nome;
@@ -10554,10 +10736,12 @@ return `<tr><td>${esc(dt)}</td><td><strong>${esc(stripTags(x.nome))}</strong></t
 function esportaLottiCSV(){
 const arr = loadLotti();
 const rows = [['DateISO','Recipe','Tanks','EC_mScm','pH','Cost_EUR','Substrate','Climate']];
-arr.forEach(x => rows.push([x.ts, String(x.nome||'').replace(/"/g,'""'), x.vol||'', x.ec||0, x.ph||0, x.costo||0, x.substrato||'coco', x.clima||'standard']));
+// Testo libero: neutralizza formule (CSV injection) — l'escape delle virgolette avviene una sola volta sotto
+const safeTxt = v => { const s = String(v==null?'':v).replace(/[<>]/g,''); return /^[=+\-@\t\r]/.test(s) ? "'"+s : s; };
+arr.forEach(x => rows.push([x.ts, safeTxt(x.nome), safeTxt(x.vol), x.ec||0, x.ph||0, x.costo||0, safeTxt(x.substrato||'coco'), safeTxt(x.clima||'standard')]));
 const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
 try{
-const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'});
 const url = URL.createObjectURL(blob);
 const a = document.createElement('a');
 a.href = url; a.download = `fertiquota-lotti-${new Date().toISOString().slice(0,10)}.csv`;

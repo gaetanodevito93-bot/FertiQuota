@@ -32,6 +32,8 @@
 //   S26. Correzioni minori (costo, EC concentrato, calcite, NH₄, acido, UI)
 //   S27. Pannello "Info tecniche": schede tecniche nascoste dopo il calcolo
 //   S28. 3 soluzioni madri su 3 serbatoi, pH di default 5.8, acido automatico
+//   S29. Regressioni motore e UI (SI con acido, applicaBilanciamento, checkNeedSerbC, sali Ca custom, speciate)
+//   S30. UX snella: flusso in 2 click, serbatoi in primo piano, ricalcolo istantaneo
 //   S31. Acido automatico: è davvero il più efficace (matrice completa, end-to-end)
 //   S32. Costi soluzioni madre, acido, volumi asimmetrici e sync prezzi
 //   S33. Ciclo di vita Splash Screen
@@ -43,6 +45,10 @@
 //   S39. Audit GDPR completo (font locali, Consent Mode v2, GA4/AdSense HTTP Gate, cookie purge, fail-closed, policy Art. 13)
 //   S40. Audit finale pre-pubblicazione (congruenza nomi, SEO, i18n SVG/title, integrità codice/docs)
 //   S41. Audit legale, CRO 100% affiliazione (IT/EN, ogni tab), bug fix live Chromium & layout CSS
+//   S42. Audit pre-rilascio (expandElementRefs, H₂SO₄/NaMoO₄, micro scoperti, isSafeId/CSP, tastiera & GDPR)
+//   S43. UX Guidata, 36 sali, ossidi, chimica avanzata, grafici SVG/QR/Pesata, stampa White-Label & Backup v2
+//   S44. Audit pre-consegna (10 opzioni acido + Mix Pesata, idempotenza #r=/QR, stampa pH/concentrati, Calcinit/VPD grammi, lotti, scorta acido, timer/UI/WCAG)
+//   S45. Bug residui (CSV lotti escape/injection, micro acqua con MixCh/MixNoFe, FeSO4, bilancio H⁺/OH⁻, og-card/versione SW)
 //
 // Uso:  node tests/run-tests.js   (in automatico: hook tests/hooks/pre-commit e GitHub Actions)
 // Requisiti: Playwright + Chromium (vedi tests/README.md)
@@ -259,7 +265,7 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
     });
     return problemi;
   });
-  check('autoRisolvi separa sempre le coppie critiche (36 fasi verificate)', tanks.length === 0, tanks.slice(0, 5).join('; '));
+  check('autoRisolvi separa sempre le coppie critiche (35 fasi verificate)', tanks.length === 0, tanks.slice(0, 5).join('; '));
 
   // ────────────────────────────────────────────────
   console.log('\n═══ S7. verificaSicurezza rileva i conflitti forzati ═══');
@@ -3833,6 +3839,377 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
     Object.values(s43.chemAdv).every(Boolean), JSON.stringify(s43.chemAdv));
   check('S43.4: 3 grafici SVG in info tecniche, drenaggio, QR SVG + #r= round-trip, stampa White-Label + Reg. 2019/1148, Backup v2 & GDPR Art. 45 + #ad',
     Object.values(s43.misc).every(Boolean) && backupV2Ok, JSON.stringify({ ...s43.misc, backupV2Ok }));
+
+  // ────────────────────────────────────────────────
+  console.log('\n═══ S44. Audit pre-consegna: 10 opzioni acido + Mix Pesata, idempotenza #r=/QR, stampa pH/concentrati, Calcinit/VPD grammi, lotti, scorta acido, timer/UI/WCAG ═══');
+  {
+    const s44ConsoleErrs = [];
+    const onConsoleErr = m => { if (m.type() === 'error') s44ConsoleErrs.push(m.text()); };
+    page.on('console', onConsoleErr);
+
+    // S44.1 — Tutte le 10 opzioni acido su acqua dura senza ReferenceError né fallback d'errore
+    const acidModesRes = await page.evaluate(() => {
+      const modes = ['auto', 'none', 'HNO3', 'HNO3_53', 'HNO3_60', 'H3PO4', 'H3PO4_85', 'H2SO4', 'H2SO4_50', 'mix'];
+      const crashes = [];
+      for (const m of modes) {
+        eseguiReset();
+        presetAcqua('dura');
+        selPianta('pomodoro', 'builtin');
+        selFase(1);
+        caricaRicettaCorrente();
+        const sel = document.getElementById('acido-tipo');
+        sel.value = m;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        const txt = document.getElementById('calc-out').innerText;
+        const hasErr = /Verifica chimica precisa non disponibile/i.test(txt);
+        const hasPhCard = m === 'none' ? true : /Correzione pH \/ Bicarbonati/i.test(txt);
+        if (hasErr || !hasPhCard) crashes.push({ mode: m, hasErr, hasPhCard });
+      }
+      eseguiReset();
+      return crashes;
+    });
+    check('S44.1: tutte le 10 opzioni acido (incluso Mix H3PO4+HNO3) renderizzano la scheda pH senza ReferenceError',
+      acidModesRes.length === 0 && s44ConsoleErrs.length === 0,
+      JSON.stringify({ acidModesRes, s44ConsoleErrs }));
+    page.off('console', onConsoleErr);
+
+    // S44.2 — Pesata Guidata (_lastCalcSnapshot.acidLine) in modalità Mix riporta entrambi gli acidi
+    const mixSnap = await page.evaluate(() => {
+      eseguiReset();
+      presetAcqua('dura');
+      selPianta('pomodoro', 'builtin'); selFase(1); caricaRicettaCorrente();
+      const sel = document.getElementById('acido-tipo');
+      sel.value = 'mix';
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      const acidLine = window._lastCalcSnapshot?.acidLine;
+      eseguiReset();
+      return acidLine;
+    });
+    check('S44.2: _lastCalcSnapshot.acidLine in modalità Mix riporta sia H3PO4 sia HNO3',
+      !!(mixSnap && /H₃PO₄|H3PO4/.test(mixSnap.doseTxt || '') && /HNO₃|HNO3/.test(mixSnap.doseTxt || '')),
+      JSON.stringify(mixSnap));
+
+    // S44.3 — Idempotenza round-trip #r= / QR / repeatLastCalc() su acqua minerale
+    const shareIdem = await page.evaluate(() => {
+      eseguiReset();
+      presetAcqua('media');
+      selPianta('pomodoro', 'builtin'); selFase(1); caricaRicettaCorrente();
+      const ec1 = window._lastCalcSnapshot.ecFin;
+      const caN1 = window._lastCalcSnapshot.righe.find(r => r.id === 'CaN')?.dose || 0;
+      repeatLastCalc();
+      const ec2 = window._lastCalcSnapshot.ecFin;
+      const caN2 = window._lastCalcSnapshot.righe.find(r => r.id === 'CaN')?.dose || 0;
+      eseguiReset();
+      return { ec1, ec2, caN1, caN2 };
+    });
+    check('S44.3: round-trip #r= / Riprendi ultima ricetta idempotente su acqua media (no doppia sottrazione)',
+      Math.abs(shareIdem.ec1 - shareIdem.ec2) < 0.02 && Math.abs(shareIdem.caN1 - shareIdem.caN2) < 2,
+      JSON.stringify(shareIdem));
+
+    // S44.4 — Toggle #chk-calcinit-agri attivo anche sulle 35 ricette predefinite (modo grammi)
+    const calcinitBuiltin = await page.evaluate(() => {
+      eseguiReset();
+      presetAcqua('media');
+      selPianta('pomodoro', 'builtin'); selFase(1); caricaRicettaCorrente();
+      document.getElementById('chk-calcinit-agri').checked = true;
+      toggleCalcinitPreference(true);
+      const ids = window._lastCalcSnapshot.righe.map(r => r.id);
+      eseguiReset();
+      return ids;
+    });
+    check('S44.4: toggle Calcinit (#chk-calcinit-agri) sostituisce CaN con CaNAgr sulle ricette predefinite',
+      calcinitBuiltin.includes('CaNAgr') && !calcinitBuiltin.includes('CaN'),
+      JSON.stringify(calcinitBuiltin));
+
+    // S44.5 — Clima / VPD scala EC anche sulle ricette predefinite (modo grammi)
+    const climaBuiltin = await page.evaluate(() => {
+      eseguiReset();
+      presetAcqua('media');
+      selPianta('pomodoro', 'builtin'); selFase(1); caricaRicettaCorrente();
+      const ecStd = window._lastCalcSnapshot.ecFin;
+      document.getElementById('clima-stagione').value = 'inverno';
+      onAgroOptionChange();
+      const ecInv = window._lastCalcSnapshot.ecFin;
+      document.getElementById('clima-stagione').value = 'estate';
+      onAgroOptionChange();
+      const ecEst = window._lastCalcSnapshot.ecFin;
+      eseguiReset();
+      return { ecStd, ecInv, ecEst };
+    });
+    check('S44.5: Clima/VPD scala EC in Inverno (+20%) ed Estate (-15%) sulle ricette predefinite',
+      climaBuiltin.ecInv > climaBuiltin.ecStd * 1.10 && climaBuiltin.ecEst < climaBuiltin.ecStd * 0.92,
+      JSON.stringify(climaBuiltin));
+
+    // S44.6 — Stampa A4 include la sezione .acid e rispetta le gradazioni concentrate (es. HNO3 60%)
+    const printAcid60 = await page.evaluate(() => {
+      eseguiReset();
+      presetAcqua('dura');
+      selPianta('pomodoro', 'builtin'); selFase(1); caricaRicettaCorrente();
+      const sel = document.getElementById('acido-tipo');
+      sel.value = 'HNO3_60';
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      let printHtml = '';
+      const origLancia = window.lanciaStampa;
+      window.lanciaStampa = h => { printHtml = h; };
+      stampaMiscela();
+      window.lanciaStampa = origLancia;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = printHtml;
+      const txt = tmp.querySelector('.acid')?.innerText.replace(/\s+/g, ' ').trim() || '';
+      eseguiReset();
+      return txt;
+    });
+    check('S44.6: stampa A4 include box Correzione pH con HNO3 60% senza marcare HNO3 38% come scelto',
+      /60%/.test(printAcid60) && !/HNO₃ 38%\s+[\d.]+\s+mL per \d+ L · scelto/.test(printAcid60),
+      printAcid60.slice(0, 160));
+
+    // S44.7 — Round-trip export/import JSON v2 preserva clima inverno/estate nei lotti
+    const lottiClimaRt = await page.evaluate(async () => {
+      eseguiReset();
+      document.getElementById('clima-stagione').value = 'inverno';
+      selPianta('pomodoro', 'builtin'); selFase(1); caricaRicettaCorrente();
+      salvaLottoDaPesata();
+      document.getElementById('clima-stagione').value = 'estate';
+      calcola({ noScroll: true });
+      salvaLottoDaPesata();
+      let exported = '';
+      const origBlob = window.Blob;
+      window.Blob = function(parts, opts) { exported = String(parts[0] || ''); return new origBlob(parts, opts); };
+      const origClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function() {};
+      esportaDati();
+      HTMLAnchorElement.prototype.click = origClick;
+      window.Blob = origBlob;
+      eseguiReset();
+      const f = new File([exported], 'backup.json', { type: 'application/json' });
+      importaDati({ files: [f], value: '' });
+      await new Promise(r => setTimeout(r, 100));
+      const res = loadLotti().map(l => l.clima);
+      eseguiReset();
+      return res;
+    });
+    check('S44.7: importaDati preserva clima "inverno" ed "estate" nello storico lotti',
+      lottiClimaRt.includes('inverno') && lottiClimaRt.includes('estate'),
+      JSON.stringify(lottiClimaRt));
+
+    // S44.8 — Coerenza valori EC/Ca tra card acqua in Guide e presetAcqua()
+    const gwDiffs = await page.evaluate(() => {
+      const diffs = [];
+      document.querySelectorAll('#guide-water-quickstart .gw-card[data-preset]').forEach(btn => {
+        const p = btn.dataset.preset;
+        const ecCard = parseFloat(((btn.querySelector('.gw-card-meta')?.textContent || '').match(/EC\s+([\d.]+)/) || [])[1]);
+        const caCard = parseFloat(((TRANSLATIONS.it[`gw.${p}.desc`] || '').match(/Ca\s+([\d.]+)/) || [])[1]);
+        presetAcqua(p);
+        const aq = collectAcqua();
+        if (Math.abs(ecCard - aq.ec) > 0.005 || Math.abs(caCard - aq.ca) > 0.5) diffs.push({ p, ecCard, ec: aq.ec, caCard, ca: aq.ca });
+      });
+      presetAcqua('media');
+      return diffs;
+    });
+    check('S44.8: le 5 card acqua rapida in Guide coincidono con i valori caricati da presetAcqua()',
+      gwDiffs.length === 0, JSON.stringify(gwDiffs));
+
+    // S44.9 — scegliAcido rispetta la scorta di magazzino
+    const autoAcidStock = await page.evaluate(() => {
+      eseguiReset();
+      scorta.delete('HNO3'); saveScorta();
+      presetAcqua('dura');
+      const c = scegliAcido(getAcqua(), 5.8, { righe: [{ id: 'CaN', dose: 800 }, { id: 'KNO3', dose: 500 }, { id: 'KH2PO4', dose: 170 }] });
+      scorta.add('HNO3'); saveScorta();
+      eseguiReset();
+      return c?.tipo;
+    });
+    check('S44.9: scegliAcido evita HNO3 38% quando è segnato non disponibile in scorta',
+      autoAcidStock !== 'HNO3', String(autoAcidStock));
+
+    // S44.10 & S44.11 — Pulizia timer Pesata Guidata alla chiusura modale, assenza refuso .btn-sc e 100% solidi in SOLUBILITA_G_L
+    const uiCleanup = await page.evaluate(() => {
+      eseguiReset();
+      selPianta('pomodoro', 'builtin'); selFase(1);
+      const badBtnSc = document.querySelectorAll('.btn-sc').length;
+      const missingSol = SALI_DEFAULT.filter(s => !s.isLiquid && !Object.hasOwn(SOLUBILITA_G_L, s.id)).map(s => s.id);
+      const fileInpAria = !!document.getElementById('ie-file-input')?.getAttribute('aria-label');
+      caricaRicettaCorrente();
+      openPesataModal();
+      togglePesataTimer();
+      closeModal('modal-pesata');
+      const timerLeaked = _pesataIntv !== null;
+      if (_pesataIntv) resetPesataTimer();
+      eseguiReset();
+      return { badBtnSc, timerLeaked, missingSol, fileInpAria };
+    });
+    check('S44.10: closeModal("modal-pesata") ferma il setInterval del cronometro', !uiCleanup.timerLeaked);
+    check('S44.11: nessun refuso .btn-sc, aria-label su #ie-file-input e 100% sali solidi coperti in SOLUBILITA_G_L',
+      uiCleanup.badBtnSc === 0 && uiCleanup.fileInpAria && uiCleanup.missingSol.length === 0,
+      JSON.stringify(uiCleanup));
+
+    // S44.12 & S44.13 — Invarianti chimici: bilancio protonico serbatoi e conservazione massa speciateFull
+    const chemInv = await page.evaluate(() => {
+      const ph = {
+        kh2po4: stimaPhSerbatoio([{ id: 'KH2PO4', dose: 1000 }], 1, 20),
+        khco3: stimaPhSerbatoio([{ id: 'KHCO3', dose: 1000 }], 1, 20),
+        k2sio3: stimaPhSerbatoio([{ id: 'K2SiO3', dose: 1000 }], 1, 20),
+        koh: stimaPhSerbatoio([{ id: 'KOH', dose: 1000 }], 1, 20),
+      };
+      const s = { Ca: 18000, Mg: 5000, K: 32000, NH4: 1500, Na: 400, NO3: 22000, Cl: 600, S: 11000, P: 4500, HCO3meq: 0.5 };
+      const sp = speciateFull(s, 4.8, 28);
+      const f = sp.free, p = sp.pairs;
+      const totCa = (f.Ca + p.CaSO4 + p.CaHCO3 + p.CaCO3 + p.CaH2PO4 + p.CaHPO4) * 1000 * MM.Ca;
+      const relErrCa = Math.abs(totCa - s.Ca) / s.Ca;
+      return { ph, model: sp.model, relErrCa };
+    });
+    check('S44.12: stimaPhSerbatoio accurato su KH2PO4 (~4.7), KHCO3 (~8.2), K2SiO3 (~11.6) e KOH (~12.0)',
+      chemInv.ph.kh2po4 >= 4.3 && chemInv.ph.kh2po4 <= 5.0 &&
+      chemInv.ph.khco3 >= 7.9 && chemInv.ph.khco3 <= 8.5 &&
+      chemInv.ph.k2sio3 >= 11.1 && chemInv.ph.koh >= 11.8,
+      JSON.stringify(chemInv.ph));
+    check('S44.13: speciateFull conserva la massa stechiometrica in regime SIT (< 0.01%)',
+      chemInv.model === 'SIT' && chemInv.relErrCa < 1e-4,
+      JSON.stringify(chemInv));
+
+    // S44.14 & S44.15 — Integrità referral Amazon su sali custom e asset offline sw.js
+    const amzCustom = await page.evaluate(() => {
+      eseguiReset();
+      catalogo.push({ id: 'CustSaleS44', nome: 'Sale Test S44', cat: 'macro', serb: 'A', prezzo: 2, ecC: 0.8, custom: true, el: { K: 30 } });
+      saveCatalogo(); renderCatalogo(); renderAttrezzatura();
+      const anchors = [...document.querySelectorAll('a[href*="amazon"]')];
+      const bad = anchors.filter(a => {
+        const u = new URL(a.href);
+        const rel = (a.getAttribute('rel') || '').split(/\s+/);
+        return !(u.hostname === 'www.amazon.it' && u.searchParams.get('tag') === DEFAULT_AMAZON_TAG &&
+                 a.getAttribute('target') === '_blank' && rel.includes('sponsored') && rel.includes('nofollow') && rel.includes('noopener'));
+      });
+      eseguiReset();
+      return { total: anchors.length, bad: bad.length };
+    });
+    check('S44.14: 100% link Amazon (inclusi sali custom) con tag referral, target="_blank" e rel="sponsored nofollow noopener"',
+      amzCustom.total >= 55 && amzCustom.bad === 0, JSON.stringify(amzCustom));
+
+    const swShell44 = fs.readFileSync(path.join(APPDIR, 'sw.js'), 'utf8');
+    const swMatch44 = swShell44.match(/const APP_SHELL\s*=\s*\[([\s\S]*?)\];/);
+    const swEntries44 = swMatch44 ? [...swMatch44[1].matchAll(/'([^']+)'/g)].map(x => x[1]).filter(x => x !== './') : [];
+    const swMissing44 = swEntries44.filter(rel => !fs.existsSync(path.join(APPDIR, rel.replace(/^\.\//, ''))));
+    const swSafeFallback44 = /Response\.error\(\)/.test(swShell44);
+    check('S44.15: tutti gli asset APP_SHELL di sw.js esistono su disco con fallback offline Response.error()',
+      swEntries44.length >= 10 && swMissing44.length === 0 && swSafeFallback44,
+      JSON.stringify({ count: swEntries44.length, swMissing44, swSafeFallback44 }));
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // S45 — Bug residui post-audit: CSV lotti, micro acqua con Mix, FeSO4, H⁺/OH⁻, asset
+  // ════════════════════════════════════════════════════════════
+  console.log('\n═══ S45. Bug residui: CSV lotti (escape/injection), micro acqua con MixCh/MixNoFe, FeSO4, bilancio H⁺/OH⁻, og-card ═══');
+  {
+    const s45Errs = [];
+    const onErr45 = m => { if (m.type() === 'error') s45Errs.push(m.text()); };
+    page.on('console', onErr45);
+
+    // S45.1 — CSV: virgolette con escape singolo e neutralizzazione formule
+    const csv45 = await page.evaluate(() => {
+      eseguiReset();
+      saveLotti([
+        { ts: '2026-12-01T10:00:00.000Z', nome: 'Pomodoro "Cherry"', vol: 'A 100 L', ec: 2, ph: 5.8, costo: 1.5 },
+        { ts: '2026-12-02T10:00:00.000Z', nome: '=HYPERLINK("http://x")', vol: '+1', ec: 1.8, ph: 5.9, costo: 1 }
+      ]);
+      const csv = esportaLottiCSV();
+      eseguiReset();
+      return csv;
+    });
+    check('S45.1: CSV lotti con virgolette escapate una sola volta e celle formula neutralizzate (=, +)',
+      csv45.includes('"Pomodoro ""Cherry"""') && !csv45.includes('""""Cherry') &&
+      csv45.includes('"\'=HYPERLINK(""http://x"")"') && csv45.includes('"\'+1"'),
+      csv45.slice(0, 400));
+
+    // S45.2–S45.4 — correggiDosi: micro dell'acqua con mix multi-micro e FeSO4
+    const micro45 = await page.evaluate(() => {
+      eseguiReset();
+      const mk = arr => arr.map(([id, dose]) => ({ id, dose, nome: salNome(getSale(id)), prezzo: 0 }));
+      const righe = mk([['CaN', 530], ['KNO3', 240], ['KH2PO4', 132], ['MgNO3', 295], ['MixCh', 25]]);
+      const aq = { ec: 0.3, ph: 7, ca: 20, mg: 5, k: 1, na: 10, cl: 10, so4: 10, hco3: 60, no3: 5, fe: 0, b: 0.8, mn: 0, zn: 0, cu: 0, acido: 'none' };
+      const orig = profiloDaRighe(righe, null);
+      const r1 = correggiDosi(righe, aq); const f1 = profiloDaRighe(r1.righe, aq, r1.acido);
+      const mix1 = (r1.righe.find(r => r.id === 'MixCh') || {}).dose;
+      // senza sali singoli in scorta: riduzione limitata (≥ 75% del target)
+      ['FeEDTA','FeDTPA','FeEDDHA','MnEDTA','ZnEDTA','CuEDTA','NaMoO4','MnSO4','ZnSO4','CuSO4','FeSO4'].forEach(id => scorta.delete(id));
+      const r2 = correggiDosi(righe, aq); const f2 = profiloDaRighe(r2.righe, aq, r2.acido);
+      eseguiReset();
+      // FeSO4 ridotto dal Fe dell'acqua
+      const rFe = mk([['CaN', 530], ['KNO3', 240], ['KH2PO4', 132], ['MgNO3', 295], ['FeSO4', 10], ['H3BO3', 2]]);
+      const r3 = correggiDosi(rFe, { ...aq, b: 0, fe: 1.0 });
+      const fe3 = (r3.righe.find(r => r.id === 'FeSO4') || {}).dose;
+      // acqua senza micro: il mix resta invariato
+      const r4 = correggiDosi(righe, { ...aq, b: 0 });
+      const mix4 = (r4.righe.find(r => r.id === 'MixCh') || {}).dose;
+      const rel = (a, b) => Math.abs(a - b) / b;
+      return {
+        mix1, B1: f1.B, relFe1: rel(f1.Fe, orig.Fe), relMn1: rel(f1.Mn, orig.Mn), relZn1: rel(f1.Zn, orig.Zn), relMo1: rel(f1.Mo, orig.Mo),
+        mix2: (r2.righe.find(r => r.id === 'MixCh') || {}).dose, B2: f2.B, Mn2: f2.Mn, Mn0: orig.Mn, Bno: 0.8 + orig.B,
+        added2: r2.righe.filter(r => r._aggiunto && getSale(r.id).cat === 'micro').length,
+        fe3, mix4
+      };
+    });
+    check('S45.2: acqua con B 0.8 mg/L e MixCh → mix sostituito da sali singoli, B non raddoppiato e Fe/Mn/Zn/Mo entro ±10% del profilo',
+      micro45.mix1 < 25 && micro45.B1 <= 0.85 && micro45.relFe1 < 0.1 && micro45.relMn1 < 0.1 && micro45.relZn1 < 0.1 && micro45.relMo1 < 0.15,
+      JSON.stringify(micro45));
+    check('S45.3: senza sali singoli in scorta il mix è ridotto solo fino al 75% del target degli altri micro (B ridotto, Mn ≥ 74%)',
+      micro45.mix2 < 25 && micro45.added2 === 0 && micro45.B2 < micro45.Bno - 0.05 && micro45.Mn2 >= micro45.Mn0 * 0.74,
+      JSON.stringify(micro45));
+    check('S45.4: FeSO4 ridotto dal Fe dell\'acqua (10 → ~5 g/1000L) e MixCh invariato con acqua priva di micro',
+      micro45.fe3 > 4 && micro45.fe3 < 6 && micro45.mix4 === 25,
+      JSON.stringify({ fe3: micro45.fe3, mix4: micro45.mix4 }));
+
+    // S45.5 — meqBalance include H⁺ e OH⁻
+    const meq45 = await page.evaluate(() => {
+      const s = { Ca: 0, Mg: 0, K: 0, NH4: 0, Na: 0, NO3: 0, SO4: 0, Cl: 0, P: 0, HCO3: 0 };
+      try { const a = meqBalance(s, 3), b = meqBalance(s, 11); return { catAcid: a.cat, anBase: b.an }; } catch (e) { return { err: e.message }; }
+    });
+    check('S45.5: meqBalance conteggia H⁺ (pH 3 → ~1 meq/L cationi) e OH⁻ (pH 11 → ~1 meq/L anioni)',
+      !meq45.err && Math.abs(meq45.catAcid - 1) < 0.05 && Math.abs(meq45.anBase - 1) < 0.05, JSON.stringify(meq45));
+
+    // S45.6 — og-card compressa e coerenza versione SW nel README
+    const og = fs.readFileSync(path.join(APPDIR, 'icons', 'og-card.png'));
+    const ogW = og.readUInt32BE(16), ogH = og.readUInt32BE(20);
+    const swVer = (fs.readFileSync(path.join(APPDIR, 'sw.js'), 'utf8').match(/CACHE_VERSION\s*=\s*'([^']+)'/) || [])[1];
+    const readme45 = fs.readFileSync(path.join(APPDIR, 'README.md'), 'utf8');
+    const manuale45 = fs.readFileSync(path.join(APPDIR, 'MANUALE_TECNICO.md'), 'utf8');
+    check('S45.6: og-card.png 1200×630 < 250 KB e CACHE_VERSION di sw.js citata in README e MANUALE_TECNICO',
+      ogW === 1200 && ogH === 630 && og.length < 250 * 1024 && !!swVer && readme45.includes('`' + swVer + '`') && manuale45.includes("'" + swVer + "'"),
+      JSON.stringify({ ogW, ogH, kb: Math.round(og.length / 1024), swVer }));
+
+    // S45.7 — calcola() con campi acqua vuoti (aq === null) applica comunque Calcinit e Clima/VPD
+    const noWater45 = await page.evaluate(() => {
+      eseguiReset();
+      ['ec','ca','mg','k','na','so4','cl','hco3','no3','fe','b','mn','zn','cu'].forEach(k => {
+        const el = document.getElementById('aq-' + k); if (el) el.value = '0';
+      });
+      const aqNull = getAcqua() === null;
+      selPianta('pomodoro', 'builtin');
+      selFase(1);
+      caricaRicettaCorrente();
+      const baseTxt = document.getElementById('calc-out').innerText;
+      const chkCalc = document.getElementById('chk-use-calcinit');
+      if (chkCalc) { chkCalc.checked = true; toggleCalcinitPreference(true); }
+      const selClima = document.getElementById('clima-stagione');
+      if (selClima) { selClima.value = 'inverno'; selClima.dispatchEvent(new Event('change', { bubbles: true })); }
+      calcola({ noScroll: true });
+      const agroTxt = document.getElementById('calc-out').innerText;
+      if (chkCalc) { chkCalc.checked = false; toggleCalcinitPreference(false); }
+      if (selClima) { selClima.value = 'standard'; selClima.dispatchEvent(new Event('change', { bubbles: true })); }
+      eseguiReset();
+      return {
+        aqNull,
+        hasCalcinit: /Calcinit|15\.5|Agricolo|Agricultural/i.test(agroTxt),
+        hasAgroHdr: /opzioni agronomiche|agronomic options/i.test(agroTxt),
+        changed: agroTxt !== baseTxt
+      };
+    });
+    check('S45.7: calcola() con acqua vuota (aq === null) applica comunque Calcinit e Clima/VPD',
+      noWater45.aqNull && noWater45.hasCalcinit && noWater45.hasAgroHdr && noWater45.changed,
+      JSON.stringify(noWater45));
+
+    page.off('console', onErr45);
+    check('S45.8: nessun errore console durante S45', s45Errs.length === 0, JSON.stringify(s45Errs.slice(0, 5)));
+  }
 
   console.log(`\n════════════════════════════════════════`);
   console.log(`RISULTATO FINALE: ${pass} passati, ${fail} falliti`);
