@@ -91,13 +91,42 @@ Servita via HTTP(S), FertiQuota è installabile e utilizzabile offline. I pezzi:
 | File | Ruolo |
 |---|---|
 | `manifest.webmanifest` | Metadati d'installazione: nome, `display: standalone`, `theme_color`, icone. `start_url` e `scope` sono **relativi**, così la PWA funziona anche da una sottocartella (es. GitHub Pages). |
-| `sw.js` | Service worker (`CACHE_VERSION = 'v1.0.5'`). **Install**: precache dell'app shell (HTML, manifest, icone, 4 font WOFF2 locali). **Activate**: pulizia delle cache vecchie. **Fetch**: *network-first* per l'HTML (prende l'ultima versione se online, altrimenti la cache) e *cache-first* per gli asset statici inclusi i font self-hosted. |
+| `sw.js` | Service worker (`CACHE_VERSION = 'v1.0.6'`). **Install**: precache dell'app shell (HTML, manifest, icone, 4 font WOFF2 locali). **Activate**: pulizia delle cache vecchie. **Fetch**: *network-first* per l'HTML (prende l'ultima versione se online, altrimenti la cache) e *cache-first* per gli asset statici inclusi i font self-hosted. |
 | `icons/` | Icone PNG 192/512, una **maskable** 512, apple-touch-icon 180 e card social `og-card.png` (1200×630). |
 | `fonts/` | Font locali WOFF2 (*Inter* e *JetBrains Mono*) con licenza `OFL.txt` (SIL Open Font License 1.1). |
 
 Nell'`<head>` ci sono `<link rel="manifest">`, l'apple-touch-icon e i meta Apple; a fine `<body>` uno script registra il service worker **solo se `location.protocol`** inizia con `http` — da `file://` non fa nulla. Un pulsante flottante "Installa app" compare quando il browser emette `beforeinstallprompt` e sparisce dopo l'installazione.
 
 Regola operativa: **a ogni modifica dell'app, incrementa `CACHE_VERSION` in `sw.js`** per invalidare la cache e propagare la nuova versione ai dispositivi che l'hanno installata.
+
+### 2.5 Macchine a stati esplicite e registro `window.FCState`
+
+Senza introdurre librerie esterne né build step, l'applicazione espone il registro dichiarativo `window.FCState` che formalizza **12 macchine a stati** prima implicite:
+
+| ID macchina | Attributo DOM (`<html>`) | Stati principali |
+|---|---|---|
+| `splash` | `data-fc-splash` | `animating`, `reduced_wait`, `fading`, `removed` |
+| `router` | `data-fc-tab` | `guide`, `acqua`, `ricette`, `calcola`, `catalogo`, `attrezzatura`, `dati` |
+| `flow` | `data-fc-flow` | `idle`, `step_1_water`, `step_2_recipes`, `step_3_calc`, `step_4_weighing`, `batch_logged` |
+| `water` | `data-fc-water` | `unset`, `preset_ottima`, `preset_media`, `preset_dura`, `preset_osmosi`, `preset_piovana`, `saved_profile`, `custom` |
+| `calc` | `data-fc-calc` | `empty`, `validation_error`, `rendered_fresh`, `rendered_stale`, `balancing_preview`, `auto_balanced` |
+| `tankC` | `data-fc-tank-c` | `auto_off`, `auto_on`, `manual_off`, `manual_on` |
+| `acid` | `data-fc-acid` | `auto_cisterna`, `auto_serbA`, `mix_cisterna`, `mix_serbA`, `manual_cisterna`, `manual_serbA`, `none` |
+| `recipes` | `data-fc-recipes` | `browsing_none`, `browsing_builtin`, `browsing_custom`, `creating`, `editing` |
+| `catalog` | `data-fc-catalog` | `browsing_all`, `browsing_in`, `browsing_out`, `creating_elemental`, `creating_oxide`, `editing_elemental`, `editing_oxide` |
+| `overlays` | `data-fc-modal` | `none`, `custom_modal`, `native_dialog`, `confirm_delete` |
+| `pesata` | `data-fc-pesata` | `closed_idle`, `open_idle`, `open_in_progress`, `open_timer_running`, `open_complete`, `batch_logged` |
+| `gdpr_pwa` | `data-fc-gdpr` | `pending`, `rejected`, `analytics_only`, `ads_only`, `all_granted` |
+
+API di introspezione per sviluppatori e agenti automatici:
+
+- `FCState.describe()` — restituisce lo schema dichiarativo di tutte le 12 macchine (stati ammessi, transizioni, attributo DOM, chiavi `localStorage`).
+- `FCState.snapshot()` — fotografa stato e contesto correnti di ogni macchina.
+- `FCState.get(id)` — stato e contesto della singola macchina.
+- `FCState.history` e `CustomEvent('fc:transition')` su `window` — buffer circolare delle ultime 60 transizioni (`{ seq, ts, machine, event, from, to, detail }`).
+- `FCState.assertInvariants()` — verifica in runtime 10 invarianti strutturali (stati validi, unica tab/pannello attivo, coerenza `inert`, pulizia `_pendingDelete`, esclusività `#gf-step-4`, visibilità `#calc-stale-bar`, `#chk-serbC`, `#ing-density`, blocco GA4 senza consenso e `html[lang]`).
+
+I valori live sono sempre derivati dalle variabili e dal DOM esistenti: la retrocompatibilità con il codice storico e la suite Playwright resta totale.
 
 ---
 

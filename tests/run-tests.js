@@ -4211,6 +4211,287 @@ const close = (a, b, tol) => Math.abs(a - b) <= tol;
     check('S45.8: nessun errore console durante S45', s45Errs.length === 0, JSON.stringify(s45Errs.slice(0, 5)));
   }
 
+  console.log('\n═══ S46. Macchine a stati esplicite (window.FCState), invarianti & regressioni UX/DX/AX ═══');
+  {
+    const s46Errs = [];
+    const onErr46 = msg => { if (msg.type() === 'error') s46Errs.push(msg.text()); };
+    const onPageErr46 = err => s46Errs.push(String(err));
+    page.on('console', onErr46);
+    page.on('pageerror', onPageErr46);
+
+    // S46.1 — Registry schema, DOM mirrors, fc:transition events, showTab invalid guard, invariants
+    const s46_1 = await page.evaluate(() => {
+      eseguiReset();
+      const desc = window.FCState && FCState.describe();
+      const snap = window.FCState && FCState.snapshot();
+      const expectedAttrs = [
+        'data-fc-splash', 'data-fc-tab', 'data-fc-flow', 'data-fc-water',
+        'data-fc-calc', 'data-fc-tank-c', 'data-fc-acid', 'data-fc-recipes',
+        'data-fc-catalog', 'data-fc-modal', 'data-fc-pesata', 'data-fc-gdpr'
+      ];
+      const allAttrsPresent = expectedAttrs.every(a => document.documentElement.hasAttribute(a));
+      const events = [];
+      const handler = e => events.push(e.detail);
+      window.addEventListener('fc:transition', handler);
+      showTab('acqua');
+      const tabBeforeBad = document.documentElement.getAttribute('data-fc-tab');
+      showTab('nonexistent-tab-xyz');
+      const tabAfterBad = document.documentElement.getAttribute('data-fc-tab');
+      const activePanelsAfterBad = document.querySelectorAll('.panel.active').length;
+      showTab('calcola');
+      window.removeEventListener('fc:transition', handler);
+      const inv = FCState.assertInvariants();
+      return {
+        machineCount: Array.isArray(desc) ? desc.length : 0,
+        snapKeys: snap ? Object.keys(snap.states).length : 0,
+        allAttrsPresent,
+        eventCount: events.length,
+        hasRouterEvent: events.some(e => e.machine === 'router' && e.event === 'navigate' && e.to === 'calcola'),
+        badGuardOk: tabBeforeBad === 'acqua' && tabAfterBad === 'acqua' && activePanelsAfterBad === 1,
+        inv
+      };
+    });
+    check('S46.1: FCState espone 12 macchine, attributi data-fc-*, eventi fc:transition, guardia showTab e invarianti ok',
+      s46_1.machineCount === 12 && s46_1.snapKeys === 12 && s46_1.allAttrsPresent &&
+      s46_1.hasRouterEvent && s46_1.badGuardOk && s46_1.inv.ok,
+      JSON.stringify(s46_1));
+
+    // S46.2 — calc validation_error auto-recovery, stale banner, IT/EN report preservation
+    const s46_2 = await page.evaluate(() => {
+      eseguiReset();
+      selPianta('pomodoro', 'builtin');
+      selFase(1);
+      caricaRicettaCorrente();
+      // Validation error & auto-recovery without clicking Calcola
+      const volA = document.getElementById('volA');
+      volA.value = '0';
+      volA.dispatchEvent(new Event('change', { bubbles: true }));
+      const errState = document.documentElement.getAttribute('data-fc-calc');
+      const invErr = FCState.assertInvariants();
+      volA.value = '100';
+      volA.dispatchEvent(new Event('input', { bubbles: true }));
+      const recoveredState = document.documentElement.getAttribute('data-fc-calc');
+      const recoveredHasRes = !!document.getElementById('risultato-stampa');
+      // Manual dose edit -> stale banner -> recalculate -> fresh
+      const doseInp = document.querySelector('#calc-tbody input[data-campo="dose"]');
+      const origDose = doseInp.value;
+      doseInp.value = String((+origDose || 100) + 10);
+      doseInp.dispatchEvent(new Event('input', { bubbles: true }));
+      const staleBar = document.getElementById('calc-stale-bar');
+      const staleState = document.documentElement.getAttribute('data-fc-calc');
+      const staleVisible = !!(staleBar && !staleBar.hidden && getComputedStyle(staleBar).display !== 'none');
+      staleBar.querySelector('button').click();
+      const freshAfterBtn = document.documentElement.getAttribute('data-fc-calc');
+      const staleHiddenAfter = !!(staleBar && staleBar.hidden);
+      // Preserve recalculation report across IT -> EN -> IT
+      toggleScortaUI('KH2PO4', false);
+      ricalcolaConDisponibili();
+      const hasRecalcIt = /Ricalcolo con gli ingredienti disponibili/i.test(document.getElementById('calc-out').innerText);
+      setLang('en');
+      const hasRecalcEn = /Recalculation with available ingredients/i.test(document.getElementById('calc-out').innerText);
+      setLang('it');
+      toggleScortaUI('KH2PO4', true);
+      // Preserve balancing preview report & doses across IT -> EN -> IT
+      selPianta('pomodoro', 'builtin');
+      selFase(2);
+      caricaRicettaCorrente();
+      presetAcqua('dura');
+      document.getElementById('ph-finale').value = '7.0';
+      calcola({ noScroll: true });
+      calcolaBilanciato();
+      const previewStateIt = document.documentElement.getAttribute('data-fc-calc');
+      const hasBalIt = /Bilanciamento Sali — Report Deviazioni/i.test(document.getElementById('calc-out').innerText);
+      setLang('en');
+      const previewStateEn = document.documentElement.getAttribute('data-fc-calc');
+      const hasBalEn = /Salt Balancing — Deviation Report/i.test(document.getElementById('calc-out').innerText);
+      setLang('it');
+      eseguiReset();
+      return {
+        errState, invErrOk: invErr.ok, recoveredState, recoveredHasRes,
+        staleState, staleVisible, freshAfterBtn, staleHiddenAfter,
+        hasRecalcIt, hasRecalcEn, previewStateIt, previewStateEn, hasBalIt, hasBalEn
+      };
+    });
+    check('S46.2: auto-recovery da validation_error, #calc-stale-bar e conservazione report ricalcolo/bilanciamento in IT↔EN',
+      s46_2.errState === 'validation_error' && s46_2.invErrOk &&
+      s46_2.recoveredState === 'rendered_fresh' && s46_2.recoveredHasRes &&
+      s46_2.staleState === 'rendered_stale' && s46_2.staleVisible &&
+      s46_2.freshAfterBtn === 'rendered_fresh' && s46_2.staleHiddenAfter &&
+      s46_2.hasRecalcIt && s46_2.hasRecalcEn &&
+      s46_2.previewStateIt === 'balancing_preview' && s46_2.previewStateEn === 'balancing_preview' &&
+      s46_2.hasBalIt && s46_2.hasBalEn,
+      JSON.stringify(s46_2));
+
+    // S46.3 — tankC custom volC round-trip via #r=, expanded chiaveAcido, disabled vol-cisterna
+    const s46_3 = await page.evaluate(() => {
+      eseguiReset();
+      selPianta('pomodoro', 'builtin');
+      selFase(1);
+      caricaRicettaCorrente();
+      toggleSerbC(true);
+      const vc = document.getElementById('volC');
+      vc.value = '250';
+      vc.dispatchEvent(new Event('change', { bubbles: true }));
+      const code = encodeRecipeShareHash();
+      eseguiReset();
+      // Ensure #volC does not exist before applying share hash
+      const volCBeforeHash = !!document.getElementById('volC');
+      applyRecipeHashPayload(code);
+      const usaSerbCAfter = usaSerbC;
+      const volCAfterHash = document.getElementById('volC')?.value;
+      const tankCState = document.documentElement.getAttribute('data-fc-tank-c');
+      // chiaveAcido invalidates on temp, clima, and Calcinit
+      const aqBase = getAcqua();
+      const kBase = chiaveAcido(aqBase, 5.8);
+      const kTemp = chiaveAcido({ ...aqBase, temp: 12 }, 5.8);
+      const clEl = document.getElementById('clima-stagione');
+      clEl.value = 'inverno';
+      const kClima = chiaveAcido(aqBase, 5.8);
+      clEl.value = 'standard';
+      const chkCi = document.getElementById('chk-calcinit-agri');
+      chkCi.checked = true;
+      toggleCalcinitPreference(true);
+      const kCalcinit = chiaveAcido(aqBase, 5.8);
+      chkCi.checked = false;
+      toggleCalcinitPreference(false);
+      // acido-modo = serbA disables #vol-cisterna
+      const amEl = document.getElementById('acido-modo');
+      amEl.value = 'serbA';
+      toggleVolCisternaVis();
+      const cisDisabledSerbA = !!document.getElementById('vol-cisterna')?.disabled;
+      amEl.value = 'cisterna';
+      toggleVolCisternaVis();
+      const cisEnabledCisterna = !document.getElementById('vol-cisterna')?.disabled;
+      const inv = FCState.assertInvariants();
+      eseguiReset();
+      return {
+        volCBeforeHash, usaSerbCAfter, volCAfterHash, tankCState,
+        keyTempDiff: kBase !== kTemp,
+        keyClimaDiff: kBase !== kClima,
+        keyCalcinitDiff: kBase !== kCalcinit,
+        cisDisabledSerbA, cisEnabledCisterna, invOk: inv.ok
+      };
+    });
+    check('S46.3: #r= ripristina volC=250 su pagina pulita, chiaveAcido invalida su T/clima/Calcinit e #vol-cisterna disabled in serbA',
+      !s46_3.volCBeforeHash && s46_3.usaSerbCAfter && s46_3.volCAfterHash === '250' &&
+      s46_3.tankCState === 'manual_on' &&
+      s46_3.keyTempDiff && s46_3.keyClimaDiff && s46_3.keyCalcinitDiff &&
+      s46_3.cisDisabledSerbA && s46_3.cisEnabledCisterna && s46_3.invOk,
+      JSON.stringify(s46_3));
+
+    // S46.4 — water saved profile badge sync & trace micro <details> auto-open
+    const s46_4 = await page.evaluate(() => {
+      eseguiReset();
+      const det = document.getElementById('acqua-micro-details');
+      if (det) det.open = false;
+      presetAcqua('osmosi');
+      document.getElementById('aq-b').value = '0.4';
+      document.getElementById('acqua-profilo-nome').value = 'Osmosi Test B';
+      salvaProfiloAcqua();
+      // Now switch to hard water preset, then load saved RO profile
+      presetAcqua('dura');
+      const duraBadge = document.getElementById('ricette-acqua-badge')?.textContent || '';
+      if (det) det.open = false;
+      caricaProfiloAcqua(0);
+      const ricBadge = document.getElementById('ricette-acqua-badge')?.textContent || '';
+      const calcBadge = document.getElementById('calc-acqua-badge')?.textContent || '';
+      const waterState = document.documentElement.getAttribute('data-fc-water');
+      const microOpened = !!(det && det.open);
+      eseguiReset();
+      return { duraBadge, ricBadge, calcBadge, waterState, microOpened };
+    });
+    check('S46.4: caricaProfiloAcqua aggiorna badge Ricette/Calcola senza preset stantii e riapre #acqua-micro-details per B > 0',
+      /Acqua dura|Hard water/.test(s46_4.duraBadge) &&
+      s46_4.ricBadge.includes('Osmosi Test B') && !/Acqua dura|Hard water/.test(s46_4.ricBadge) &&
+      s46_4.calcBadge.includes('Osmosi Test B') &&
+      s46_4.waterState === 'saved_profile' && s46_4.microOpened,
+      JSON.stringify(s46_4));
+
+    // S46.5 — flow Step 4 exclusivity, batch_logged, same-snapshot checklist persistence & new-batch reset
+    const s46_5 = await page.evaluate(() => {
+      eseguiReset();
+      selPianta('pomodoro', 'builtin');
+      selFase(1);
+      caricaRicettaCorrente();
+      openPesataModal();
+      const s4Open = document.getElementById('gf-step-4').classList.contains('active');
+      const s3WhileOpen = document.getElementById('gf-step-3').classList.contains('active');
+      togglePesataRow(0, true);
+      _pesataSeconds = 42;
+      document.getElementById('pesata-timer-val').textContent = '00:42';
+      closeModal('modal-pesata');
+      const s4AfterClose = document.getElementById('gf-step-4').classList.contains('active');
+      const s3AfterClose = document.getElementById('gf-step-3').classList.contains('active');
+      const invAfterClose = FCState.assertInvariants();
+      // Reopen same snapshot -> row 0 remains checked & timer preserved
+      openPesataModal();
+      const row0Kept = !!_pesataItems[0]?.checked;
+      const secsKept = _pesataSeconds;
+      // Log batch -> Step 4 becomes .done
+      salvaLottoDaPesata();
+      const s4Done = document.getElementById('gf-step-4').classList.contains('done');
+      const flowDoneState = document.documentElement.getAttribute('data-fc-flow');
+      // Calculate a different stage -> checklist & timer reset to 00:00
+      openPesataModal();
+      _pesataSeconds = 35;
+      document.getElementById('pesata-timer-val').textContent = '00:35';
+      closeModal('modal-pesata');
+      selFase(2);
+      caricaRicettaCorrente();
+      const timerResetTxt = document.getElementById('pesata-timer-val')?.textContent || '';
+      openPesataModal();
+      const newItemsReset = _pesataItems.every(x => !x.checked);
+      closeModal('modal-pesata');
+      const invFinal = FCState.assertInvariants();
+      eseguiReset();
+      return {
+        s4Open, s3WhileOpen, s4AfterClose, s3AfterClose, invAfterCloseOk: invAfterClose.ok,
+        row0Kept, secsKept, s4Done, flowDoneState, timerResetTxt, newItemsReset, invFinalOk: invFinal.ok
+      };
+    });
+    check('S46.5: Step 4 esclusivo su closeModal, checklist persistente sullo stesso lotto, .done dopo salvaLotto e reset su nuova ricetta',
+      s46_5.s4Open && !s46_5.s3WhileOpen && !s46_5.s4AfterClose && s46_5.s3AfterClose && s46_5.invAfterCloseOk &&
+      s46_5.row0Kept && s46_5.secsKept === 42 && s46_5.s4Done && s46_5.flowDoneState === 'batch_logged' &&
+      s46_5.timerResetTxt === '00:00' && s46_5.newItemsReset && s46_5.invFinalOk,
+      JSON.stringify(s46_5));
+
+    // S46.6 — catalog bidirectional oxide conversion (KH2PO4) & modal-del Escape cleanup
+    await page.evaluate(() => {
+      editIngrediente('KH2PO4');
+      window._s46_khOrigP = getSale('KH2PO4').el.P;
+      toggleIngOxideMode(true);
+      window._s46_khOxP = parseFloat(document.getElementById('ing-P').value);
+      salvaIngrediente();
+      window._s46_khSavedP = getSale('KH2PO4').el.P;
+      // Open delete confirmation and dismiss with Escape
+      eliminaRicetta(0);
+    });
+    await page.keyboard.press('Escape');
+    const s46_6 = await page.evaluate(() => {
+      const pendingAfterEsc = window._pendingDelete;
+      const inv = FCState.assertInvariants();
+      const res = {
+        origP: window._s46_khOrigP,
+        oxP: window._s46_khOxP,
+        savedP: window._s46_khSavedP,
+        pendingAfterEsc,
+        invOk: inv.ok,
+        violations: inv.violations
+      };
+      eseguiReset();
+      return res;
+    });
+    check('S46.6: toggleIngOxideMode bidirezionale preserva stechiometria KH2PO4 (22.8% P) ed Escape pulisce _pendingDelete',
+      Math.abs(s46_6.oxP - (s46_6.origP / 0.4364)) < 0.1 &&
+      Math.abs(s46_6.savedP - s46_6.origP) < 1e-6 &&
+      s46_6.pendingAfterEsc === null && s46_6.invOk,
+      JSON.stringify(s46_6));
+
+    page.off('console', onErr46);
+    page.off('pageerror', onPageErr46);
+    check('S46.7: nessun errore console/pageerror durante S46', s46Errs.length === 0, JSON.stringify(s46Errs.slice(0, 5)));
+  }
+
   console.log(`\n════════════════════════════════════════`);
   console.log(`RISULTATO FINALE: ${pass} passati, ${fail} falliti`);
   if (failures.length) { console.log('\nFallimenti:'); failures.forEach(f => console.log('  • ' + f)); }
