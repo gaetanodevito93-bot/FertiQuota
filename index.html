@@ -671,6 +671,7 @@ body:has(#gdpr-banner:not([hidden])) #pwa-install{visibility:hidden!important;po
 /* Guided Flow Stepper Bar */
 .guided-flow-bar{width:100%;max-width:900px;margin:10px auto 0;padding:0 12px}
 .guided-flow-bar[hidden]{display:none!important}
+.alert[hidden],#calc-stale-bar[hidden]{display:none!important}
 .gf-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:rgba(255,255,255,.88);border:1px solid var(--bo);border-radius:10px;padding:7px;box-shadow:0 4px 16px rgba(15,53,40,.06)}
 .gf-step{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:8px;border:1px solid transparent;background:var(--cr);color:var(--ts);text-align:left;cursor:pointer;transition:var(--transition);min-width:0;font-family:inherit}
 .gf-step:hover{border-color:var(--vc);background:#fff;color:var(--vs)}
@@ -788,10 +789,13 @@ body:has(#gdpr-banner:not([hidden])) #pwa-install{visibility:hidden!important;po
 var s=document.getElementById('splash');if(!s)return;
 try{if(localStorage.getItem('fc_lang')==='en'){var tg=s.querySelector('.splash-tag');if(tg)tg.textContent='Fertigation Calculator';}}catch(e){}
 var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+window._fcSplashState=reduce?'reduced_wait':'animating';
+document.documentElement.setAttribute('data-fc-splash',window._fcSplashState);
 var hidden=false,removed=false;
-function removeSplash(){if(removed)return;removed=true;if(s.parentNode)s.parentNode.removeChild(s);}
+function removeSplash(){if(removed)return;removed=true;window._fcSplashState='removed';document.documentElement.setAttribute('data-fc-splash','removed');if(window.FCState)FCState.transition('splash','remove');if(s.parentNode)s.parentNode.removeChild(s);}
 function hideSplash(){
 if(hidden)return;hidden=true;
+window._fcSplashState='fading';document.documentElement.setAttribute('data-fc-splash','fading');if(window.FCState)FCState.transition('splash','hide');
 s.classList.add('splash-hide');
 s.addEventListener('transitionend',function onEnd(e){
 if(e.target===s&&(!e.propertyName||e.propertyName==='opacity')){s.removeEventListener('transitionend',onEnd);removeSplash();}
@@ -1314,16 +1318,16 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 <div class="cb" style="padding:10px 12px">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:8px">
 <div class="field" style="margin-bottom:0"><label for="volA" data-i18n="calcola.serbA">Serbatoio A (L)</label>
-<div class="urow"><input type="number" id="volA" value="100" min="1" oninput="if(document.getElementById('risultato-stampa')&&+this.value>=1)calcola({noScroll:true})" onchange="if(document.getElementById('risultato-stampa'))calcola({noScroll:true})"><span class="utag">L</span></div>
+<div class="urow"><input type="number" id="volA" value="100" min="1" oninput="if(canAutoRecalc()&&+this.value>=1)calcola({noScroll:true})" onchange="if(canAutoRecalc())calcola({noScroll:true})"><span class="utag">L</span></div>
 </div>
 <div class="field" style="margin-bottom:0"><label for="volB" data-i18n="calcola.serbB">Serbatoio B (L)</label>
-<div class="urow"><input type="number" id="volB" value="100" min="1" oninput="if(document.getElementById('risultato-stampa')&&+this.value>=1)calcola({noScroll:true})" onchange="if(document.getElementById('risultato-stampa'))calcola({noScroll:true})"><span class="utag">L</span></div>
+<div class="urow"><input type="number" id="volB" value="100" min="1" oninput="if(canAutoRecalc()&&+this.value>=1)calcola({noScroll:true})" onchange="if(canAutoRecalc())calcola({noScroll:true})"><span class="utag">L</span></div>
 </div>
 <div class="field" style="margin-bottom:0"><label for="diluizione"><span data-i18n="calcola.diluzione">Fattore diluizione 1 : X</span> <span class="tw"><span class="ii" tabindex="0" role="button" aria-label="Info">i</span><span class="tip" data-i18n="calcola.dil.tip">1 L concentrato produce X L soluzione finale. ⚠️ Più X è grande, più la soluzione madre è concentrata e maggiore il rischio precipitazioni. Es: 1:200 = madre 200× concentrata (rischio alto). 1:50 = madre 50× concentrata (più sicuro). Il motore suggerirà il fattore ottimale in base alle dosi inserite.</span></span></label>
-<div class="urow"><span class="utag">1 :</span><input type="number" id="diluizione" value="100" min="1" oninput="aggiornaDiluizioneWarning();if(document.getElementById('risultato-stampa')&&+this.value>=1)calcola({noScroll:true})" onchange="aggiornaDiluizioneWarning();if(document.getElementById('risultato-stampa'))calcola({noScroll:true})"></div>
+<div class="urow"><span class="utag">1 :</span><input type="number" id="diluizione" value="100" min="1" oninput="aggiornaDiluizioneWarning();if(canAutoRecalc()&&+this.value>=1)calcola({noScroll:true})" onchange="aggiornaDiluizioneWarning();if(canAutoRecalc())calcola({noScroll:true})"></div>
 </div>
 <div class="field" style="margin-bottom:0"><label for="ph-finale"><span data-i18n="calcola.phFinale">pH soluzione finale</span> <span class="tw"><span class="ii" tabindex="0" role="button" aria-label="Info">i</span><span class="tip" data-i18n="calcola.ph.tip">pH a cui la soluzione finale viene mantenuta in coltura (correzione con acido/base). Determina il rischio di precipitazione del fosfato di calcio: a pH ≤ 6 il fosfato resta in soluzione, sopra 6.3 tende a precipitare. Il motore usa questo valore per la verifica anti-precipitazione e può suggerirti il pH ottimale.</span></span></label>
-<div class="urow"><span class="utag">pH</span><input type="number" id="ph-finale" value="5.8" min="4.5" max="7.5" step="0.1" oninput="if(document.getElementById('risultato-stampa')&&+this.value>=3&&+this.value<=9)calcola({noScroll:true})" onchange="if(document.getElementById('calc-out').innerHTML.trim())calcola({noScroll:true})"></div>
+<div class="urow"><span class="utag">pH</span><input type="number" id="ph-finale" value="5.8" min="4.5" max="7.5" step="0.1" oninput="if(canAutoRecalc()&&+this.value>=3&&+this.value<=9)calcola({noScroll:true})" onchange="if(document.getElementById('calc-out').innerHTML.trim())calcola({noScroll:true})"></div>
 </div>
 </div>
 <div class="quick-chips no-print" style="margin-bottom:8px" role="group" aria-label="Scorciatoie serbatoi e diluizione" data-i18n-aria="aria.quickChips">
@@ -1456,6 +1460,10 @@ Gli ingredienti evidenziati in rosso non sono presenti nel tuo magazzino. Puoi r
 </div>
 </div>
 </div>
+</div>
+<div id="calc-stale-bar" class="alert al-inf no-print" role="status" hidden style="margin-bottom:10px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+<span data-i18n="calcola.staleMsg">⚠️ Hai modificato sali o scorta dopo l'ultimo calcolo: i dosaggi qui sotto non sono ancora aggiornati.</span>
+<button type="button" class="btn btn-pr btn-sm" style="width:auto" onclick="calcola({noScroll:true})" data-i18n="calcola.staleBtn">🔄 Aggiorna dosaggi</button>
 </div>
 <div id="calc-out">
 <div class="ph"><p data-i18n-html="calcola.placeholder">Inserisci i parametri e premi <strong>Calcola Dosaggi</strong> oppure carica una ricetta dalla scheda Ricette.</p></div>
@@ -2328,6 +2336,10 @@ it: {
 'print.safetyReg1148': 'Avviso Reg. UE 2019/1148: ricetta contenente precursori regolamentati — conservare sotto chiave, etichettare e destinare a esclusivo uso professionale/agricolo.',
 'print.qrHint': 'Scansiona il QR per riaprire questa formulazione esatta su FertiQuota:',
 'attr.buyAd': 'Vedi su Amazon · #ad',
+'calcola.staleMsg': "⚠️ Hai modificato sali o scorta dopo l'ultimo calcolo: i dosaggi qui sotto non sono ancora aggiornati.",
+'calcola.staleBtn': '🔄 Aggiorna dosaggi',
+'gf.sub.pesataOk': 'Lotto registrato ✓',
+'pwa.installBtn': '⬇️ Installa app',
 },
 en: {
 'header.subtitle': '— Mother solution calculator for fertigation ',
@@ -2793,6 +2805,10 @@ en: {
 'print.safetyReg1148': 'EU Regulation 2019/1148 notice: regulated precursor substances detected in this batch — store locked, label clearly and keep records for lawful agricultural use.',
 'print.qrHint': 'Scan QR to reopen this exact batch in FertiQuota:',
 'attr.buyAd': 'View on Amazon · #ad',
+'calcola.staleMsg': '⚠️ Salts or stock changed since the last calculation: the doses below are out of date.',
+'calcola.staleBtn': '🔄 Update doses',
+'gf.sub.pesataOk': 'Batch logged ✓',
+'pwa.installBtn': '⬇️ Install app',
 }
 };
 let currentLang = localStorage.getItem('fc_lang') || 'it';
@@ -2820,7 +2836,8 @@ calcRighe.forEach(r=>{ if(r && r.id && r.id!=='__custom'){ const inf=getSale(r.i
 renderCalcTabella();
 }
 if(document.getElementById('calc-out').querySelector('#risultato-stampa')){
-calcola({noScroll:true});
+_inLangRecalc = true;
+try{ calcola({noScroll:true}); } finally { _inLangRecalc = false; }
 if(infoOpen) toggleInfoTecniche(true);
 }
 aggiornaStat();
@@ -2854,6 +2871,8 @@ ingCat.options[0].textContent = t('cat.macro');
 ingCat.options[1].textContent = t('cat.micro');
 ingCat.options[2].textContent = t('cat.ph');
 }
+const pwaBtn = document.getElementById('pwa-install');
+if(pwaBtn) pwaBtn.textContent = t('pwa.installBtn');
 if(typeof updateSaliPrepBadge==='function') updateSaliPrepBadge();
 if(typeof renderGuidesLang==='function') renderGuidesLang();
 if(typeof renderAttrezzatura==='function') renderAttrezzatura();
@@ -2865,6 +2884,7 @@ if(typeof renderGuideQuickstart==='function') renderGuideQuickstart();
 if(typeof calcolaDrenaggio==='function') calcolaDrenaggio();
 if(typeof renderLottiTable==='function') renderLottiTable();
 if(typeof syncIngOxideLabels==='function') syncIngOxideLabels();
+if(window.FCState) FCState.syncDom();
 }
 const MM={Ca:40.078,Mg:24.305,K:39.098,N:14.007,Na:22.990,Cl:35.453,S:32.06,P:30.974,Si:28.085,
 Fe:55.845,Mn:54.938,Zn:65.38,B:10.811,Cu:63.546,Mo:95.95};
@@ -3352,7 +3372,9 @@ function chiaveAcido(aq, phFinale){
 if(!aq) return '';
 const dN = typeof isDisponibile === 'function' ? +isDisponibile('HNO3') : 1;
 const dP = typeof isDisponibile === 'function' ? +isDisponibile('H3PO4') : 1;
-return [aq.hco3||0, aq.ph||7, aq.ca||0, +(phFinale||PH_DEFAULT), dN, dP].join('|');
+const ci = typeof preferCalcinit === 'function' ? +preferCalcinit() : 0;
+const ag = typeof getAgroConfig === 'function' ? getAgroConfig() : { sub:'coco', clima:'standard' };
+return [aq.hco3||0, aq.ph||7, aq.temp||20, aq.ca||0, aq.mg||0, aq.k||0, aq.so4||0, aq.no3||0, +(phFinale||PH_DEFAULT), dN, dP, ci, ag.sub, ag.clima].join('|');
 }
 function risolviAcidoAuto(aq, phFinale, ctx){
 if(!aq) return null;
@@ -3792,7 +3814,27 @@ let calcRighe = [];
 //  saltaBilanciamento → l'utente ha ripristinato le dosi originali: niente
 //            auto-bilanciamento finché non cambia ricetta o lo richiede.
 let statoCalc = { target:null, nette:false, saltaBilanciamento:false };
-function resetStatoCalc(target){ statoCalc = { target: target || null, nette: !!target, saltaBilanciamento:false }; ultimoAcidoAuto = null; ultimoCtxAcido = null; ultimoAcidoChiave = null; }
+let _calcLastError = false, _calcStale = false, _inLangRecalc = false;
+let _activeRicalcoloReport = null, _activeBilanciaPreview = null;
+function canAutoRecalc(){ return !!(document.getElementById('risultato-stampa') || _calcLastError); }
+function markCalcStaleIfRendered(reason){
+if(!document.getElementById('risultato-stampa')) return;
+_calcStale = true;
+const bar = document.getElementById('calc-stale-bar');
+if(bar) bar.hidden = false;
+if(window.FCState) FCState.transition('calc', 'mark_stale', { reason: reason || 'edit' });
+}
+function clearCalcStale(){
+_calcStale = false;
+const bar = document.getElementById('calc-stale-bar');
+if(bar) bar.hidden = true;
+}
+function resetStatoCalc(target){
+statoCalc = { target: target || null, nette: !!target, saltaBilanciamento:false };
+ultimoAcidoAuto = null; ultimoCtxAcido = null; ultimoAcidoChiave = null;
+_calcLastError = false; _activeRicalcoloReport = null; _activeBilanciaPreview = null;
+clearCalcStale();
+}
 function segnaModificaManuale(){
 if(statoCalc.target){
 statoCalc.target = null;
@@ -3800,6 +3842,7 @@ const lbl = document.getElementById('lbl-modo-caricato');
 if(lbl) lbl.innerHTML = `<span class="bcat" style="background:var(--vm);color:#fff">${TT('Target → dosi modificate a mano','Target → doses edited by hand')}</span>`;
 }
 statoCalc.saltaBilanciamento = false;
+markCalcStaleIfRendered('manual_edit');
 }
 let ricettaCaricata = null;
 let fasiBozza = [];
@@ -4259,14 +4302,15 @@ return res;
 }
 function showTab(id, opts){
 opts = opts || {};
+const nextPanel = document.getElementById('tab-'+id);
+if(!nextPanel) return;
 const prevPanel = document.querySelector('.panel.active');
 const prevId = prevPanel ? prevPanel.id.replace(/^tab-/, '') : null;
 fcCancelScroll();
 if(prevId && prevId !== id) _tabScrollY[prevId] = window.scrollY || window.pageYOffset || 0;
 document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
 document.querySelectorAll('.tab').forEach(t=>{ t.classList.remove('active'); t.setAttribute('aria-selected','false'); t.setAttribute('tabindex','-1'); });
-const nextPanel = document.getElementById('tab-'+id);
-if(nextPanel) nextPanel.classList.add('active');
+nextPanel.classList.add('active');
 const tab=document.querySelector('.tab[data-tab="'+id+'"]') || document.getElementById('tabbtn-'+id);
 if(tab){
 tab.classList.add('active'); tab.setAttribute('aria-selected','true'); tab.setAttribute('tabindex','0');
@@ -4307,6 +4351,7 @@ window.scrollTo(0, Math.min(_tabScrollY[id], fcMaxScroll()));
 window.scrollTo(0, Math.min(anchor, fcMaxScroll()));
 }
 }
+if(window.FCState) FCState.transition('router', 'navigate', { from: prevId, to: id });
 }
 function applyHashRoute(){
 const rawOrig = (location.hash || '').replace(/^#/, '');
@@ -4359,13 +4404,14 @@ if(node) node.inert = !!active;
 function openModal(id){
 var el=document.getElementById(id); if(!el) return;
 if(el._closeTimer){ clearTimeout(el._closeTimer); el._closeTimer=null; }
-_modalLastFocus = document.activeElement;
+if(!document.querySelector('.modal-bg.open:not(.closing)')) _modalLastFocus = document.activeElement;
 el.classList.remove('closing'); el.classList.add('open');
 setBackgroundInert(true);
 const focusTarget = el.querySelector('[autofocus]') || el.querySelector('input:not([type="hidden"]), select, textarea, .modal-close');
 if(focusTarget && typeof focusTarget.focus==='function'){
 try{ focusTarget.focus({preventScroll:true}); }catch(e){}
 }
+if(window.FCState) FCState.transition('overlays', 'open', { id });
 }
 function closeModal(id){
 var el=document.getElementById(id); if(!el||!el.classList.contains('open')) return;
@@ -4373,6 +4419,9 @@ if(id==='modal-pesata' && typeof _pesataIntv!=='undefined' && _pesataIntv){
 clearInterval(_pesataIntv); _pesataIntv=null;
 const btnT=document.getElementById('btn-pesata-timer'); if(btnT) btnT.textContent=t('pesata.timerStart');
 }
+if(id==='modal-del') window._pendingDelete = null;
+if(id==='modal-ing') editIngId = null;
+if(id==='modal-ricetta') editRicId = null;
 if(el._closeTimer){ clearTimeout(el._closeTimer); el._closeTimer=null; }
 el.classList.add('closing');
 const stillOpen=[...document.querySelectorAll('.modal-bg.open:not(.closing)')];
@@ -4383,18 +4432,21 @@ try{ _modalLastFocus.focus({preventScroll:true}); }catch(e){}
 }
 _modalLastFocus = null;
 }
+if(id==='modal-pesata' && typeof updateGuidedFlowBar==='function') updateGuidedFlowBar();
+if(window.FCState) FCState.transition('overlays', 'close', { id });
 el._closeTimer = setTimeout(function(){
 el.classList.remove('open'); el.classList.remove('closing'); el._closeTimer=null;
+if(window.FCState) FCState.syncDom();
 }, 200);
 }
 (function initCustomModalDismiss(){
 window.addEventListener('keydown', e=>{
 if(e.key !== 'Escape') return;
-const openModals = [...document.querySelectorAll('.modal-bg.open')];
+const openModals = [...document.querySelectorAll('.modal-bg.open:not(.closing)')];
 if(openModals.length){ e.preventDefault(); closeModal(openModals[openModals.length-1].id); }
 });
 document.addEventListener('click', e=>{
-const bg = e.target && e.target.classList && e.target.classList.contains('modal-bg') && e.target.classList.contains('open') ? e.target : null;
+const bg = e.target && e.target.classList && e.target.classList.contains('modal-bg') && e.target.classList.contains('open') && !e.target.classList.contains('closing') ? e.target : null;
 if(bg) closeModal(bg.id);
 });
 })();
@@ -4429,6 +4481,9 @@ if(o[k]===undefined) return;
 const el=document.getElementById('aq-'+k); if(!el) return;
 el.value=cleanNum(o[k],0,0,AQ_MAX[k]||1e6);
 });
+const aqNow = collectAcqua();
+if(typeof detectWaterPreset==='function') window._activePreset = detectWaterPreset(aqNow);
+if(typeof syncWaterMicroDetails==='function') syncWaterMicroDetails(aqNow);
 if(typeof updateAcquaLivePill==='function') updateAcquaLivePill();
 }
 function salvaAcidoTipo(){
@@ -4437,6 +4492,7 @@ localStorage.setItem('fc_acido', document.getElementById('acido-tipo').value);
 const m = document.getElementById('acido-modo');
 if(m) localStorage.setItem('fc_acido_modo', m.value === 'serbA' ? 'serbA' : 'cisterna');
 }catch(e){}
+if(window.FCState) FCState.transition('acid', 'type_change');
 }
 function caricaAcidoTipo(){
 const sel = document.getElementById('acido-tipo'); if(!sel) return;
@@ -4451,8 +4507,8 @@ function initAcquaPersist(){
 caricaAcidoTipo();
 AQ_FIELDS.forEach(k=>{
 const el=document.getElementById('aq-'+k); if(!el) return;
-el.addEventListener('change', ()=>{ saveAcqua(); if(typeof updateAcquaLivePill==='function') updateAcquaLivePill(); if(typeof updateGuidedFlowBar==='function') updateGuidedFlowBar(); });
-el.addEventListener('input', ()=>{ window._activePreset='personalizzata'; if(typeof updateAcquaLivePill==='function') updateAcquaLivePill(); });
+el.addEventListener('change', ()=>{ saveAcqua(); if(typeof updateAcquaLivePill==='function') updateAcquaLivePill(); if(typeof updateGuidedFlowBar==='function') updateGuidedFlowBar(); if(window.FCState) FCState.transition('water', 'edit'); });
+el.addEventListener('input', ()=>{ window._activeWaterProfileName=''; window._activePreset = (typeof detectWaterPreset==='function') ? detectWaterPreset(collectAcqua()) : 'personalizzata'; if(typeof updateAcquaLivePill==='function') updateAcquaLivePill(); if(window.FCState) FCState.syncDom(); });
 });
 }
 function sanitizeAcquaValori(v){
@@ -4483,8 +4539,17 @@ showToast(aggiornato ? TT(`Profilo "${nome}" aggiornato`,`Profile "${nome}" upda
 function caricaProfiloAcqua(i){
 const p=acquaProfili[i]; if(!p) return;
 AQ_FIELDS.forEach(k=>{ const el=document.getElementById('aq-'+k); if(el && p.valori[k]!==undefined) el.value=p.valori[k]; });
+const aqNow = collectAcqua();
+window._activeWaterProfileName = p.nome;
+window._activePreset = (typeof detectWaterPreset==='function') ? detectWaterPreset(aqNow) : 'personalizzata';
+if(typeof syncWaterMicroDetails==='function') syncWaterMicroDetails(aqNow);
+window._guidedWaterDone = true;
 saveAcqua();
+if(typeof updateAcquaLivePill==='function') updateAcquaLivePill();
+if(typeof updateGuidedFlowBar==='function') updateGuidedFlowBar();
+if(typeof renderGuideQuickstart==='function') renderGuideQuickstart();
 if(piantaSel && faseSel) fcPreserveScroll(()=>renderRicettaOut(piantaSel, faseSel, tipoRicettaSel));
+if(window.FCState) FCState.transition('water', 'load_profile', { nome: p.nome });
 showToast(TT(`Acqua: profilo "${p.nome}" caricato`,`Water: profile "${p.nome}" loaded`));
 }
 function eliminaProfiloAcqua(i){
@@ -4873,14 +4938,23 @@ document.getElementById('modal-del-msg').textContent=t('js.eliminaRicetta');
 openModal('modal-del');
 }
 function eseguiElimina(){
-closeModal('modal-del');
 const p=window._pendingDelete;
+window._pendingDelete=null;
+closeModal('modal-del');
 if(!p) return;
 if(p.tipo==='ricetta'){
+if(editRicId === p.ri) editRicId = null;
+else if(typeof editRicId === 'number' && editRicId > p.ri) editRicId--;
+if(tipoRicettaSel === 'custom' && piantaSel === ricetteCustom[p.ri]){
+piantaSel = null; faseSel = null;
+const cfw = document.getElementById('card-fasi-wrap'); if(cfw) cfw.style.display='none';
+const row = document.getElementById('ricetta-out-wrap'); if(row) row.style.display='none';
+}
 ricetteCustom.splice(p.ri,1);
 saveRicette(); renderRicetteCustom();
 showToast(t('js.ricettaEliminata'));
-window._pendingDelete=null; return;
+if(window.FCState) FCState.transition('recipes', 'delete_custom');
+return;
 } else if(p.tipo==='ingrediente'){
 catalogo=catalogo.filter(s=>s.id!==p.id);
 if(scorta.delete(p.id)) saveScorta();
@@ -4891,13 +4965,18 @@ renderCalcTabella();
 saveCatalogo(); renderCatalogo();
 if(piantaSel && faseSel) fcPreserveScroll(()=>renderRicettaOut(piantaSel, faseSel, tipoRicettaSel));
 if(document.getElementById('risultato-stampa') && (calcRighe.length || statoCalc.target)) calcola({noScroll:true});
-window._pendingDelete=null; return;
+if(window.FCState) FCState.transition('catalog', 'delete');
+return;
 } else if(p.tipo==='profiloAcqua'){
+const removedProf = acquaProfili[p.i];
+if(removedProf && window._activeWaterProfileName === removedProf.nome) window._activeWaterProfileName = '';
 acquaProfili.splice(p.i,1);
-saveAcquaProfili(); renderProfiliAcqua(); window._pendingDelete=null; return;
+saveAcquaProfili(); renderProfiliAcqua();
+updateAcquaLivePill(); renderGuideQuickstart();
+if(window.FCState) FCState.transition('water', 'delete_profile');
+return;
 }
 saveRicette(); renderRicetteCustom();
-window._pendingDelete=null;
 }
 function openNuovaRicetta(){
 editRicId=null; fasiBozza=[];
@@ -5098,7 +5177,7 @@ tr.innerHTML=`<td style="min-width:180px">
         ${info&&info.el?`<div class="el-txt">${elPctList(info.el)}</div>`:''}
       </td>
       <td style="vertical-align:top;padding-top:20px">
-        <input type="number" value="${r.dose}" min="0" step="0.1" aria-label="${esc(t('tbl.dose'))} — ${rowLbl}" data-riga="${i}" data-campo="dose" onchange="calcRighe[${i}].dose=+this.value;segnaModificaManuale()" style="text-align:right;width:80px;padding:5px;background:#fff">
+        <input type="number" value="${r.dose}" min="0" step="0.1" aria-label="${esc(t('tbl.dose'))} — ${rowLbl}" data-riga="${i}" data-campo="dose" oninput="calcRighe[${i}].dose=+this.value;segnaModificaManuale()" onchange="calcRighe[${i}].dose=+this.value;segnaModificaManuale()" style="text-align:right;width:80px;padding:5px;background:#fff">
       </td>
       <td style="vertical-align:top;padding-top:20px">
         <input type="number" value="${r.prezzo||0}" min="0" step="0.01" aria-label="€/kg — ${rowLbl}" data-riga="${i}" data-campo="prezzo" onchange="calcRighe[${i}].prezzo=+this.value;if(document.getElementById('risultato-stampa'))calcola({noScroll:true})" style="width:68px;padding:5px;background:#fff" placeholder="0.00">
@@ -5636,23 +5715,41 @@ const selAcido = document.getElementById('acido-tipo')?.value;
 const acido = ['mix','HNO3','HNO3_53','HNO3_60','H3PO4','H3PO4_85','H2SO4','H2SO4_50'].includes(selAcido) ? selAcido : 'auto';
 return {ec, ph, temp, ca, mg, k, na, so4, cl, hco3, no3, fe, b, mn, zn, cu, acido};
 }
-function presetAcqua(tipo){
-const map={
+const WATER_PRESETS = {
 ottima: {ec:0.10,ph:6.8,temp:20,ca:10,mg:2,k:1,na:5,so4:8,cl:8,hco3:30,no3:2,fe:0.01,b:0,mn:0,zn:0,cu:0},
 media:  {ec:0.52,ph:7.2,temp:20,ca:60,mg:15,k:4,na:20,so4:60,cl:42,hco3:160,no3:10,fe:0.1,b:0,mn:0,zn:0,cu:0},
 dura:   {ec:1.28,ph:7.8,temp:20,ca:170,mg:42,k:8,na:50,so4:255,cl:112,hco3:340,no3:17,fe:0.2,b:0,mn:0,zn:0,cu:0},
 osmosi: {ec:0.03,ph:6.5,temp:20,ca:2,mg:1,k:0,na:2,so4:3,cl:2,hco3:8,no3:1,fe:0.01,b:0,mn:0,zn:0,cu:0},
-piovana:{ec:0.04,ph:6.2,temp:20,ca:3,mg:1,k:1,na:2,so4:4,cl:3,hco3:10,no3:1,fe:0.01,b:0,mn:0,zn:0,cu:0},
-personalizzata:{ec:0.52,ph:7.2,temp:20,ca:60,mg:15,k:4,na:20,so4:60,cl:42,hco3:160,no3:10,fe:0.1,b:0,mn:0,zn:0,cu:0},
+piovana:{ec:0.04,ph:6.2,temp:20,ca:3,mg:1,k:1,na:2,so4:4,cl:3,hco3:10,no3:1,fe:0.01,b:0,mn:0,zn:0,cu:0}
 };
-const v=map[tipo]; if(!v)return;
+function detectWaterPreset(aqObj){
+if(!aqObj || typeof aqObj !== 'object') return 'personalizzata';
+for(const key of ['ottima','media','dura','osmosi','piovana']){
+const p = WATER_PRESETS[key];
+if(AQ_FIELDS.every(k => Math.abs((+aqObj[k]||0) - (+p[k]||0)) < 1e-6)) return key;
+}
+return 'personalizzata';
+}
+function syncWaterMicroDetails(aqObj){
+if(!aqObj || typeof aqObj !== 'object') return;
+if((+aqObj.b||0) > 0 || (+aqObj.mn||0) > 0 || (+aqObj.zn||0) > 0 || (+aqObj.cu||0) > 0){
+const det = document.getElementById('acqua-micro-details');
+if(det) det.open = true;
+}
+}
+function presetAcqua(tipo){
+const v = tipo === 'personalizzata' ? WATER_PRESETS.media : WATER_PRESETS[tipo];
+if(!v) return;
 Object.entries(v).forEach(([k,val])=>{ const el=document.getElementById('aq-'+k); if(el) el.value=val; });
+window._activeWaterProfileName = '';
 window._activePreset = tipo;
+syncWaterMicroDetails(v);
 saveAcqua();
 if(typeof updateAcquaLivePill==='function') updateAcquaLivePill();
 if(typeof updateGuidedFlowBar==='function') updateGuidedFlowBar();
 if(typeof renderGuideQuickstart==='function') renderGuideQuickstart();
 if(piantaSel && faseSel) fcPreserveScroll(()=>renderRicettaOut(piantaSel, faseSel, tipoRicettaSel));
+if(window.FCState) FCState.transition('water', 'preset', { preset: tipo });
 }
 function aggiornaDiluizioneWarning(){
 const dil=numInput('diluizione',100);
@@ -5687,10 +5784,22 @@ return '€\u202f' + v.toLocaleString('it-IT', {minimumFractionDigits:decimali, 
 // madri) finché l'utente non lo attiva/disattiva a mano dalla sua casella.
 let usaSerbC = false;
 let serbCManuale = false;
+let _serbCVol = 100;
+function readVolC(){
+const el = document.getElementById('volC');
+if(el){
+const n = parseFloat(el.value);
+const v = Number.isFinite(n) ? n : 100;
+if(v >= 1 && v <= 100000) _serbCVol = v;
+return v;
+}
+return _serbCVol;
+}
 function toggleSerbC(checked){
 usaSerbC = checked;
 serbCManuale = true;
 calcola({noScroll:true});
+if(window.FCState) FCState.transition('tankC', 'toggle', { usaSerbC: !!usaSerbC });
 }
 function calcolaIoniDaSali(righe){
 const c = {Ca:0,Mg:0,K:0,N_total:0,N_NH4:0,P:0,SO4:0,Cl:0,Na:0,Si:0,Fe:0,Mn:0,Zn:0,B:0,Cu:0,Mo:0};
@@ -6859,12 +6968,28 @@ return errori;
 }
 function calcola(opts){
 const _noScroll = !!(opts && opts.noScroll);
+if(window._ricalcoloReport){
+_activeRicalcoloReport = window._ricalcoloReport;
+window._ricalcoloReport = null;
+} else if(!_inLangRecalc){
+_activeRicalcoloReport = null;
+}
+if(window._bilanciaRighe || window._bilanciaReport){
+_activeBilanciaPreview = {
+righe: window._bilanciaRighe ? window._bilanciaRighe.map(r=>({...r})) : null,
+report: window._bilanciaReport || null
+};
+window._bilanciaRighe = null;
+window._bilanciaReport = null;
+} else if(!_inLangRecalc){
+_activeBilanciaPreview = null;
+}
 // Serbatoio C in automatico finché l'utente non lo sceglie a mano: si parte
 // da 2 serbatoi e il C si attiva solo se la ricetta ne ha bisogno (sotto).
 if(!serbCManuale) usaSerbC = false;
 const volA=numInput('volA',100);
 const volB=numInput('volB',100);
-let volC=usaSerbC?numInput('volC',100):0;
+let volC=usaSerbC?readVolC():0;
 const dil =numInput('diluizione',100);
 const phFinale = numInput('ph-finale',PH_DEFAULT);
 const aq  = getAcqua();
@@ -6890,12 +7015,11 @@ righeNette = true;
 syncDomCalc();
 // dosi lorde → si confrontano i due acidi sulla ricetta; dosi già nette
 // (bilanciamento, modifica dopo un target) → resta l'acido con cui sono nate
-const nette = righeNette || !!window._bilanciaRighe;
+const nette = righeNette || !!(_activeBilanciaPreview && _activeBilanciaPreview.righe);
 sceltaAcido = risolviAcidoAuto(aq, phFinale, nette ? null : {righe:calcRighe});
 }
-if(window._bilanciaRighe){
-righe = window._bilanciaRighe;
-window._bilanciaRighe = null;
+if(_activeBilanciaPreview && _activeBilanciaPreview.righe){
+righe = _activeBilanciaPreview.righe.map(r=>({...r}));
 righeNette = true;
 }
 if(!righe.length){ mostraErrCalc(TT("Aggiungi almeno un sale.","Add at least one salt.")); return; }
@@ -6903,10 +7027,13 @@ let wRighe = righe.map(r=>({...r}));
 try {
 const erroriInput = validaInput(volA, volB, volC, dil, aq, wRighe, phFinale);
 if(erroriInput.length>0){
+_calcLastError = true;
+clearCalcStale();
 let h=`<div class="alert al-err" style="margin-top:12px"><span>🚫</span><div><strong>${TT('Input non valido — correggi prima di calcolare:','Invalid input — fix before calculating:')}</strong><ul style="margin:6px 0 0 14px;line-height:1.8;font-size:.78rem">`;
 erroriInput.forEach(e=>h+=`<li>${esc(e)}</li>`);
 h+=`</ul></div></div>`;
 document.getElementById('calc-out').innerHTML=h;
+if(window.FCState) FCState.transition('calc', 'error', { count: erroriInput.length });
 if(!_noScroll) fcReveal('calc-out', {mode:'alignTop', comfortRatio:0.55});
 return;
 }
@@ -6926,7 +7053,7 @@ let motiviSerbCAuto = null;
 if(!usaSerbC && !serbCManuale && autoRes.needsSerbC.length){
 motiviSerbCAuto = autoRes.needsSerbC;
 usaSerbC = true;
-volC = numInput('volC',100);
+volC = readVolC();
 if(!(volC>=1 && volC<=100000)) volC = 100;
 autoRes = autoRisolvi(wRighe, dil, aq, phFinale);
 }
@@ -7049,7 +7176,7 @@ html+=`<div id="serbC-box" style="background:#f3e8ff;border:2px solid #7b3f9e;bo
             <input type="checkbox" id="chk-serbC" ${usaSerbC?'checked':''} onchange="toggleSerbC(this.checked)" style="width:18px;height:18px;accent-color:#7b3f9e;flex-shrink:0">
             ${usaSerbC ? t('js.usaSerbC') : t('js.abilitaSerbC')}
           </label>
-          ${usaSerbC?`<div style="margin-top:8px"><label for="volC" style="font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;color:#7b3f9e">${TT('Volume Serb. C (L)','Tank C volume (L)')}</label><div style="display:flex;gap:6px;margin-top:4px"><input type="number" id="volC" value="${volC||100}" min="1" oninput="if(document.getElementById('risultato-stampa')&&+this.value>=1)calcola({noScroll:true})" onchange="if(document.getElementById('risultato-stampa'))calcola({noScroll:true})" style="max-width:100px;background:#fff"><span style="font-size:.78rem;color:#7b3f9e;align-self:center">L</span></div></div>`:''}
+          ${usaSerbC?`<div style="margin-top:8px"><label for="volC" style="font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;color:#7b3f9e">${TT('Volume Serb. C (L)','Tank C volume (L)')}</label><div style="display:flex;gap:6px;margin-top:4px"><input type="number" id="volC" value="${volC||100}" min="1" oninput="if(+this.value>=1)_serbCVol=+this.value;if(canAutoRecalc()&&+this.value>=1)calcola({noScroll:true})" onchange="if(+this.value>=1)_serbCVol=+this.value;if(canAutoRecalc())calcola({noScroll:true})" style="max-width:100px;background:#fff"><span style="font-size:.78rem;color:#7b3f9e;align-self:center">L</span></div></div>`:''}
         </div>
       </div>
     </div>`;
@@ -7110,7 +7237,7 @@ html+=`<div style="background:#fff3e0;border:2px solid #e65100;border-radius:var
       </div>
     </div>`;
 }
-const repDisp = window._ricalcoloReport; window._ricalcoloReport = null;
+const repDisp = _activeRicalcoloReport;
 if(repDisp){
 const fmtV = v => v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2);
 html+=`<div class="card" style="margin-top:12px;margin-bottom:12px;border-color:var(--ro)">
@@ -7432,9 +7559,8 @@ html+=`
 html += azioniSI;
 if(autoBalanceApplied && bilanciaReportData){
 html += renderBilanciaReport(bilanciaReportData, true);
-} else if(window._bilanciaReport){
-html += renderBilanciaReport(window._bilanciaReport);
-window._bilanciaReport = null;
+} else if(_activeBilanciaPreview && _activeBilanciaPreview.report){
+html += renderBilanciaReport(_activeBilanciaPreview.report);
 }
 const imb=bal.cat-bal.an;
 const imbpct=bal.an>0?Math.abs(imb)/bal.an*100:0;
@@ -7773,9 +7899,18 @@ window._lastCalcSnapshot = {
     })
   }))
 };
+const _nextSnapKey = typeof getCalcSnapshotKey === 'function' ? getCalcSnapshotKey(window._lastCalcSnapshot) : '';
+if(_nextSnapKey && _pesataSnapKey && _nextSnapKey !== _pesataSnapKey){
+  _pesataItems = [];
+  _pesataSnapKey = '';
+  if(typeof resetPesataTimer === 'function') resetPesataTimer();
+}
+_calcLastError = false;
+clearCalcStale();
 if(typeof saveLastCalcSnapshot==='function') saveLastCalcSnapshot(window._lastCalcSnapshot);
 if(typeof renderGuideQuickstart==='function') renderGuideQuickstart();
 if(typeof updateGuidedFlowBar==='function') updateGuidedFlowBar();
+if(window.FCState) FCState.transition('calc', 'calculated', { rows: wRighe.length, usaSerbC: !!usaSerbC });
 }
 if(_wasVolC){
 const newVolC = document.getElementById('volC');
@@ -7796,6 +7931,8 @@ fcReveal('calc-out', {mode:'alignTop', comfortRatio:0.55});
 }
 } catch(err) {
 console.error('Errore in calcola():', err);
+_calcLastError = true;
+clearCalcStale();
 document.getElementById('calc-out').innerHTML=`
       <div class="alert al-err" style="margin-top:12px">
         <span>⚠️</span>
@@ -7804,6 +7941,7 @@ document.getElementById('calc-out').innerHTML=`
         <span style="font-size:.75rem;color:#666;margin-top:4px;display:block">${TT('Controlla la console per dettagli. Riprova con valori diversi o ricarica la pagina.','Check the console for details. Try again with different values or reload the page.')}</span>
         </div>
       </div>`;
+if(window.FCState) FCState.transition('calc', 'error', { message: err.message });
 if(!_noScroll) fcReveal('calc-out', {mode:'alignTop', comfortRatio:0.55});
 }
 }
@@ -8210,7 +8348,10 @@ if(Math.abs(targetY - curY) > 2) window.scrollTo(0, targetY);
 }
 }
 function mostraErrCalc(msg){
+_calcLastError = true;
+clearCalcStale();
 document.getElementById('calc-out').innerHTML=`<div class="alert al-err" style="margin-top:12px"><span>🚫</span><span>${msg}</span></div>`;
+if(window.FCState) FCState.transition('calc', 'error', { reason: 'empty_or_invalid' });
 }
 function applicaDiluizione(nuovaDil){
 const inp = document.getElementById('diluizione');
@@ -8324,7 +8465,7 @@ html += `<div style="display:flex;gap:8px;flex-wrap:wrap">
 html += `</div></div>`;
 return html;
 }
-function applicaBilanciamento(){ const righeBil = window._bilanciaRighe || window._bilanciaPendingRighe; window._bilanciaRighe = righeBil; window._bilanciaPendingRighe = null;
+function applicaBilanciamento(){ const righeBil = window._bilanciaRighe || window._bilanciaPendingRighe || (_activeBilanciaPreview && _activeBilanciaPreview.righe); window._bilanciaRighe = righeBil; window._bilanciaPendingRighe = null; _activeBilanciaPreview = null;
 if(window._bilanciaRighe){
 calcRighe = window._bilanciaRighe.map(r=>({...r}));
 statoCalc.target = null;
@@ -8335,9 +8476,10 @@ window._bilanciaRighe = null;
 window._bilanciaReport = null;
 window._bilanciaOrigSnapshot = null;
 calcola({noScroll:true});
+if(window.FCState) FCState.transition('calc', 'apply_balance');
 showToast(t('js.toastBilanciate'));
 }
-function ripristinaEricalcola(){ window._bilanciaPendingRighe = null;
+function ripristinaEricalcola(){ window._bilanciaPendingRighe = null; _activeBilanciaPreview = null;
 if(window._bilanciaOrigSnapshot){
 calcRighe = window._bilanciaOrigSnapshot.map(r=>({...r}));
 renderCalcTabella();
@@ -8346,6 +8488,7 @@ window._bilanciaRighe = null;
 window._bilanciaReport = null;
 window._bilanciaOrigSnapshot = null;
 calcola({noScroll:true});
+if(window.FCState) FCState.transition('calc', 'restore_original');
 }
 function ripristinaDosiOriginali(){
 // Le dosi originali sono quelle inserite (prima della correzione acqua):
@@ -8359,7 +8502,9 @@ statoCalc.saltaBilanciamento = true;
 autoBalanceApplied = false;
 origDosiSnapshot = null;
 bilanciaReportData = null;
+_activeBilanciaPreview = null;
 calcola({noScroll:true});
+if(window.FCState) FCState.transition('calc', 'restore_original');
 showToast(t('js.toastDosi'));
 }
 let catalogoFiltro = 'all';
@@ -8372,6 +8517,7 @@ return base;
 function setCatalogoFiltro(f){
 catalogoFiltro = ['all','in','out'].includes(f) ? f : 'all';
 applicaFiltroCatalogoDOM();
+if(window.FCState) FCState.transition('catalog', 'filter', { filter: catalogoFiltro });
 }
 function setAllScorta(presenti){
 if(presenti) catalogo.forEach(s=>scorta.add(s.id));
@@ -8381,6 +8527,7 @@ renderCatalogo();
 if(calcRighe.length) renderCalcTabella();
 if(piantaSel && faseSel) fcPreserveScroll(()=>renderRicettaOut(piantaSel, faseSel, tipoRicettaSel));
 if(statoCalc.target && document.getElementById('risultato-stampa')) calcola({noScroll:true});
+else if(document.getElementById('risultato-stampa') && calcRighe.length) markCalcStaleIfRendered('stock_all');
 }
 function applicaFiltroCatalogoDOM(){
 const nTot = catalogo.length;
@@ -8502,10 +8649,13 @@ aggiornaStat();
 if(calcRighe.length) renderCalcTabella();
 if(piantaSel && faseSel) fcPreserveScroll(()=>renderRicettaOut(piantaSel, faseSel, tipoRicettaSel));
 if(statoCalc.target && document.getElementById('risultato-stampa')) calcola({noScroll:true});
+else if(document.getElementById('risultato-stampa') && calcRighe.some(r=>r.id===id)) markCalcStaleIfRendered('stock');
 }
 const EL_ING_FIELDS = ['N','P','K','Ca','Mg','S','Cl','Si','Na','Fe','Mn','Zn','B','Cu','Mo'];
 function openNuovoIngrediente(){
 editIngId=null;
+_ingOxideActive = false;
+_ingSnapshotPair = {};
 ['nome','note'].forEach(f=>document.getElementById('ing-'+f).value='');
 EL_ING_FIELDS.forEach(f=>document.getElementById('ing-'+f).value=0);
 document.getElementById('ing-cat').value='macro';
@@ -8519,9 +8669,12 @@ const oxChk = document.getElementById('ing-oxide-mode'); if(oxChk) oxChk.checked
 syncIngOxideLabels();
 document.getElementById('modal-ing-title').textContent=t('modal.ing.title');
 openModal('modal-ing');
+if(window.FCState) FCState.transition('catalog', 'open_create');
 }
 function editIngrediente(id){
 editIngId=id;
+_ingOxideActive = false;
+_ingSnapshotPair = {};
 const s=getSale(id); if(!s) return;
 document.getElementById('ing-nome').value=s.nome;
 document.getElementById('ing-cat').value=s.cat;
@@ -8537,6 +8690,7 @@ const oxChk = document.getElementById('ing-oxide-mode'); if(oxChk) oxChk.checked
 syncIngOxideLabels();
 document.getElementById('modal-ing-title').textContent=t('modal.ing.editTitle');
 openModal('modal-ing');
+if(window.FCState) FCState.transition('catalog', 'open_edit', { id });
 }
 function salvaIngrediente(){
 const nomeEl = document.getElementById('ing-nome');
@@ -8547,7 +8701,10 @@ EL_ING_FIELDS.forEach(f=>{ const v=parseFloat(document.getElementById('ing-'+f).
 const oxMode = !!document.getElementById('ing-oxide-mode')?.checked;
 if(oxMode){
 Object.entries(OXIDE_FACTORS).forEach(([k, factor])=>{
-if(el[k] > 0) el[k] = Math.round(el[k] * factor * 100) / 100;
+if(el[k] > 0){
+const snap = _ingSnapshotPair[k];
+el[k] = (snap && Math.abs(snap.ox - el[k]) < 1e-4) ? snap.el : (Math.round(el[k] * factor * 100) / 100);
+}
 });
 }
 const sommaEl = Object.values(el).reduce((a,b)=>a+b,0);
@@ -8604,6 +8761,7 @@ saveCatalogo(); sincronizzaPrezziDaCatalogo(s.id, s.prezzo);
 if(piantaSel && faseSel) fcPreserveScroll(()=>renderRicettaOut(piantaSel, faseSel, tipoRicettaSel));
 if(statoCalc.target && document.getElementById('risultato-stampa')) calcola({noScroll:true});
 renderCatalogo(); closeModal('modal-ing');
+if(window.FCState) FCState.transition('catalog', 'save', { id: s.id });
 }
 function sincronizzaPrezziDaCatalogo(idSpecifico, nuovoPrezzo){
 if(!Array.isArray(calcRighe)||!calcRighe.length) return;
@@ -8629,6 +8787,9 @@ function hideToast(){
 clearTimeout(_toastTimer);
 const el = document.getElementById('ie-toast');
 if(!el) return;
+if(el.contains(document.activeElement) && typeof document.activeElement.blur === 'function'){
+try{ document.activeElement.blur(); }catch(_){}
+}
 el.classList.remove('open');
 try {
 if(typeof el.hidePopover === 'function' && el.matches(':popover-open')) el.hidePopover();
@@ -8832,6 +8993,10 @@ if(data.acqua[k]===undefined) return;
 const el=document.getElementById('aq-'+k); if(!el) return;
 el.value=cleanNum(data.acqua[k],0,0,AQ_MAX[k]||1e6);
 });
+window._activeWaterProfileName = '';
+const aqImp = collectAcqua();
+window._activePreset = detectWaterPreset(aqImp);
+syncWaterMicroDetails(aqImp);
 saveAcqua();
 msg.push(TT('Analisi acqua ripristinata','Water analysis restored'));
 }
@@ -8904,6 +9069,7 @@ if(calcRighe.length) renderCalcTabella();
 updateAcquaLivePill();
 updateGuidedFlowBar();
 renderGuideQuickstart();
+if(window.FCState) FCState.transition('water', 'import');
 showToast(msg.join(' | '));
 } catch(err){
 showToast(TT('Errore import: ','Import error: ')+err.message, false);
@@ -8932,7 +9098,22 @@ localStorage.setItem('fc_catalogo_v', JSON.stringify(CATALOG_VERSION));
 }catch(e){}
 serbCManuale = false;
 usaSerbC = false;
+_serbCVol = 100;
 ricettaCaricata = null;
+window._lastCalcSnapshot = null;
+window._activeWaterProfileName = '';
+window._batchLoggedSnapKey = null;
+_pesataItems = [];
+_pesataSnapKey = '';
+if(typeof resetPesataTimer==='function') resetPesataTimer();
+autoBalanceApplied = false;
+origDosiSnapshot = null;
+bilanciaReportData = null;
+window._bilanciaRighe = null;
+window._bilanciaPendingRighe = null;
+window._bilanciaReport = null;
+window._bilanciaOrigSnapshot = null;
+window._ricalcoloReport = null;
 resetStatoCalc(null);
 const selAc = document.getElementById('acido-tipo'); if(selAc) selAc.value='auto';
 const modAc = document.getElementById('acido-modo'); if(modAc) modAc.value='cisterna';
@@ -8958,6 +9139,7 @@ aggiornaStat();
 updateAcquaLivePill();
 updateGuidedFlowBar();
 renderGuideQuickstart();
+if(window.FCState) FCState.transition('calc', 'reset');
 showToast(t('js.toastReset'));
 }
 // ============================================================
@@ -9982,6 +10164,7 @@ function gdprSaveConsent(opts, closeDialog, source){
   }
   gdprApplyConsent(record);
   updateGdprUi();
+  if(window.FCState) FCState.transition('gdpr_pwa', 'save_consent', { analytics: record.analytics, ads: record.ads, source: record.source });
   if(typeof showToast === 'function'){
     showToast(currentLang === 'en' ? 'Privacy preferences saved' : 'Preferenze privacy salvate');
   }
@@ -9996,22 +10179,29 @@ function gdprSaveFromSwitches(){
 function openCookiePrefsDialog(){
   updateGdprUi();
   const dlg = document.getElementById('dlg-cookie-prefs');
-  if(dlg && !dlg.open) dlg.showModal();
+  if(dlg && !dlg.open){ dlg.showModal(); if(window.FCState) FCState.transition('overlays', 'dialog_open', { id: dlg.id }); }
 }
 
 function openPrivacyDialog(){
   renderPrivacyPolicy();
   const dlg = document.getElementById('dlg-privacy');
-  if(dlg && !dlg.open) dlg.showModal();
+  if(dlg && !dlg.open){ dlg.showModal(); if(window.FCState) FCState.transition('overlays', 'dialog_open', { id: dlg.id }); }
 }
 
 function openTermsDialog(){
   renderTermsDialog();
   const dlg = document.getElementById('dlg-terms');
-  if(dlg && !dlg.open) dlg.showModal();
+  if(dlg && !dlg.open){ dlg.showModal(); if(window.FCState) FCState.transition('overlays', 'dialog_open', { id: dlg.id }); }
 }
 
 function initGdpr(){
+  document.querySelectorAll('dialog').forEach(dialog => {
+    if(dialog.dataset.fcStateBound) return;
+    dialog.dataset.fcStateBound = '1';
+    dialog.addEventListener('close', () => {
+      if(window.FCState) FCState.transition('overlays', 'dialog_close', { id: dialog.id });
+    });
+  });
   if(!('closedBy' in HTMLDialogElement.prototype)){
     const outside = (e, dialog) => {
       const r = dialog.getBoundingClientRect();
@@ -10035,10 +10225,13 @@ function initGdpr(){
     gdprApplyConsent({ analytics: false, ads: false });
   }
   updateGdprUi();
+  if(window.FCState) FCState.transition('gdpr_pwa', 'init');
 }
 let guidedFlowActive = false;
+window._activeWaterProfileName = '';
 function getActiveWaterBadgeText(){
 const aq = collectAcqua();
+const profName = window._activeWaterProfileName ? stripTags(window._activeWaterProfileName) : '';
 const presetKey = window._activePreset;
 const presetLbls = {
 ottima: TT('Ottima','Soft'),
@@ -10048,7 +10241,7 @@ osmosi: TT('Osmosi RO','Reverse Osmosis'),
 piovana: TT('Piovana','Rainwater'),
 personalizzata: TT('Custom','Custom')
 };
-const tag = (presetKey && presetLbls[presetKey]) ? `${presetLbls[presetKey]} · ` : '';
+const tag = profName ? `${profName} · ` : ((presetKey && presetLbls[presetKey]) ? `${presetLbls[presetKey]} · ` : '');
 return `💧 ${tag}EC ${(aq.ec||0).toFixed(2)} · pH ${(aq.ph||7).toFixed(1)} · HCO₃⁻ ${Math.round(aq.hco3||0)} mg/L`;
 }
 function updateAcquaLivePill(){
@@ -10068,7 +10261,7 @@ else if(h > 220 || (aq.ca||0) > 110) k = 'acqua.adv.dura';
 advEl.textContent = t(k);
 }
 document.querySelectorAll('#acqua-presets-row .preset-btn').forEach(btn => {
-btn.classList.toggle('preset-active', !!window._activePreset && btn.dataset.preset === window._activePreset);
+btn.classList.toggle('preset-active', !!window._activePreset && !window._activeWaterProfileName && btn.dataset.preset === window._activePreset);
 });
 const rwBadge = document.getElementById('ricette-acqua-badge');
 const cwBadge = document.getElementById('calc-acqua-badge');
@@ -10086,14 +10279,19 @@ bar.hidden = !showOn;
 const aqDone = !!(window._guidedWaterDone || window._activePreset || (safeParse('fc_acqua', null) !== null));
 const ricDone = !!(ricettaCaricata || (calcRighe && calcRighe.length > 0));
 const calcDone = !!document.getElementById('risultato-stampa');
+const pesataEl = document.getElementById('modal-pesata');
+const pesataOpen = !!(pesataEl && pesataEl.classList.contains('open') && !pesataEl.classList.contains('closing'));
+const curSnapKey = typeof getCalcSnapshotKey === 'function' ? getCalcSnapshotKey(window._lastCalcSnapshot) : '';
+const pesataDone = !!(calcDone && curSnapKey && window._batchLoggedSnapKey === curSnapKey);
+guidedFlowActive = showOn || pesataOpen;
 const s1 = document.getElementById('gf-step-1');
 const s2 = document.getElementById('gf-step-2');
 const s3 = document.getElementById('gf-step-3');
 const s4 = document.getElementById('gf-step-4');
-[[s1, curTab==='acqua', aqDone && curTab!=='acqua'],
- [s2, curTab==='ricette', ricDone && curTab!=='ricette'],
- [s3, curTab==='calcola', calcDone && curTab!=='calcola'],
- [s4, !!(document.getElementById('modal-pesata')?.classList.contains('open')), false]].forEach(([el, act, dn]) => {
+[[s1, curTab==='acqua' && !pesataOpen, aqDone && (curTab!=='acqua' || pesataOpen)],
+ [s2, curTab==='ricette' && !pesataOpen, ricDone && (curTab!=='ricette' || pesataOpen)],
+ [s3, curTab==='calcola' && !pesataOpen, calcDone && (curTab!=='calcola' || pesataOpen)],
+ [s4, pesataOpen, pesataDone]].forEach(([el, act, dn]) => {
 if(!el) return;
 el.classList.toggle('active', !!act);
 el.classList.toggle('done', !!dn && !act);
@@ -10101,6 +10299,7 @@ el.classList.toggle('done', !!dn && !act);
 const subAq = document.getElementById('gf-sub-acqua');
 const subRic = document.getElementById('gf-sub-ricette');
 const subCalc = document.getElementById('gf-sub-calcola');
+const subPes = document.getElementById('gf-sub-pesata');
 if(subAq){
 const aq = collectAcqua();
 subAq.textContent = aqDone ? `EC ${(aq.ec||0).toFixed(2)} · HCO₃ ${Math.round(aq.hco3||0)}` : t('gf.step1.sub');
@@ -10112,7 +10311,11 @@ subRic.textContent = nomeRic ? nomeRic.slice(0,22) : t('gf.step2.sub');
 if(subCalc){
 subCalc.textContent = calcDone ? t('gf.sub.calcolaOk') : t('gf.step3.sub');
 }
+if(subPes){
+subPes.textContent = pesataDone ? t('gf.sub.pesataOk') : t('gf.step4.sub');
+}
 updateAcquaLivePill();
+if(window.FCState) FCState.syncDom();
 }
 function selectWaterFromGuide(preset){
 guidedFlowActive = true;
@@ -10132,13 +10335,17 @@ AQ_FIELDS.forEach(k => {
 const el = document.getElementById('aq-'+k);
 if(el && p.valori[k] !== undefined) el.value = p.valori[k];
 });
-window._activePreset = 'personalizzata';
+const aqNow = collectAcqua();
+window._activeWaterProfileName = p.nome;
+window._activePreset = detectWaterPreset(aqNow);
+syncWaterMicroDetails(aqNow);
 window._guidedWaterDone = true;
 guidedFlowActive = true;
 saveAcqua();
 showTab('ricette', { resetTop: true });
 updateGuidedFlowBar('ricette');
 renderGuideQuickstart();
+if(window.FCState) FCState.transition('water', 'load_profile', { nome: p.nome });
 if(typeof showToast === 'function') showToast(`💧 ${stripTags(p.nome)} → ${t('gf.step2')}`);
 }
 function startGuidedFlow(targetTab){
@@ -10156,7 +10363,7 @@ if(typeof showToast === 'function') showToast(t('gw.selectedToast'));
 }
 function renderGuideQuickstart(){
 document.querySelectorAll('#guide-water-quickstart .gw-card[data-preset]').forEach(btn => {
-btn.classList.toggle('active', !!window._activePreset && btn.dataset.preset === window._activePreset);
+btn.classList.toggle('active', !!window._activePreset && !window._activeWaterProfileName && btn.dataset.preset === window._activePreset);
 });
 const savedWrap = document.getElementById('guide-saved-waters');
 if(savedWrap){
@@ -10218,28 +10425,32 @@ function setQuickTankVols(v){
 const a = document.getElementById('volA'), b = document.getElementById('volB'), c = document.getElementById('volC');
 if(a) a.value = v;
 if(b) b.value = v;
-if(c) c.value = v;
-if(document.getElementById('risultato-stampa')) calcola({noScroll:true});
+_serbCVol = cleanNum(v, 100, 1, 100000);
+if(c) c.value = _serbCVol;
+if(canAutoRecalc()) calcola({noScroll:true});
 }
 function setQuickDilution(d){
 const inp = document.getElementById('diluizione');
 if(inp) inp.value = d;
 aggiornaDiluizioneWarning();
-if(document.getElementById('risultato-stampa')) calcola({noScroll:true});
+if(canAutoRecalc()) calcola({noScroll:true});
 }
 function toggleVolCisternaVis(){
 const m = document.getElementById('acido-modo')?.value || 'cisterna';
 const wrap = document.getElementById('vol-cisterna-wrap');
 if(wrap) wrap.style.opacity = m === 'cisterna' ? '1' : '0.45';
+const inp = document.getElementById('vol-cisterna');
+if(inp) inp.disabled = (m !== 'cisterna');
+if(window.FCState) FCState.transition('acid', 'mode_change', { mode: m });
 }
 function toggleDilAsim(){
 const chk = document.getElementById('chk-dil-asim');
 const fields = document.getElementById('dil-asim-fields');
 if(fields) fields.style.display = chk && chk.checked ? 'grid' : 'none';
-if(document.getElementById('risultato-stampa')) calcola({noScroll:true});
+if(canAutoRecalc()) calcola({noScroll:true});
 }
 function onAgroOptionChange(){
-if(document.getElementById('risultato-stampa')) calcola({noScroll:true});
+if(canAutoRecalc()) calcola({noScroll:true});
 }
 function initCalcinitToggle(){
 const chk = document.getElementById('chk-calcinit-agri');
@@ -10510,7 +10721,7 @@ const payload = {
 v:1,
 u: (hasNetSrc || statoCalc.nette) ? 1 : 0,
 n: stripTags(src?.nome || document.getElementById('lbl-ricetta-caricata')?.textContent || '').slice(0,36),
-p: [numInput('volA',100), numInput('volB',100), usaSerbC?numInput('volC',100):100, numInput('diluizione',100), numInput('ph-finale',PH_DEFAULT), usaSerbC?1:0, numInput('dilB',100), numInput('dilC',100), document.getElementById('chk-dil-asim')?.checked?1:0, getAcidoModo()==='serbA'?1:0],
+p: [numInput('volA',100), numInput('volB',100), usaSerbC?readVolC():100, numInput('diluizione',100), numInput('ph-finale',PH_DEFAULT), usaSerbC?1:0, numInput('dilB',100), numInput('dilC',100), document.getElementById('chk-dil-asim')?.checked?1:0, getAcidoModo()==='serbA'?1:0],
 a: [+(aq.ec||0),+(aq.ph||7),+(aq.temp||20),+(aq.ca||0),+(aq.mg||0),+(aq.k||0),+(aq.na||0),+(aq.so4||0),+(aq.cl||0),+(aq.hco3||0),+(aq.no3||0),+(aq.fe||0),+(aq.b||0),+(aq.mn||0),+(aq.zn||0),+(aq.cu||0), aq.acido||'auto'],
 r: righe.map(r => [r.id, Math.round((+r.dose||0)*100)/100, r.serb||''])
 };
@@ -10539,7 +10750,10 @@ const acSel = document.getElementById('acido-tipo');
 if(acSel && vals[16] && ['none','auto','mix','HNO3','HNO3_53','HNO3_60','H3PO4','H3PO4_85','H2SO4','H2SO4_50'].includes(vals[16])){
 acSel.value = vals[16];
 }
-window._activePreset = 'personalizzata';
+window._activeWaterProfileName = '';
+const aqH = collectAcqua();
+window._activePreset = detectWaterPreset(aqH);
+syncWaterMicroDetails(aqH);
 saveAcqua();
 }
 if(Array.isArray(d.p)){
@@ -10549,7 +10763,8 @@ if(document.getElementById('volB')) document.getElementById('volB').value = clea
 if(document.getElementById('diluizione')) document.getElementById('diluizione').value = cleanNum(dil,100,1,2000);
 if(document.getElementById('ph-finale')) document.getElementById('ph-finale').value = cleanNum(ph,PH_DEFAULT,3,9);
 serbCManuale = !!uC; usaSerbC = !!uC;
-if(document.getElementById('volC')) document.getElementById('volC').value = cleanNum(vC,100,1,100000);
+_serbCVol = cleanNum(vC,100,1,100000);
+if(document.getElementById('volC')) document.getElementById('volC').value = _serbCVol;
 const chkA = document.getElementById('chk-dil-asim');
 if(chkA){ chkA.checked = !!asim; toggleDilAsim(); }
 if(document.getElementById('dilB')) document.getElementById('dilB').value = cleanNum(dB,100,1,2000);
@@ -10605,7 +10820,18 @@ showToast(t('share.recipeFail'), false);
 return '';
 }
 }
-let _pesataItems = [], _pesataSeconds = 0, _pesataIntv = null;
+let _pesataItems = [], _pesataSeconds = 0, _pesataIntv = null, _pesataSnapKey = '';
+window._batchLoggedSnapKey = null;
+function getCalcSnapshotKey(snap){
+if(!snap || !Array.isArray(snap.serbatoi)) return '';
+return [
+  snap.nome || '',
+  Number(snap.ecFin || 0).toFixed(3),
+  Number(snap.phFinale || 0).toFixed(2),
+  ...snap.serbatoi.map(s => `${s.key}:${s.vol}:${s.dil}:${(s.items||[]).map(i=>`${i.id||i.nome}=${i.doseTxt}`).join(',')}`),
+  snap.acidLine ? `${snap.acidLine.nome}=${snap.acidLine.doseTxt}` : ''
+].join('|');
+}
 function openPesataFromFlowBar(){
 if(window._lastCalcSnapshot && document.getElementById('risultato-stampa')){
 openPesataModal();
@@ -10620,16 +10846,22 @@ if(!snap || !snap.serbatoi){
 showToast(t('pesata.needCalc'), false);
 return;
 }
+const curKey = getCalcSnapshotKey(snap);
+if(curKey !== _pesataSnapKey || !_pesataItems.length){
 _pesataItems = [];
 snap.serbatoi.forEach(s => {
 (s.items||[]).forEach(it => _pesataItems.push({ ...it, serb:s.key, vol:s.vol, dil:s.dil, checked:false }));
 });
 if(snap.acidLine) _pesataItems.push({ serb:'ACID', nome:snap.acidLine.nome, doseTxt:snap.acidLine.doseTxt, checked:false });
+resetPesataTimer();
+_pesataSnapKey = curKey;
+}
 const metaEl = document.getElementById('pesata-meta');
 if(metaEl) metaEl.innerHTML = `<strong>${esc(snap.nome || 'FertiQuota')}</strong> · EC ${Number(snap.ecFin||0).toFixed(2)} mS/cm · pH ${Number(snap.phFinale||5.8).toFixed(1)}`;
 renderPesataModalBody();
 openModal('modal-pesata');
 updateGuidedFlowBar();
+if(window.FCState) FCState.transition('pesata', 'open', { items: _pesataItems.length });
 }
 function renderPesataModalBody(){
 const body = document.getElementById('pesata-body');
@@ -10665,12 +10897,14 @@ const pt = document.getElementById('pesata-prog-txt'); if(pt) pt.textContent = `
 function togglePesataRow(idx, on){
 if(_pesataItems[idx]) _pesataItems[idx].checked = !!on;
 renderPesataModalBody();
+if(window.FCState) FCState.transition('pesata', 'check', { idx, checked: !!on });
 }
 function togglePesataTimer(){
 const btn = document.getElementById('btn-pesata-timer');
 if(_pesataIntv){
 clearInterval(_pesataIntv); _pesataIntv = null;
 if(btn) btn.textContent = t('pesata.timerStart');
+if(window.FCState) FCState.transition('pesata', 'timer_pause', { seconds: _pesataSeconds });
 return;
 }
 if(btn) btn.textContent = t('pesata.timerPause');
@@ -10680,12 +10914,14 @@ const m = String(Math.floor(_pesataSeconds/60)).padStart(2,'0');
 const s = String(_pesataSeconds%60).padStart(2,'0');
 const v = document.getElementById('pesata-timer-val'); if(v) v.textContent = `${m}:${s}`;
 }, 1000);
+if(window.FCState) FCState.transition('pesata', 'timer_start');
 }
 function resetPesataTimer(){
 if(_pesataIntv){ clearInterval(_pesataIntv); _pesataIntv = null; }
 _pesataSeconds = 0;
 const v = document.getElementById('pesata-timer-val'); if(v) v.textContent = '00:00';
 const btn = document.getElementById('btn-pesata-timer'); if(btn) btn.textContent = t('pesata.timerStart');
+if(window.FCState) FCState.syncDom();
 }
 function loadLotti(){
 const arr = safeParse('fc_lotti', []);
@@ -10710,8 +10946,13 @@ substrato: snap.substrato || 'coco',
 clima: snap.clima || 'standard'
 });
 saveLotti(arr);
+window._batchLoggedSnapKey = getCalcSnapshotKey(snap);
+_pesataItems.forEach(it => { it.checked = false; });
+resetPesataTimer();
 renderLottiTable();
 closeModal('modal-pesata');
+updateGuidedFlowBar();
+if(window.FCState) FCState.transition('pesata', 'log_batch', { nome: snap.nome || '' });
 showToast(t('pesata.savedToast'));
 }
 function renderLottiTable(){
@@ -10788,6 +11029,8 @@ loadStudioConfig();
 showToast(t('studio.cleared'));
 }
 const OXIDE_FACTORS = { P: 0.4364, K: 0.8301, Ca: 0.7147, Mg: 0.6030, S: 0.4005 };
+let _ingOxideActive = false;
+let _ingSnapshotPair = {};
 function syncIngOxideLabels(){
 const on = !!document.getElementById('ing-oxide-mode')?.checked;
 ['P','K','Ca','Mg','S'].forEach(el => {
@@ -10797,9 +11040,33 @@ if(lbl) lbl.textContent = t(on ? `ing.ox.${el}` : `ing.el.${el}`);
 updateIngOxidePreview();
 }
 function toggleIngOxideMode(on){
+const target = !!on;
+const chk = document.getElementById('ing-oxide-mode');
+if(chk && chk.checked !== target) chk.checked = target;
+if(target !== _ingOxideActive){
+Object.entries(OXIDE_FACTORS).forEach(([el, k]) => {
+const inp = document.getElementById('ing-'+el);
+if(!inp) return;
+const v = parseFloat(inp.value) || 0;
+if(v > 0){
+const snap = _ingSnapshotPair[el];
+if(target){
+const ox = (snap && Math.abs(snap.el - v) < 1e-4) ? snap.ox : +(v / k).toFixed(2);
+_ingSnapshotPair[el] = { el: v, ox };
+inp.value = ox;
+} else {
+const elVal = (snap && Math.abs(snap.ox - v) < 1e-4) ? snap.el : +(v * k).toFixed(2);
+_ingSnapshotPair[el] = { el: elVal, ox: v };
+inp.value = elVal;
+}
+}
+});
+_ingOxideActive = target;
+}
 const prev = document.getElementById('ing-oxide-preview');
-if(prev) prev.hidden = !on;
+if(prev) prev.hidden = !target;
 syncIngOxideLabels();
+if(window.FCState) FCState.transition('catalog', 'toggle_oxide', { oxide: _ingOxideActive });
 }
 function updateIngOxidePreview(){
 const prev = document.getElementById('ing-oxide-preview');
@@ -10817,6 +11084,490 @@ prev.innerHTML = `<strong>${esc(t('oxide.preview'))}</strong> ${esc(parts.join('
 const inp = document.getElementById('ing-'+el);
 if(inp && !inp.dataset.oxBound){ inp.dataset.oxBound='1'; inp.addEventListener('input', updateIngOxidePreview); }
 });
+// ============================================================
+// FORMAL STATE MACHINE REGISTRY & INTROSPECTION (window.FCState)
+// Unifies all 12 application state machines for UX, DX, and AX
+// ============================================================
+window.FCState = (function(){
+  const MAX_HISTORY = 60;
+  let _seq = 0;
+  const _lastKnown = {};
+  const history = [];
+
+  const machines = {
+    splash: {
+      id: 'splash',
+      label: 'Splash Screen Lifecycle',
+      states: ['animating', 'reduced_wait', 'fading', 'removed'],
+      initial: 'animating',
+      domAttr: 'data-fc-splash',
+      storageKeys: ['fc_lang'],
+      transitions: {
+        animating: ['hide'],
+        reduced_wait: ['hide'],
+        fading: ['remove'],
+        removed: []
+      },
+      derive: () => {
+        const s = document.getElementById('splash');
+        if(!s) return { state: 'removed', context: { inDom: false } };
+        const st = window._fcSplashState || (s.classList.contains('splash-hide') ? 'fading' : 'animating');
+        return { state: st, context: { inDom: true, hiding: s.classList.contains('splash-hide') } };
+      }
+    },
+    router: {
+      id: 'router',
+      label: 'SPA Tab & Hash Router',
+      states: ['guide', 'acqua', 'ricette', 'calcola', 'catalogo', 'attrezzatura', 'dati'],
+      initial: 'guide',
+      domAttr: 'data-fc-tab',
+      storageKeys: [],
+      transitions: {
+        guide: ['navigate'], acqua: ['navigate'], ricette: ['navigate'],
+        calcola: ['navigate'], catalogo: ['navigate'], attrezzatura: ['navigate'], dati: ['navigate']
+      },
+      derive: () => {
+        const active = document.querySelector('.panel.active');
+        const tab = active ? active.id.replace(/^tab-/, '') : 'guide';
+        return { state: tab, context: { hash: location.hash || '', tabCount: document.querySelectorAll('.tab[role="tab"]').length } };
+      }
+    },
+    flow: {
+      id: 'flow',
+      label: 'Guided 4-Step Pipeline',
+      states: ['idle', 'step_1_water', 'step_2_recipes', 'step_3_calc', 'step_4_weighing', 'batch_logged'],
+      initial: 'idle',
+      domAttr: 'data-fc-flow',
+      storageKeys: ['fc_last_calc', 'fc_hide_last_shortcut'],
+      transitions: {
+        idle: ['start', 'navigate'],
+        step_1_water: ['navigate', 'preset', 'confirm_water'],
+        step_2_recipes: ['navigate', 'load_recipe'],
+        step_3_calc: ['navigate', 'calculated', 'open_pesata'],
+        step_4_weighing: ['close_pesata', 'log_batch'],
+        batch_logged: ['navigate', 'calculated', 'open_pesata', 'reset']
+      },
+      derive: () => {
+        const curTab = document.querySelector('.panel.active')?.id?.replace(/^tab-/, '') || 'guide';
+        const pesataEl = document.getElementById('modal-pesata');
+        const pesataOpen = !!(pesataEl && pesataEl.classList.contains('open') && !pesataEl.classList.contains('closing'));
+        const calcDone = !!document.getElementById('risultato-stampa');
+        const curKey = typeof getCalcSnapshotKey === 'function' ? getCalcSnapshotKey(window._lastCalcSnapshot) : '';
+        const batchDone = !!(calcDone && curKey && window._batchLoggedSnapKey === curKey);
+        let state = 'idle';
+        if(pesataOpen) state = 'step_4_weighing';
+        else if(batchDone && curTab === 'calcola') state = 'batch_logged';
+        else if(curTab === 'acqua') state = 'step_1_water';
+        else if(curTab === 'ricette') state = 'step_2_recipes';
+        else if(curTab === 'calcola') state = 'step_3_calc';
+        return { state, context: { guidedFlowActive: !!guidedFlowActive, tab: curTab, calcDone, batchDone } };
+      }
+    },
+    water: {
+      id: 'water',
+      label: 'Source Water Analysis & Profiles',
+      states: ['unset', 'preset_ottima', 'preset_media', 'preset_dura', 'preset_osmosi', 'preset_piovana', 'saved_profile', 'custom'],
+      initial: 'custom',
+      domAttr: 'data-fc-water',
+      storageKeys: ['fc_acqua', 'fc_acqua_profili'],
+      transitions: {
+        unset: ['preset', 'edit', 'load_profile', 'import'],
+        preset_ottima: ['preset', 'edit', 'load_profile', 'import'],
+        preset_media: ['preset', 'edit', 'load_profile', 'import'],
+        preset_dura: ['preset', 'edit', 'load_profile', 'import'],
+        preset_osmosi: ['preset', 'edit', 'load_profile', 'import'],
+        preset_piovana: ['preset', 'edit', 'load_profile', 'import'],
+        saved_profile: ['preset', 'edit', 'load_profile', 'import'],
+        custom: ['preset', 'edit', 'load_profile', 'import']
+      },
+      derive: () => {
+        const aq = getAcqua();
+        const raw = collectAcqua();
+        const microOpen = !!document.getElementById('acqua-micro-details')?.open;
+        let state = 'custom';
+        if(aq === null) state = 'unset';
+        else if(window._activeWaterProfileName) state = 'saved_profile';
+        else if(['ottima','media','dura','osmosi','piovana'].includes(window._activePreset)) state = 'preset_' + window._activePreset;
+        return {
+          state,
+          context: {
+            preset: window._activePreset || null,
+            profileName: window._activeWaterProfileName || null,
+            ec: raw.ec, ph: raw.ph, hco3: raw.hco3,
+            savedProfilesCount: Array.isArray(acquaProfili) ? acquaProfili.length : 0,
+            microOpen
+          }
+        };
+      }
+    },
+    calc: {
+      id: 'calc',
+      label: 'Calculation Pipeline & Freshness',
+      states: ['empty', 'validation_error', 'rendered_fresh', 'rendered_stale', 'balancing_preview', 'auto_balanced'],
+      initial: 'empty',
+      domAttr: 'data-fc-calc',
+      storageKeys: ['fc_last_calc', 'fc_use_calcinit'],
+      transitions: {
+        empty: ['calculated', 'error'],
+        validation_error: ['calculated', 'error', 'reset'],
+        rendered_fresh: ['calculated', 'mark_stale', 'error', 'balance_preview', 'reset'],
+        rendered_stale: ['calculated', 'error', 'reset'],
+        balancing_preview: ['calculated', 'apply_balance', 'restore_original', 'mark_stale', 'reset'],
+        auto_balanced: ['calculated', 'restore_original', 'mark_stale', 'reset']
+      },
+      derive: () => {
+        const hasRes = !!document.getElementById('risultato-stampa');
+        let state = 'empty';
+        if(_calcLastError) state = 'validation_error';
+        else if(!hasRes) state = 'empty';
+        else if(_calcStale) state = 'rendered_stale';
+        else if(_activeBilanciaPreview && _activeBilanciaPreview.report) state = 'balancing_preview';
+        else if(autoBalanceApplied && bilanciaReportData) state = 'auto_balanced';
+        else state = 'rendered_fresh';
+        return {
+          state,
+          context: {
+            mode: statoCalc.target ? 'target' : (statoCalc.nette ? 'net_fixed' : 'gross_fixed'),
+            rows: calcRighe.length,
+            stale: !!_calcStale,
+            hasSnapshot: !!window._lastCalcSnapshot,
+            saltaBilanciamento: !!statoCalc.saltaBilanciamento,
+            hasRecalcReport: !!_activeRicalcoloReport
+          }
+        };
+      }
+    },
+    tankC: {
+      id: 'tankC',
+      label: '3rd Stock Tank Allocation',
+      states: ['auto_off', 'auto_on', 'manual_off', 'manual_on'],
+      initial: 'auto_off',
+      domAttr: 'data-fc-tank-c',
+      storageKeys: [],
+      transitions: {
+        auto_off: ['toggle', 'calculated', 'reset'],
+        auto_on: ['toggle', 'calculated', 'reset'],
+        manual_off: ['toggle', 'reset'],
+        manual_on: ['toggle', 'reset']
+      },
+      derive: () => {
+        const state = (serbCManuale ? 'manual_' : 'auto_') + (usaSerbC ? 'on' : 'off');
+        return { state, context: { usaSerbC: !!usaSerbC, serbCManuale: !!serbCManuale, volC: typeof readVolC === 'function' ? readVolC() : 100 } };
+      }
+    },
+    acid: {
+      id: 'acid',
+      label: 'Acid Strategy & Injection Target',
+      states: ['auto_cisterna', 'auto_serbA', 'mix_cisterna', 'mix_serbA', 'manual_cisterna', 'manual_serbA', 'none'],
+      initial: 'auto_cisterna',
+      domAttr: 'data-fc-acid',
+      storageKeys: ['fc_acido', 'fc_acido_modo'],
+      transitions: {
+        auto_cisterna: ['type_change', 'mode_change', 'reset'],
+        auto_serbA: ['type_change', 'mode_change', 'reset'],
+        mix_cisterna: ['type_change', 'mode_change', 'reset'],
+        mix_serbA: ['type_change', 'mode_change', 'reset'],
+        manual_cisterna: ['type_change', 'mode_change', 'reset'],
+        manual_serbA: ['type_change', 'mode_change', 'reset'],
+        none: ['type_change', 'mode_change', 'reset']
+      },
+      derive: () => {
+        const tipo = document.getElementById('acido-tipo')?.value || 'auto';
+        const modo = document.getElementById('acido-modo')?.value === 'serbA' ? 'serbA' : 'cisterna';
+        const state = tipo === 'none' ? 'none' : (tipo === 'auto' ? 'auto_' + modo : (tipo === 'mix' ? 'mix_' + modo : 'manual_' + modo));
+        return {
+          state,
+          context: {
+            tipo, modo,
+            volCisternaDisabled: !!document.getElementById('vol-cisterna')?.disabled,
+            cachedKey: ultimoAcidoChiave || null,
+            resolvedAuto: ultimoAcidoAuto?.tipo || null
+          }
+        };
+      }
+    },
+    recipes: {
+      id: 'recipes',
+      label: 'Recipe Browser & Custom Editor',
+      states: ['browsing_none', 'browsing_builtin', 'browsing_custom', 'creating', 'editing'],
+      initial: 'browsing_none',
+      domAttr: 'data-fc-recipes',
+      storageKeys: ['fc_ricette'],
+      transitions: {
+        browsing_none: ['select_builtin', 'select_custom', 'open_create'],
+        browsing_builtin: ['select_builtin', 'select_custom', 'open_create', 'open_edit'],
+        browsing_custom: ['select_builtin', 'select_custom', 'open_create', 'open_edit', 'delete_custom'],
+        creating: ['save', 'close'],
+        editing: ['save', 'close', 'delete_custom']
+      },
+      derive: () => {
+        const modalEl = document.getElementById('modal-ricetta');
+        const editorOpen = !!(modalEl && modalEl.classList.contains('open') && !modalEl.classList.contains('closing'));
+        let state = 'browsing_none';
+        if(editorOpen) state = editRicId !== null ? 'editing' : 'creating';
+        else if(piantaSel) state = tipoRicettaSel === 'custom' ? 'browsing_custom' : 'browsing_builtin';
+        return {
+          state,
+          context: {
+            selectedCrop: piantaSel ? (piantaSel.nome || piantaSel.id || null) : null,
+            selectedStage: faseSel ? (faseSel.nome || null) : null,
+            customCount: Array.isArray(ricetteCustom) ? ricetteCustom.length : 0,
+            editRicId
+          }
+        };
+      }
+    },
+    catalog: {
+      id: 'catalog',
+      label: 'Inventory Filter, CRUD & Oxide Mode',
+      states: ['browsing_all', 'browsing_in', 'browsing_out', 'creating_elemental', 'creating_oxide', 'editing_elemental', 'editing_oxide'],
+      initial: 'browsing_all',
+      domAttr: 'data-fc-catalog',
+      storageKeys: ['fc_catalogo', 'fc_catalogo_v', 'fc_scorta'],
+      transitions: {
+        browsing_all: ['filter', 'open_create', 'open_edit'],
+        browsing_in: ['filter', 'open_create', 'open_edit'],
+        browsing_out: ['filter', 'open_create', 'open_edit'],
+        creating_elemental: ['toggle_oxide', 'save', 'close'],
+        creating_oxide: ['toggle_oxide', 'save', 'close'],
+        editing_elemental: ['toggle_oxide', 'save', 'close'],
+        editing_oxide: ['toggle_oxide', 'save', 'close']
+      },
+      derive: () => {
+        const modalEl = document.getElementById('modal-ing');
+        const editorOpen = !!(modalEl && modalEl.classList.contains('open') && !modalEl.classList.contains('closing'));
+        const oxOn = !!document.getElementById('ing-oxide-mode')?.checked;
+        let state = 'browsing_' + (['all','in','out'].includes(catalogoFiltro) ? catalogoFiltro : 'all');
+        if(editorOpen) state = (editIngId ? 'editing_' : 'creating_') + (oxOn ? 'oxide' : 'elemental');
+        return {
+          state,
+          context: {
+            filter: catalogoFiltro,
+            totalSalts: catalogo.length,
+            inStockCount: scorta.size,
+            editIngId,
+            oxideMode: oxOn
+          }
+        };
+      }
+    },
+    overlays: {
+      id: 'overlays',
+      label: 'Modal Stack, Dialogs & Toast',
+      states: ['none', 'custom_modal', 'native_dialog', 'confirm_delete'],
+      initial: 'none',
+      domAttr: 'data-fc-modal',
+      storageKeys: [],
+      transitions: {
+        none: ['open', 'dialog_open'],
+        custom_modal: ['open', 'close', 'dialog_open'],
+        native_dialog: ['dialog_close', 'open'],
+        confirm_delete: ['close', 'confirm']
+      },
+      derive: () => {
+        const openCustom = [...document.querySelectorAll('.modal-bg.open:not(.closing)')].map(el => el.id);
+        const openNative = [...document.querySelectorAll('dialog[open]')].map(el => el.id);
+        const toastEl = document.getElementById('ie-toast');
+        const toastOpen = !!(toastEl && toastEl.classList.contains('open'));
+        let state = 'none';
+        if(openCustom.includes('modal-del')) state = 'confirm_delete';
+        else if(openCustom.length) state = 'custom_modal';
+        else if(openNative.length) state = 'native_dialog';
+        return {
+          state,
+          context: {
+            openModals: openCustom,
+            openDialogs: openNative,
+            pendingDelete: window._pendingDelete ? window._pendingDelete.tipo : null,
+            toastOpen
+          }
+        };
+      }
+    },
+    pesata: {
+      id: 'pesata',
+      label: 'Guided Weighing Checklist & Timer',
+      states: ['closed_idle', 'open_idle', 'open_in_progress', 'open_timer_running', 'open_complete', 'batch_logged'],
+      initial: 'closed_idle',
+      domAttr: 'data-fc-pesata',
+      storageKeys: ['fc_lotti'],
+      transitions: {
+        closed_idle: ['open', 'reset'],
+        open_idle: ['check', 'timer_start', 'close', 'log_batch'],
+        open_in_progress: ['check', 'timer_start', 'close', 'log_batch'],
+        open_timer_running: ['check', 'timer_pause', 'timer_reset', 'close', 'log_batch'],
+        open_complete: ['check', 'timer_start', 'close', 'log_batch'],
+        batch_logged: ['open', 'reset', 'new_calc']
+      },
+      derive: () => {
+        const el = document.getElementById('modal-pesata');
+        const isOpen = !!(el && el.classList.contains('open') && !el.classList.contains('closing'));
+        const total = _pesataItems.length;
+        const checked = _pesataItems.filter(x => x.checked).length;
+        const curKey = typeof getCalcSnapshotKey === 'function' ? getCalcSnapshotKey(window._lastCalcSnapshot) : '';
+        const logged = !!(curKey && window._batchLoggedSnapKey === curKey);
+        let state = logged ? 'batch_logged' : 'closed_idle';
+        if(isOpen){
+          if(_pesataIntv) state = 'open_timer_running';
+          else if(total > 0 && checked === total) state = 'open_complete';
+          else if(checked > 0) state = 'open_in_progress';
+          else state = 'open_idle';
+        }
+        return { state, context: { isOpen, checked, total, seconds: _pesataSeconds, timerRunning: !!_pesataIntv, logged } };
+      }
+    },
+    gdpr_pwa: {
+      id: 'gdpr_pwa',
+      label: 'GDPR Consent Mode v2 & PWA Lifecycle',
+      states: ['pending', 'rejected', 'analytics_only', 'ads_only', 'all_granted'],
+      initial: 'pending',
+      domAttr: 'data-fc-gdpr',
+      storageKeys: ['fc_gdpr_consent'],
+      transitions: {
+        pending: ['save_consent', 'init', 'pwa_install_available', 'pwa_installed'],
+        rejected: ['save_consent', 'pwa_install_available', 'pwa_installed'],
+        analytics_only: ['save_consent', 'pwa_install_available', 'pwa_installed'],
+        ads_only: ['save_consent', 'pwa_install_available', 'pwa_installed'],
+        all_granted: ['save_consent', 'pwa_install_available', 'pwa_installed']
+      },
+      derive: () => {
+        const saved = typeof gdprLoadConsent === 'function' ? gdprLoadConsent() : null;
+        let state = 'pending';
+        if(saved){
+          if(saved.analytics && saved.ads) state = 'all_granted';
+          else if(saved.analytics) state = 'analytics_only';
+          else if(saved.ads) state = 'ads_only';
+          else state = 'rejected';
+        }
+        return {
+          state,
+          context: {
+            bannerVisible: !(document.getElementById('gdpr-banner')?.hidden),
+            ga4Injected: !!_ga4ScriptInjected,
+            pwaState: window._fcPwaState || 'idle'
+          }
+        };
+      }
+    }
+  };
+
+  function get(id){
+    const m = machines[id];
+    if(!m) return null;
+    const d = m.derive();
+    return { id: m.id, state: d.state, context: d.context };
+  }
+
+  function syncDom(){
+    const root = document.documentElement;
+    if(!root) return;
+    Object.values(machines).forEach(m => {
+      const d = m.derive();
+      root.setAttribute(m.domAttr, d.state);
+      _lastKnown[m.id] = d.state;
+    });
+  }
+
+  function transition(machineId, event, detail){
+    const m = machines[machineId];
+    const prev = m ? (_lastKnown[machineId] || m.initial) : null;
+    syncDom();
+    if(!m) return null;
+    const next = _lastKnown[machineId];
+    const entry = {
+      seq: ++_seq,
+      ts: Date.now(),
+      machine: machineId,
+      event: String(event || 'update'),
+      from: prev,
+      to: next,
+      detail: detail || null
+    };
+    history.push(entry);
+    if(history.length > MAX_HISTORY) history.shift();
+    try {
+      window.dispatchEvent(new CustomEvent('fc:transition', { detail: entry }));
+    } catch(_){}
+    return entry;
+  }
+
+  function snapshot(){
+    const states = {}, contexts = {};
+    Object.values(machines).forEach(m => {
+      const d = m.derive();
+      states[m.id] = d.state;
+      contexts[m.id] = d.context;
+    });
+    return { ts: Date.now(), lang: currentLang, states, contexts, historyLen: history.length };
+  }
+
+  function describe(){
+    return Object.values(machines).map(m => ({
+      id: m.id,
+      label: m.label,
+      initial: m.initial,
+      states: [...m.states],
+      domAttr: m.domAttr,
+      storageKeys: [...m.storageKeys],
+      transitions: m.transitions
+    }));
+  }
+
+  function assertInvariants(){
+    const violations = [];
+    syncDom();
+    Object.values(machines).forEach(m => {
+      const d = m.derive();
+      if(!m.states.includes(d.state)){
+        violations.push(`Machine "${m.id}" derived undeclared state "${d.state}"`);
+      }
+      if(document.documentElement.getAttribute(m.domAttr) !== d.state){
+        violations.push(`DOM attr ${m.domAttr} out of sync with machine "${m.id}"`);
+      }
+    });
+    const activePanels = [...document.querySelectorAll('.panel.active')];
+    const activeTabs = [...document.querySelectorAll('.tab.active[aria-selected="true"][tabindex="0"]')];
+    if(activePanels.length !== 1) violations.push(`Expected 1 .panel.active, found ${activePanels.length}`);
+    if(activeTabs.length !== 1) violations.push(`Expected 1 active tab with aria-selected=true & tabindex=0, found ${activeTabs.length}`);
+    if(activePanels.length === 1 && activeTabs.length === 1){
+      const pId = activePanels[0].id.replace(/^tab-/, '');
+      const tId = activeTabs[0].dataset.tab;
+      if(pId !== tId) violations.push(`Active panel "${pId}" !== active tab "${tId}"`);
+    }
+    const openCustomModals = document.querySelectorAll('.modal-bg.open:not(.closing)').length;
+    const hdr = document.querySelector('header');
+    const main = document.getElementById('main-content');
+    if(hdr && !!hdr.inert !== (openCustomModals > 0)) violations.push(`header.inert (${!!hdr.inert}) mismatches open modals (${openCustomModals})`);
+    if(main && !!main.inert !== (openCustomModals > 0)) violations.push(`#main-content.inert (${!!main.inert}) mismatches open modals (${openCustomModals})`);
+    const delEl = document.getElementById('modal-del');
+    const delOpen = !!(delEl && delEl.classList.contains('open') && !delEl.classList.contains('closing'));
+    if(!delOpen && window._pendingDelete) violations.push(`Stale window._pendingDelete while #modal-del is closed`);
+    const pesataEl = document.getElementById('modal-pesata');
+    const pesataOpen = !!(pesataEl && pesataEl.classList.contains('open') && !pesataEl.classList.contains('closing'));
+    const s4 = document.getElementById('gf-step-4');
+    if(s4 && s4.classList.contains('active') !== pesataOpen) violations.push(`#gf-step-4.active (${s4.classList.contains('active')}) mismatches #modal-pesata open (${pesataOpen})`);
+    document.querySelectorAll('.gf-step').forEach(st => {
+      if(st.classList.contains('active') && st.classList.contains('done')) violations.push(`#${st.id} has both .active and .done`);
+    });
+    const staleBar = document.getElementById('calc-stale-bar');
+    const hasRes = !!document.getElementById('risultato-stampa');
+    if(staleBar && (!hasRes || !_calcStale) && !staleBar.hidden) violations.push(`#calc-stale-bar visible while calc is not stale`);
+    const chkC = document.getElementById('chk-serbC');
+    if(chkC && chkC.checked !== !!usaSerbC) violations.push(`#chk-serbC.checked (${chkC.checked}) mismatches usaSerbC (${!!usaSerbC})`);
+    const ingLiq = document.getElementById('ing-liquid');
+    const ingDens = document.getElementById('ing-density');
+    if(ingLiq && ingDens && ingDens.disabled !== !ingLiq.checked) violations.push(`#ing-density.disabled mismatches #ing-liquid.checked`);
+    const gaId = PRIVACY_CONFIG?.ga4?.measurementId;
+    const savedConsent = typeof gdprLoadConsent === 'function' ? gdprLoadConsent() : null;
+    if(gaId && !(savedConsent && savedConsent.analytics) && window['ga-disable-' + gaId] !== true){
+      violations.push(`GA4 disable flag not true when analytics consent is not granted`);
+    }
+    if(document.documentElement.lang !== currentLang) violations.push(`html[lang] ("${document.documentElement.lang}") !== currentLang ("${currentLang}")`);
+    return { ok: violations.length === 0, violations };
+  }
+
+  return { version: '1.0.0', machines, history, get, snapshot, describe, syncDom, transition, assertInvariants };
+})();
 initPiante();
 loadAcqua();
 initAcquaPersist();
@@ -10836,6 +11587,7 @@ hydrateGuideAffiliateLinks();
 applyHashRoute();
 updateGuidedFlowBar();
 renderGuideQuickstart();
+FCState.syncDom();
 </script>
 <div id="ie-toast-wrap" class="no-print" role="region" aria-label="Notifiche" data-i18n-aria="aria.notifications">
   <div id="ie-toast" class="ie-toast" popover="manual" role="status" aria-live="polite">
@@ -10855,8 +11607,13 @@ renderGuideQuickstart();
     // non subisce un reload al primo avvio, mentre l'app gia' installata
     // (che ha un controller attivo) si aggiorna da sola (deferito se c'è una modale aperta).
     var refreshing = false;
+    window._fcPwaState = window._fcPwaState || 'idle';
     var reloadSafe = function () {
-      if (document.querySelector('.modal-bg.open, dialog[open]')) return false;
+      if (document.querySelector('.modal-bg.open, dialog[open]')) {
+        window._fcPwaState = 'sw_update_deferred';
+        if (window.FCState) FCState.syncDom();
+        return false;
+      }
       refreshing = true; location.reload(); return true;
     };
     if (navigator.serviceWorker.controller) {
@@ -10868,21 +11625,29 @@ renderGuideQuickstart();
     window.addEventListener('load',function(){
       navigator.serviceWorker.register('sw.js').catch(function(){});
     });
+  } else {
+    window._fcPwaState = 'unsupported';
   }
   var deferred=null, btn=document.getElementById('pwa-install');
-  function label(){ return (typeof currentLang!=='undefined' && currentLang==='en') ? '⬇️ Install app' : '⬇️ Installa app'; }
+  function label(){ return (typeof t==='function') ? t('pwa.installBtn') : ((typeof currentLang!=='undefined' && currentLang==='en') ? '⬇️ Install app' : '⬇️ Installa app'); }
   window.addEventListener('beforeinstallprompt',function(e){
     e.preventDefault(); deferred=e;
+    window._fcPwaState = 'install_available';
     if(btn){ btn.textContent=label(); btn.style.display='block'; }
+    if(window.FCState) FCState.transition('gdpr_pwa', 'pwa_install_available');
   });
   if(btn){
     btn.addEventListener('click',function(){
       if(!deferred) return;
       deferred.prompt();
-      deferred.userChoice.finally(function(){ deferred=null; btn.style.display='none'; });
+      deferred.userChoice.finally(function(){ deferred=null; btn.style.display='none'; if(window._fcPwaState==='install_available'){ window._fcPwaState='idle'; if(window.FCState) FCState.syncDom(); } });
     });
   }
-  window.addEventListener('appinstalled',function(){ if(btn) btn.style.display='none'; });
+  window.addEventListener('appinstalled',function(){
+    window._fcPwaState = 'installed';
+    if(btn) btn.style.display='none';
+    if(window.FCState) FCState.transition('gdpr_pwa', 'pwa_installed');
+  });
 })();
 </script></body>
 </html>
